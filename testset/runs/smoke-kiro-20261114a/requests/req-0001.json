@@ -1,0 +1,12 @@
+{
+ "n": 1,
+ "kind": "coarse",
+ "target": "the digit button 7 of the Calculator keypad (hit = the display now shows 7)",
+ "image": "req-0001.png",
+ "image_size": [
+  1280,
+  720
+ ],
+ "answer_file": "resp-0001.json",
+ "answer_format": "{\"x\": <pixel in this image>, \"y\": <pixel>} or {\"none\": true}"
+}

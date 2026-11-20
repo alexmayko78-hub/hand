@@ -1,0 +1,53 @@
+{
+ "01-T09-panorama": {
+  "after_click_1": "miss",
+  "final": "hit",
+  "by": "kiro",
+  "note": "click 1 at (1180,866) is inside the 7 button but the display stayed empty; click 2 at (1176,856) produced a single 7, so click 1 had no effect"
+ },
+ "02-T09-five_step": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "03-T20-five_step": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "04-T20-panorama": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "05-T02-panorama": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "06-T02-five_step": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "07-T14-five_step": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "08-T14-panorama": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "09-X01-panorama": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ },
+ "10-X01-five_step": {
+  "after_click_1": "hit",
+  "final": "hit",
+  "by": "kiro"
+ }
+}

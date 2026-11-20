@@ -1,0 +1,12 @@
+{
+ "n": 4,
+ "kind": "measure",
+ "target": "the window close X in the top-right corner of the Calculator headerbar (hit = the Calculator window is gone)",
+ "image": "req-0004.png",
+ "image_size": [
+  240,
+  240
+ ],
+ "answer_file": "resp-0004.json",
+ "answer_format": "{\"x\": <pixel in this image>, \"y\": <pixel>} or {\"none\": true}"
+}

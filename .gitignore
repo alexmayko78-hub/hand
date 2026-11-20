@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.log
+.DS_Store
+# NEVER add .kiro/ here - Kiroween rules require /.kiro at repo root, tracked.
+
+# Real-desktop evidence can show the owner's own windows; kept local, not published.
+testset/evidence/muse-20261114a/
+testset/evidence/smoke-kiro-20261114a/

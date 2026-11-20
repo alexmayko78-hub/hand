@@ -1,0 +1,24 @@
+task_file = "/tmp/aimlayer-F1-work/tasks-grok/F1-fixture-window.md"
+workdir = "/tmp/aimlayer-F1-work"
+state_dir = "/home/alex/Desktop/loop/runs/aimlayer-F1"
+
+[roles]
+implementer = "grok"
+reviewer = "codex"
+
+[verify]
+command = "PYTHONPATH=src python3 -m unittest discover -s tests && PYTHONPATH=src python3 -m aimlayer.harness.fixture_app --layout-seed 7 --screen 2560x1440 --layout-out $(mktemp -d)/layout.json --click-log /dev/null --layout-only"
+review_command = "PYTHONPATH=src python3 -m unittest discover -s tests && PYTHONPATH=src python3 -m aimlayer.harness.fixture_app --layout-seed 7 --screen 2560x1440 --layout-out $(mktemp -d)/layout.json --click-log /dev/null --layout-only"
+timeout_sec = 300
+shell = true
+env = { PYTHONDONTWRITEBYTECODE = "1" }
+
+[handoff]
+require_executable = true
+max_rounds = 2
+max_local_repairs = 1
+validation_goal = "offline"
+
+[limits]
+call_timeout_sec = 1800
+max_retries = 1

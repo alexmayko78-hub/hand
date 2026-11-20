@@ -1,0 +1,11 @@
+{
+ "kind": "verify",
+ "target": "the window close X in the top-right corner of the Calculator headerbar (hit = the Calculator window is gone)",
+ "images": [
+  "v0002-before.png",
+  "v0002-after.png",
+  "v0002-after-crop.png"
+ ],
+ "answer_file": "resp-v0002.json",
+ "answer_format": "{\"verdict\": \"hit\" | \"miss\" | \"unknown\"}"
+}

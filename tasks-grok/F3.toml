@@ -1,0 +1,24 @@
+task_file = "/tmp/aimlayer-F3-work/tasks-grok/F3-target-notes.md"
+workdir = "/tmp/aimlayer-F3-work"
+state_dir = "/home/alex/Desktop/loop/runs/aimlayer-F3"
+
+[roles]
+implementer = "grok"
+reviewer = "codex"
+
+[verify]
+command = "test $(grep -c '^## T' testset/target-notes.md) -eq 20 && PYTHONPATH=src python3 -m unittest discover -s tests"
+review_command = "test $(grep -c '^## T' testset/target-notes.md) -eq 20 && PYTHONPATH=src python3 -m unittest discover -s tests"
+timeout_sec = 300
+shell = true
+env = { PYTHONDONTWRITEBYTECODE = "1" }
+
+[handoff]
+require_executable = true
+max_rounds = 2
+max_local_repairs = 1
+validation_goal = "offline"
+
+[limits]
+call_timeout_sec = 1800
+max_retries = 1

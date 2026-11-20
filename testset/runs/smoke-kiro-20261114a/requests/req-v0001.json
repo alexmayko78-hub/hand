@@ -1,0 +1,11 @@
+{
+ "kind": "verify",
+ "target": "the digit button 7 of the Calculator keypad (hit = the display now shows 7)",
+ "images": [
+  "v0001-before.png",
+  "v0001-after.png",
+  "v0001-after-crop.png"
+ ],
+ "answer_file": "resp-v0001.json",
+ "answer_format": "{\"verdict\": \"hit\" | \"miss\" | \"unknown\"}"
+}

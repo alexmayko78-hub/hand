@@ -1,0 +1,21 @@
+target_id,app,target,approx_size_px,notes
+T01,Files,window close X (top-right),16,
+T02,Calculator,window close X,16,
+T03,Settings,window close X,16,
+T04,Chrome,tab close x,14,
+T05,Chrome,window close X,16,
+T06,Terminal,window close X,16,
+T07,Files,minimise button,16,
+T08,Files,maximise button,16,
+T09,Calculator,digit button 7,28,
+T10,Settings,Wi-Fi row toggle,36,verify state change in screenshot
+T11,Chrome,new tab + button,16,
+T12,Chrome,bookmark star in address bar,16,
+T13,Files,view toggle (grid/list) icon,20,
+T14,Text Editor,window close X,16,
+T15,Software,window close X,16,
+T16,Calendar,window close X,16,
+T17,Chrome,extension puzzle icon,16,
+T18,Settings,window minimise button,16,
+T19,Files,sidebar item (Home) centre,60,large-target control case
+T20,Calculator,window minimise button,16,

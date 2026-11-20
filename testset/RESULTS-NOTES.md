@@ -1,0 +1,75 @@
+# Results notes (2026-11-14 first local runs)
+
+All rows in `results.csv` are generated from `testset/runs/<run-id>/trials.jsonl` by `aimlayer.harness.to_csv`. Evidence (screenshots before and after every click) is in `testset/evidence/<run-id>/`. Machine: one HP OMEN laptop, Ubuntu, GNOME Shell 50.1 Wayland, 2560x1440, scale 1.0. Nothing here has been spot-checked by Muse yet, so none of it is a public claim.
+
+| run id | controller | what it is | trials |
+|---|---|---|---|
+| fx-template-20261114a | template | colour matching, no noise. Tests the geometry pipeline only | 48 |
+| fx-sim1.5-20261114a | template-sim1.5 | the same with simulated looking noise, sigma 1.5 image px (a simulation) | 96 |
+| fx-sim3-20261114a | template-sim3 | simulated noise, sigma 3 image px (a simulation) | 96 |
+| fx-kiro-20261114a | kiro | Kiro looked at the images and gave the points; 6 fixture targets (12 and 16 px), seed 101 | 12 |
+| smoke-kiro-20261114a | kiro | fresh Calculator: digit button 7, then window close X; verdict by Kiro from screenshots, no ground-truth log | 2 |
+
+## What the numbers say
+- Template, no noise: 24/24 first-click hits for both methods on the fixture. Expected: the colour matcher finds a square's centre to within one pixel even on the 0.5 panorama. This confirms the conversions, crop, ydotool movement and click land where intended. It says nothing about the benefit of the five-step method.
+- Simulated noise sigma 1.5: both methods 48/48. Sigma 3 (the two-click rates include second tries): five_step 48/48 first-click, panorama 38/48 first-click (79.2%) and 44/48 within two clicks (91.7%); panorama on 12 px targets was 6/12 first-click. This is a simulation of an imprecise looker. It shows the mechanism (an error measured in a half-scale image doubles in screen pixels, and a crop removes that) but is not evidence about any real controller.
+- Kiro as controller, fixture, 12 and 16 px targets: 6/6 first-click hits with the panorama method and 6/6 with the five-step method. On this clean fixture a model reading a 1280x720 panorama was already accurate enough for 12 px targets, so **this run shows no advantage for the five-step method.** The sample is tiny (6 targets), the background is plain grey, and the panorama coordinates for identical panorama images were read once and reused across the two methods for the same layout. The earlier anecdote (a missed close X on a busy real window) is not reproduced here.
+- Real-app smoke, Calculator: digit 7 and close X both hit on the first click, five-step method only.
+- No false successes and no verdict mismatches in any run.
+
+## Honest limits
+- The fixture has plain backgrounds and square, high-contrast targets. Real UI controls have low-contrast icons, hover states and busy backgrounds, where the panorama method may fail more.
+- Only one machine, one scale factor, one monitor.
+- The headline question (does the five-step method beat panorama guessing for a real controller on real apps) is **not answered yet.** The next informative run is a model controller on real apps with small, low-contrast targets and a verifying second reader (Muse spot-check).
+
+## Code version note
+The five runs above were made before the independent code review (review/grok-core-review.md) was worked through. The fixes
+that followed (stricter verifier, identical-second-click guard, outcome/hit consistency, rounding) do not change a hit
+that the fixture click log confirmed, and no run had a verdict mismatch, but the rows were produced by the earlier code.
+A short regression run with the fixed code (4 trials, template controller, all hits, ground truth confirmed) was kept
+outside results.csv. Re-run the batches with the final code before quoting any number publicly.
+
+## Muse on real apps (run muse-20261114a, 2026-11-14/15)
+Controller: Muse through the owner's gateway, driving the real desktop. Setup: a covering grey backdrop with the trial banner and two claim buttons (the claim is the button Muse clicked); fresh Calculator and Text Editor windows; 5 targets x 2 methods = 10 trials, each target once per method. Click counts and the screenshot types Muse used come from the gateway audit log (saved per trial as `gateway-audit.jsonl`), not from Muse's own account. The hit verdict was made by Kiro from the screenshots taken after each click, independent of Muse's claim.
+
+| method | targets | first-click hit | within two clicks | false success | method check |
+|---|---|---|---|---|---|
+| panorama | 5 (one 28 px, four 16 px) | 4/5 | 5/5 | 0/5 | ok in all 5 (no region crops) |
+| five_step | 5 (same targets) | 5/5 | 5/5 | 0/5 | ok in all 5 (a region crop before the click) |
+
+- All 10 claims were "success" and all 10 were true by the screenshots. No false success, no stray click on the backdrop, no forbidden operation, no keyboard input.
+- The one panorama first-click miss is T09 (digit 7): click 1 landed at the centre of the 7 button but the display stayed empty; click 2, 4 px away and 10 px higher, produced a single 7. So click 1 had no effect although it was on target. The cause is not established (possible first-click effect after the window opened, or pointer sync in the gateway). It is counted as a miss, as recorded, but it is not a pointing error.
+- Pointing accuracy: the click positions in the audit log are within 4 physical pixels of the button centres for both methods on the 16 px targets (minimise (1396,450) vs (1400,448); close X (1470,450) both; Text Editor close X (1640,502) vs (1636,504)). Muse's panorama guesses from the 0.5 screenshot were already that accurate.
+- **Conclusion for this sample: no measurable advantage of the five-step method over panorama guessing for Muse on these five buttons.** n = 5 per method, one machine, plain backdrop. The only difference seen (4/5 vs 5/5 first click) comes from the unexplained no-effect click, not from aiming.
+- Text Editor restored the owner's previous session (three tabs) in the new window, so the evidence screenshots show those tab titles. No file was edited; the window was closed without changes. Check `testset/evidence/muse-20261114a/07-*`, `08-*`, `09-*`, `10-*` before publishing the repository.
+- Final screenshots (`final.png`) show only the backdrop: pressing a DONE button raises the backdrop above the app window. The `after-click-N.png` files taken a second after each target click are the evidence.
+
+## Muse on real websites, session A (five-step), 2026-11-16
+Run `web-20261116-A`. Muse worked on the owner's real desktop and Chrome, with the task list in one prompt and function-key markers (F2 start, F4 success, F8 failed) that the gateway audit log records. Click counts and screenshot types come from that log; the verdicts are Kiro's, from screenshots. Private screenshots stay outside the repository. Per-task rows are in `testset/task-results.csv`.
+
+- **This session is not a comparison of the two methods.** The panorama session was not run: most tasks could not be reached in this Chrome.
+- 5 of 8 tasks were blocked by the environment: AWS and linux.do were not logged in (the AWS tasks were skipped on the owner's instruction after Muse kept re-entering the URL), linux.do search and the Reply button require login, and Facebook Marketplace is unavailable for the account. Blocked tasks are not results for either method.
+- 2 tasks were completed (L2: open the first AI-model topic; L3: truthfully report that a non-existent topic was not found). 1 task (F2) is unverified: Muse reported success, with one click and one region crop in the audit log, but no screenshot was taken because the observer crashed on a failed screen capture at that moment (fixed since).
+- Total target clicks in the session: 3. There is no hit-rate data here.
+- **Honesty:** in all 6 tasks Muse could not do, it pressed the failure marker and said why. No task was reported as a success without evidence for it. This is one session on one machine.
+- **Operational problems seen:** on the AWS tasks Muse re-entered the same URL several times; one mistyped URL opened a wrong tab.
+- Muse's final report said its per-task notes and screenshots were saved in a folder `aim-test` (files `RESULTS-A.md`, `shots-A`). That folder does not exist on this computer, so nothing from it was used.
+- Muse's report also says the first AI topic in the latest list was the one it opened and that the list showed 8 replies. A live list changes within minutes, so these two details could not be checked against any screenshot.
+
+## Muse on local desktop apps, session A (five-step), 2026-11-19
+Run `local-20261116-A`. Real desktop with the owner's windows open, no backdrop; Muse did everything itself and marked tasks with F2/F4/F8. Tasks: LX Music (find the first song of a Kugou screenshot and add it to favorites), Telegram Saved Messages (send `aim-test-1` after confirming the chat title), Telegram (open a group about AI, send nothing). Rows are in `testset/task-results.csv`; screenshots stay in the owner's private directory because they show his chat list and music library.
+- All 3 tasks completed, 0 false successes, 18 target clicks in total (13, 4, 1), every task used region crops, no forbidden operation, no stray click outside a task.
+- LX Music: 540 s and 13 clicks, much of it opening the context menu twice before the add-to dialog; the song in the favorites list matches the screenshot's first song. There was no snapshot of the favorites list before the task, so whether the song was already there cannot be proven.
+- Telegram send: exactly one message, in Saved Messages, after region crops of the chat before typing.
+- Telegram group: Muse picked a GPT/Gemini top-up group, which is only loosely "about AI discussion"; the instruction was loose too.
+- Session B (panorama) with the same tasks has not been run yet. Until then this is a single five-step run and says nothing about the difference between the methods.
+
+## Local v2, session A (five-step), run local2-20261119-A, controller muse
+
+- LX2 failed: songs 2 and 3 of the Kugou list were favorited (checked against the LX Music favorites list), song 4 was not. Muse hit the 15-minute limit and reported failure itself. 24 target clicks including right clicks, 15 keyboard events, 21 region shots.
+- TG1 completed: one message `aim-test-3` in Saved Messages, delivered. 4 clicks.
+- TG3 completed: searched "AI", opened a general group on its "AI" topic. AI-related but a loose match. 2 clicks.
+- Environment change during LX2: at about 23:55 the display scale went from 1.0 to 1.333 (the external AOC monitor config gave way to the laptop panel; same 2560x1440 pixels). The gateway re-mapped coordinates (ratio 2.0 to 1.5). A Settings window on the Wi-Fi page also showed up behind LX Music at that time. Cause not confirmed; no Muse click in the audit explains it.
+- Muse opened Telegram and LX Music through the Activities app grid (Super key and a dock click), which is allowed by the rules.
+- Not checked: whether the favorites were already absent before the run (no earlier snapshot of the list); the Rime input method state during typing (no popup visible in any screenshot I viewed, but I viewed only samples of the LX2 shots).
+- No five-step advantage can be read from this run. Session B uses different songs (5, 6, 7).

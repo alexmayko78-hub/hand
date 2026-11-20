@@ -1,0 +1,12 @@
+{
+ "n": 9,
+ "kind": "measure",
+ "target": "the 12px red square number 1, counting from the left among the red 12px squares; size=12;ordinal=1",
+ "image": "req-0009.png",
+ "image_size": [
+  240,
+  240
+ ],
+ "answer_file": "resp-0009.json",
+ "answer_format": "{\"x\": <pixel in this image>, \"y\": <pixel>} or {\"none\": true}"
+}
