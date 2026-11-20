@@ -4,13 +4,15 @@ inclusion: always
 
 # Workflow and budget
 
-- Spec first. Do not write implementation code until the owner approves the specs.
-- Work one task at a time from tasks.md, then stop and report. Do not chain tasks to burn credits.
+- Autonomy (owner decision 2026-11-20): routine work goes ahead without asking: local git commits, read-only probes, code, tests, fixes, docs, and changes to the live GUI helper with a rollback baseline taken first.
+- Ask first only for: a change of direction or scope, a major architecture change, a change to safety policy or acceptance criteria, or anything irreversible (destructive, payment, sending sensitive data out). Judge risk by what an action really does, not by a button's name.
+- Report after each meaningful feature or test stage: what was done, the measured results, and the open problems. Do not ask about small technical details.
+- Plan backwards from 2026-12-05 and keep time for final testing, fixes and submission.
 - Model: Claude Sonnet for specs and main development. Switch only when the owner says so.
 - Stack: Python 3 standard library, Pillow, and PyGObject/GTK4 (already installed; used for the fixture window and the portal screenshot). Add no other dependency without asking.
 - Keep files small and plain. No unrequested refactors or features.
 - Tests: stdlib `unittest` (pytest is not installed) for pure logic: coordinate conversion, attempt limit, log and CSV writing. Run with `PYTHONPATH=src python3 -m unittest discover -s tests`.
-- Real-desktop runs are automated on this machine's desktop session (local screenshot + ydotool), see docs/07-测试交接.md. Gateway and Muse are not used for iteration.
+- Real-desktop runs are automated on this machine's desktop session (local screenshot + ydotool + AT-SPI), see docs/07-测试交接.md. Muse runs through the gateway once a feature works locally.
 - Commit messages are short and in English.
 - Never add .kiro/ to .gitignore. The Kiroween rules need it tracked at repo root.
 - Agent hooks stay off unless the owner asks, because each trigger spends credits.

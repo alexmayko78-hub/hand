@@ -20,8 +20,14 @@ v1 tests run on this machine's own desktop session (GNOME Wayland, Ubuntu). The 
 ## Rules for this code
 - The layer reaches the desktop only through the `Desktop` adapter interface (screenshot, click). Tests use a fake.
 - Pure conversion functions have unit tests with fixed numbers.
-- Do not modify base/ or any live system file. Do not touch windows the user already has open.
+- Do not modify base/. The live GUI helper (~/.local/lib/muse-gui/muse-gui-helper.py) may be changed only after a rollback copy is taken (owner decision 2026-11-20). Root-owned gateway files in /opt stay unchanged unless the owner agrees. Do not touch windows the user already has open.
 - Real-app smoke tests open new instances only. Never click Wi-Fi toggles, real browser tabs, or any irreversible target.
+- Launching an app does not guarantee a fresh window. GNOME Text Editor restores its session and showed the owner's open bash.md (2026-11-20). Check the window title and content before acting, and never write into a document the test did not create.
+
+## AT-SPI (probed 2026-11-20, docs/14)
+- Never click AT-SPI coordinates. GTK4 apps report screen extents as (0,0); only window-relative extents are right, and GNOME refuses `Shell.Introspect.GetWindows`. Use AT-SPI for actions (`do_action`), text (`EditableText`) and state read-back only.
+- `do_action` returns True immediately. Verify by polling state with a timeout.
+- `EditableText.set_text_contents` replaces the whole content. Use it only on single-line fields the task targets.
 - If a target window is not visible or cannot be focused, record `env_blocked` with the reason. Never click blind.
 
 ## Port notes (checked 2026-11-14 against base/muse-gui-helper.reference.py and this machine)
