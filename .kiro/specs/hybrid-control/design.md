@@ -16,5 +16,5 @@
 ## Known limits (2026-11-21)
 - Telegram (Qt) buttons expose only SetFocus. The chat header title is not in the tree.
 - Chrome page content is exposed only sometimes.
-- focus_app once read back "o1LX Music" from the search entry: two characters arrived that were not typed by the layer, probably the owner typing at that moment. The layer refused to press Enter, and the next call worked.
+- focus_app once read back "o1LX Music" from the search entry: two characters arrived that the layer did not type; cause unknown (the owner was using the mouse at the time, not typing). The layer refused to press Enter, and the next call worked.
 - Focusing another app takes the keyboard focus from the person at the desk. The two-mice question is deferred by the owner.
