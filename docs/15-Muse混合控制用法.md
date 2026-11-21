@@ -1,0 +1,84 @@
+# Muse 混合控制用法（2026-11-21 上线）
+
+给 Muse 的说明。三个新动作都走原来的 `POST /v1/gui/input`，网关和认证没有变。
+原来的截图、点击、键盘动作照常可用。
+
+## 一、三个新动作
+放在 `actions` 列表里，可以几个一起发。某一个回退（fallback）后，后面的动作不再执行。
+
+1. **切到某个软件**
+   `{"type":"focus_app","app":"lx-music","search":"LX Music"}`
+   - `app`：软件在无障碍树里的名字的一部分（例：`lx-music`、`telegram`、`calculator`）。
+   - `search`：在“活动”搜索框里输入的词（软件显示名）。
+   - 成功：`"verified":"atspi_state"`，并给出 `window`。失败会说明原因，并附一张截图。
+   - **不要再用 `/v1/gui/windows/activate`**：它在 GTK4 窗口上做不到；现在会如实返回 `verified:false`。
+
+2. **看当前窗口里有什么**
+   `{"type":"a11y_observe","app":"lx-music"}`
+   - 返回 `snapshot` 编号和 `nodes` 列表，每行一个控件，例如：
+     `e29 section "" label="1 | Alicia | SQ | Lorien Testard、Alice Duport-Percier | Clai..." actions=click,menu`
+   - `e29` 是编号，只在这一次观察内有效。
+   - 只列当前**活动窗口**里能看见的控件。
+
+3. **对一个控件做一件事**
+   `{"type":"a11y_act","app":"lx-music","ref":"e29","snapshot":1,"action":"menu"}`
+   - 指定控件：用 `ref`（加 `snapshot`），或者用 `name`（全名）、`name_contains`（部分文字，多个词用 ` | ` 隔开，都要出现），可再加 `role`。
+   - 找到多个会返回 `ambiguous` 和候选列表，不会自己挑。
+   - `action`：
+     - `press`：按下或点击。
+     - `menu`：打开右键菜单。
+     - `type`：往输入框里写字。所有软件都用这个；GTK 软件直接写入，Electron 软件先聚焦再用键盘输入。写完会读回核对。
+     - 加 `"enter":true` 会在读回无误后按回车。
+     - 加 `"expect_after_enter":{...}` 会核对回车后的结果。
+   - `expect`：说明成功后应该看到什么，用来验证。可用条件：
+     - `{"name_contains":"我的收藏"}`：出现某个控件。
+     - `{"role":"text","text":"12"}`：某个文字控件的内容。
+     - `{"name_contains":"Saved Messages","state":"selected"}`：某个控件处于某种状态。
+     - `{"name_contains":"...","gone":true}`：某个控件消失了。
+     - `{"window_title_contains":"..."}`：窗口标题里含有某段文字。
+
+## 二、怎么判断成功
+- `"verified":"atspi_state"`：读回的状态证明了结果，算成功。
+- `"verified":"none"`：只说明“做了”，没证明结果，**不算成功**。这时用截图确认。
+  - 没给 `expect` 时，会返回 `changed` 和 `diff`（哪些控件变了），供你判断下一步，但仍然不算验证。
+- `"call_returned":true` 只表示调用发出去了，不是证据。
+- `"route":"fallback"`：这条路走不通，原因在 `reason` 里。返回里会附一张 0.5 的截图（`screenshot`），接着用五步法。
+  - 常见原因：`not_found`、`ambiguous`、`no_active_window`、`no_press_action`、`stale_ref`、`not_enabled`、`field_not_empty`。
+
+## 三、推荐顺序
+1. `focus_app` 切到软件。
+2. `a11y_observe` 看控件。
+3. `a11y_act`，带上 `ref` 和 `expect`。
+4. 回退了，就用返回的截图走五步法。每个目标最多点 2 次，规则不变。
+
+## 四、两个软件的实测情况（2026-11-21）
+- **LX Music**（需要用加了无障碍参数的启动方式打开，已经改好启动文件）：
+  - 搜索框写字加回车可用。
+  - 结果每行显示为 `label="序号 | 歌名 | 音质 | 歌手 | 专辑 | 时长"`。
+  - 对一行用 `menu` 能打开右键菜单，菜单里有“添加到...”。
+  - 按“添加到...”后，对话框里有按钮 `把该歌曲添加到「我的收藏」`。
+- **Telegram**：
+  - 聊天列表每项都能 `press`，名字带类型，例如 `Saved Messages, ...`、`Group, ...`、`Channel, ...`。
+  - 打开后该项状态是 `selected`。
+  - 输入框 `Write a message...` 可以 `type`。
+  - 普通按钮只有聚焦动作，按不下去；需要时用键盘或截图。
+  - 聊天顶部的标题读不到。要确认当前是哪个对话，用聊天列表项的 `selected` 状态，或者截图。
+
+## 五、例子
+
+LX Music 搜歌：
+```json
+{"actions":[
+ {"type":"focus_app","app":"lx-music","search":"LX Music"},
+ {"type":"a11y_act","app":"lx-music","name":"Search for something...","action":"type","text":"Alicia Lorien Testard","enter":true}
+]}
+```
+
+Telegram 打开 Saved Messages 并发一条消息：
+```json
+{"actions":[
+ {"type":"focus_app","app":"telegram","search":"Telegram"},
+ {"type":"a11y_act","app":"telegram","role":"list item","name_contains":"Saved Messages","expect":{"role":"list item","name_contains":"Saved Messages","state":"selected"}},
+ {"type":"a11y_act","app":"telegram","name":"Write a message...","action":"type","text":"aim-test-5","enter":true,"expect_after_enter":{"role":"list item","name_contains":"aim-test-5"}}
+]}
+```

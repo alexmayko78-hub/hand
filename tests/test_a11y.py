@@ -1,0 +1,350 @@
+import unittest
+
+from aimlayer.a11y import A11yError, A11yRoute
+
+ON = {"showing", "visible", "enabled", "sensitive"}
+
+
+class N:
+    """Fake accessible element."""
+
+    def __init__(self, role, name="", states=(), actions=(), text=None, editable=False, children=()):
+        self.role = role
+        self.name = name
+        self.states = set(ON) | set(states)
+        self.actions = list(actions)
+        self.text = text
+        self.editable = editable
+        self.children = list(children)
+        self.on_action = None      # callable run when an action is done
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+        self.pending = []          # (time, fn)
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+        for when, fn in list(self.pending):
+            if when <= self.t:
+                fn()
+                self.pending.remove((when, fn))
+
+    def later(self, delay, fn):
+        self.pending.append((self.t + delay, fn))
+
+
+class FakeBackend:
+    def __init__(self, apps):
+        self._apps = apps              # list of (app_name, app_node)
+        self.done = []                 # (element name, action)
+        self.set_calls = []
+
+    def apps(self):
+        return [a for _, a in self._apps]
+
+    def refresh(self, h):
+        pass
+
+    def name(self, h):
+        return h.name
+
+    def role(self, h):
+        return h.role
+
+    def states(self, h):
+        return frozenset(h.states)
+
+    def children(self, h):
+        return h.children
+
+    def actions(self, h):
+        return h.actions
+
+    def editable(self, h):
+        return h.editable
+
+    def text(self, h):
+        return h.text
+
+    def do_action(self, h, i):
+        self.done.append((h.name, h.actions[i]))
+        if h.on_action:
+            h.on_action()
+        return True
+
+    def set_text(self, h, text):
+        self.set_calls.append((h.name, text))
+        h.text = text
+        return True
+
+    def same(self, a, b):
+        return a is b
+
+
+def calculator(clock, delay=0.5):
+    display = N("text", "", text="", editable=True, states={"editable", "single line"})
+    keys = {k: N("push button", k, actions=["click"]) for k in "7+5="}
+    keys["="].on_action = lambda: clock.later(delay, lambda: setattr(display, "text", "12"))
+    hidden = N("push button", "Secret", actions=["click"])
+    hidden.states.discard("showing")
+    panel = N("panel", children=[display, *keys.values(), N("panel", children=[hidden])])
+    redo = N("push button", "Redo", actions=["click"])
+    redo.states -= {"enabled", "sensitive"}
+    win = N("frame", "Calculator", states={"active"}, children=[panel, redo])
+    app = N("application", "gnome-calculator", children=[win])
+    return app, win, display, keys, hidden
+
+
+class A11yTest(unittest.TestCase):
+    def setUp(self):
+        self.clock = FakeClock()
+        self.app, self.win, self.display, self.keys, self.hidden = calculator(self.clock)
+        other = N("frame", "Other", children=[N("push button", "7", actions=["click"])])
+        self.be = FakeBackend([("gnome-shell", N("application", "gnome-shell")),
+                               ("ptyxis", N("application", "ptyxis", children=[other])),
+                               ("gnome-calculator", self.app)])
+        self.route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep)
+
+    def test_observe_lists_only_showing_elements_of_active_window(self):
+        r = self.route.observe()
+        self.assertEqual(r["route"], "atspi")
+        self.assertEqual(r["window"], "Calculator")
+        text = "\n".join(r["nodes"])
+        self.assertIn('push button "7" actions=click', text)
+        self.assertNotIn("Secret", text)          # hidden subtree
+        self.assertIn('"Redo" actions=click [disabled]', text)
+        self.assertTrue(all(line.split()[0].startswith("e") for line in r["nodes"]))
+
+    def test_qt_top_level_with_filler_role_counts_as_window(self):
+        self.win.role = "filler"
+        r = self.route.observe()
+        self.assertEqual((r["route"], r["window"]), ("atspi", "Calculator"))
+
+    def test_no_active_window_falls_back(self):
+        self.win.states.discard("active")
+        r = self.route.observe()
+        self.assertEqual((r["route"], r["reason"]), ("fallback", "no_active_window"))
+
+    def test_press_with_expect_waits_for_state(self):
+        r = self.route.act({"name": "=", "action": "press", "expect": {"role": "text", "text": "12"}})
+        self.assertEqual(r["route"], "atspi")
+        self.assertTrue(r["call_returned"])
+        self.assertEqual(r["verified"], "atspi_state")
+        self.assertGreaterEqual(r["waited_ms"], 500)     # the app answered after 0.5 s
+        self.assertEqual(self.be.done, [("=", "click")])
+
+    def test_call_ok_but_state_never_changes_is_not_verified(self):
+        self.keys["="].on_action = None
+        r = self.route.act({"name": "=", "expect": {"role": "text", "text": "12"}, "timeout_ms": 1000})
+        self.assertTrue(r["call_returned"])
+        self.assertEqual(r["verified"], "none")
+        self.assertFalse(r["expect_met"])
+        self.assertEqual(r["next"], "screenshot")
+        self.assertEqual(len(self.be.done), 1)           # no silent retry
+
+    def test_press_without_expect_reports_change_but_not_verified(self):
+        r = self.route.act({"name": "="})
+        self.assertEqual(r["verified"], "none")
+        self.assertTrue(r["changed"])
+        self.assertIn('text "" text="12" [editable]', r["diff"]["added"])
+
+    def test_ambiguous_and_not_found_do_not_act(self):
+        self.win.children.append(N("push button", "7", actions=["click"]))
+        r = self.route.act({"name": "7"})
+        self.assertEqual(r["reason"], "ambiguous")
+        self.assertEqual(len(r["candidates"]), 2)
+        r = self.route.act({"name": "Nope"})
+        self.assertEqual(r["reason"], "not_found")
+        self.assertEqual(self.be.done, [])
+
+    def test_only_active_window_is_used(self):
+        r = self.route.act({"name": "7", "app": "ptyxis"})
+        self.assertEqual(r["reason"], "no_active_window")
+        self.assertEqual(self.be.done, [])
+
+    def test_hidden_and_disabled_elements_are_not_acted_on(self):
+        self.assertEqual(self.route.act({"name": "Secret"})["reason"], "not_found")
+        self.assertEqual(self.route.act({"name": "Redo"})["reason"], "not_enabled")
+        self.assertEqual(self.be.done, [])
+
+    def test_no_press_action_falls_back(self):
+        self.win.children.append(N("push button", "Send now", actions=["SetFocus"]))
+        r = self.route.act({"name": "Send now"})
+        self.assertEqual(r["reason"], "no_press_action")
+        self.assertEqual(self.be.done, [])
+
+    def test_set_text_is_verified_by_reading_back(self):
+        r = self.route.act({"role": "text", "name": "", "action": "set_text", "text": "3*4"})
+        self.assertEqual(r["verified"], "atspi_state")
+        self.assertEqual(r["observed"], {"text": "3*4"})
+
+    def test_set_text_refuses_multiline_field_with_content(self):
+        doc = N("text", "doc", text="owner notes", editable=True, states={"editable", "multi line"})
+        self.win.children.append(doc)
+        r = self.route.act({"name": "doc", "action": "set_text", "text": "x"})
+        self.assertEqual(r["reason"], "field_not_empty")
+        self.assertEqual(doc.text, "owner notes")
+        self.assertEqual(self.be.set_calls, [])
+
+    def test_set_text_replace_true_overrides_the_guard(self):
+        doc = N("text", "display", text="22", editable=True, states={"editable", "multi line"})
+        self.win.children.append(doc)
+        r = self.route.act({"name": "display", "action": "set_text", "text": "6*7", "replace": True})
+        self.assertEqual(r["verified"], "atspi_state")
+        self.assertEqual(doc.text, "6*7")
+
+    def test_set_text_allows_empty_multiline_field(self):
+        box = N("text", "Write a message...", text="", editable=True, states={"editable", "multi line"})
+        self.win.children.append(box)
+        r = self.route.act({"name": "Write a message...", "action": "set_text", "text": "aim-test-5"})
+        self.assertEqual(r["verified"], "atspi_state")
+
+    def test_label_with_editable_interface_but_no_state_is_not_written(self):
+        clock_label = N("text", "", text="Nov 21 11:12", editable=True)   # no 'editable' state
+        self.win.children.append(clock_label)
+        r = self.route.act({"role": "text", "name": "", "action": "set_text", "text": "x"})
+        self.assertEqual(r["verified"], "atspi_state")        # went to the real display field
+        self.assertEqual(clock_label.text, "Nov 21 11:12")
+        self.assertEqual(self.be.set_calls, [("", "x")])
+        self.assertEqual(len(self.be.set_calls), 1)
+
+    def keyboard_route(self):
+        typed, log = [], []
+        keys = {"type": lambda t: (typed.append(t), log.append("type")),
+                "enter": lambda: log.append("enter"), "clear": lambda: log.append("clear")}
+        route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep, keys=keys)
+        return route, typed, log
+
+    def chromium_entry(self, text=""):
+        e = N("entry", "Search for something...", text=text, editable=False,
+              states={"editable", "single line"}, actions=["activate"])
+        def on_activate():
+            e.states.add("focused")
+        e.on_action = on_activate
+        self.win.children.append(e)
+        return e
+
+    def test_type_focuses_then_types_and_verifies_by_reading_back(self):
+        route, typed, log = self.keyboard_route()
+        e = self.chromium_entry()
+        def fake_type(t):
+            typed.append(t); log.append("type"); e.text = t
+        route._keys["type"] = fake_type
+        r = route.act({"name": "Search for something...", "action": "type", "text": "Alicia",
+                       "enter": True})
+        self.assertEqual(r["verified"], "atspi_state")
+        self.assertEqual(r["action"], "type_keys")
+        self.assertEqual(typed, ["Alicia"])
+        self.assertEqual(log, ["type", "enter"])
+        self.assertEqual(r["enter"], "sent")
+
+    def test_type_without_keyboard_falls_back(self):
+        self.chromium_entry()
+        r = self.route.act({"name": "Search for something...", "action": "type", "text": "x"})
+        self.assertEqual(r["reason"], "not_editable")
+
+    def test_enter_not_sent_when_text_did_not_arrive(self):
+        route, typed, log = self.keyboard_route()       # type() does not change the text
+        self.chromium_entry()
+        r = route.act({"name": "Search for something...", "action": "type", "text": "x",
+                       "enter": True, "timeout_ms": 500})
+        self.assertEqual(r["verified"], "none")
+        self.assertEqual(r["enter"], "not sent: text not verified")
+        self.assertNotIn("enter", log)
+
+    def test_type_refuses_when_focus_cannot_be_confirmed(self):
+        route, typed, log = self.keyboard_route()
+        e = self.chromium_entry()
+        e.on_action = None                               # activate does not focus
+        r = route.act({"name": "Search for something...", "action": "type", "text": "x"})
+        self.assertEqual(r["reason"], "cannot_focus")
+        self.assertEqual(typed, [])
+
+    def test_unnamed_panels_with_only_actions_are_not_listed(self):
+        self.win.children.append(N("panel", "", actions=["doDefault"]))
+        self.win.children.append(N("push button", "", actions=["press"]))
+        lines = self.route.observe()["nodes"]
+        self.assertFalse(any(l.split()[1] == "panel" for l in lines))
+        self.assertTrue(any('push button ""' in l for l in lines))
+
+    def lx_row(self, title, artist):
+        row = N("section", "", actions=["click", "showContextMenu"], children=[
+            N("section", "", actions=["clickAncestor"], children=[N("static", "1")]),
+            N("section", title, actions=["clickAncestor"], children=[N("static", title)]),
+            N("section", artist, actions=["clickAncestor"], children=[N("static", artist)])])
+        self.win.children.append(row)
+        return row
+
+    def test_unnamed_row_gets_label_and_can_be_matched_by_several_words(self):
+        self.lx_row("Alicia", "Lorien Testard")
+        self.lx_row("Alicia", "Alicia Keys")
+        lines = self.route.observe()["nodes"]
+        self.assertIn('section "" label="1 | Alicia | Lorien Testard" actions=click,menu',
+                      [l.split(" ", 1)[1] for l in lines])
+        r = self.route.act({"name_contains": "Alicia | Lorien", "action": "menu"})
+        self.assertEqual(r["route"], "atspi")
+        self.assertEqual(self.be.done, [("", "showContextMenu")])
+        r = self.route.act({"name_contains": "Alicia", "role": "section", "action": "menu"})
+        self.assertEqual(r["reason"], "ambiguous")
+
+    def test_big_container_gets_no_label_and_outer_match_is_dropped(self):
+        row = self.lx_row("Alicia", "Lorien Testard")
+        filler = [N("static", "x%d" % i) for i in range(45)]
+        page = N("section", "", actions=["click"], children=[row, *filler])
+        self.win.children.remove(row)
+        self.win.children.append(page)
+        outer = N("section", "", actions=["click"], children=[row])   # small wrapper around the row
+        page.children[0] = outer
+        lines = self.route.observe()["nodes"]
+        self.assertFalse(any("x44" in l and "label=" in l for l in lines))
+        r = self.route.act({"name_contains": "Alicia | Lorien"})
+        self.assertEqual(r["route"], "atspi")             # wrapper dropped as ancestor of the row
+        self.assertIn('label="1 | Alicia | Lorien Testard"', r["element"])
+
+    def test_static_repeating_parent_name_is_not_listed(self):
+        self.lx_row("Alicia", "Lorien Testard")
+        lines = self.route.observe()["nodes"]
+        self.assertEqual(sum('static "Alicia"' in l for l in lines), 0)
+        self.assertEqual(sum('section "Alicia"' in l for l in lines), 1)
+
+    def test_menu_on_element_without_menu_action_falls_back(self):
+        r = self.route.act({"name": "7", "action": "menu"})
+        self.assertEqual(r["reason"], "no_menu_action")
+
+    def test_password_field_is_masked_and_refused(self):
+        pw = N("password text", "Password", text="hunter2", editable=True, states={"editable", "single line"})
+        self.win.children.append(pw)
+        self.assertNotIn("hunter2", "\n".join(self.route.observe()["nodes"]))
+        r = self.route.act({"name": "Password", "action": "set_text", "text": "x"})
+        self.assertEqual(r["reason"], "password_field")
+
+    def test_ref_from_observe_works_once_window_unchanged(self):
+        nodes = self.route.observe()["nodes"]
+        ref = next(l.split()[0] for l in nodes if '"7"' in l)
+        r = self.route.act({"ref": ref})
+        self.assertEqual(r["route"], "atspi")
+        self.assertEqual(self.be.done, [("7", "click")])
+
+    def test_ref_is_stale_after_window_change_or_new_snapshot(self):
+        obs = self.route.observe()
+        ref = next(l.split()[0] for l in obs["nodes"] if '"7"' in l)
+        self.route.observe()
+        self.assertEqual(self.route.act({"ref": ref, "snapshot": obs["snapshot"]})["reason"], "stale_ref")
+        self.win.states.discard("active")
+        self.assertEqual(self.route.act({"ref": ref})["reason"], "stale_ref")
+        self.assertEqual(self.be.done, [])
+
+    def test_bad_requests_raise(self):
+        for bad in ({"action": "press"}, {"name": "7", "action": "drag"},
+                    {"name": "7", "action": "set_text"}, {"name": "7", "timeout_ms": 99999}):
+            with self.assertRaises(A11yError):
+                self.route.act(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
