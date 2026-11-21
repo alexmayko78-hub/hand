@@ -37,6 +37,11 @@ class DeskTasksTest(unittest.TestCase):
         self.assertEqual(sorted(self.base["folder"]),
                          sorted([D.MARK, "aim-test.pdf", "notes.txt", "report.txt"]))
         self.assertTrue((self.test_dir / "aim-test.pdf").read_bytes().startswith(b"%PDF"))
+        inode = self.test_dir.stat().st_ino
+        (self.test_dir / "leftover.txt").write_text("x")
+        D.build_folder(self.test_dir)
+        self.assertEqual(self.test_dir.stat().st_ino, inode)          # same directory, reset in place
+        self.assertFalse((self.test_dir / "leftover.txt").exists())
         (self.test_dir / D.MARK).unlink()
         with self.assertRaises(SystemExit):
             D.build_folder(self.test_dir)

@@ -22,8 +22,11 @@ from .web_rig import HEADER
 
 PRIVATE_ROOT = Path.home() / ".local/share/aimlayer-private"
 AUDIT = Path.home() / ".local/state/muse-gui/audit.jsonl"
-START, DONE, FAIL = "183:1 183:0", "184:1 184:0", "185:1 185:0"
-MARKERS = (START, DONE, FAIL)
+START, DONE, FAIL = "186:1 186:0", "184:1 184:0", "185:1 185:0"
+# 183 (F13) was the start key until 2026-11-21, but GNOME binds it to XF86Tools = open Settings, so
+# every start opened or raised the Settings window. 186 (F16) is unbound here (tested). Both count.
+START_KEYS = (START, "183:1 183:0")
+MARKERS = START_KEYS + (DONE, FAIL)
 FORBIDDEN_OPS = ("find", "a11y", "windows_activate", "launch", "click_element")
 A11Y_TYPES = ("a11y_act", "focus_app")
 SITES = {"LX": ("lxmusic", "answer"), "TG1": ("telegram", "navigate"), "TG": ("telegram", "answer")}
@@ -49,7 +52,7 @@ def split_tasks(rows: list, task_ids: list) -> list:
     out, cur, claim = [], None, None
     for r in rows:
         keys = r.get("keys") if r.get("op") == "input" and r.get("type") == "key" else None
-        if keys == START:
+        if keys in START_KEYS:
             cur = [r]
             continue
         if cur is None:

@@ -32,7 +32,7 @@ AUDIT = [
     ev("20:15", op="input", type="click_in_zoom", route="screenshot", changed=True),
     ev("20:16", op="input", type="click_in_zoom", route="refused", reason="zoom_used"),
     key("20:30", H.DONE),
-    key("20:31", H.START),
+    key("20:31", "183:1 183:0"),                                   # old start key still counts
     ev("20:32", op="find", matches=1),
     ev("20:33", op="input", type="a11y_act", route="atspi", verified="atspi_state"),
     key("20:40", H.FAIL),

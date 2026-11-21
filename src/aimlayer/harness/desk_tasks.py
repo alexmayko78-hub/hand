@@ -71,11 +71,18 @@ def make_pdf(path: Path) -> None:
 
 
 def build_folder(d: Path = TEST_DIR, pdf: str = "aim-test.pdf") -> None:
+    """Reset the folder in place. Deleting and recreating it left an open Files window showing
+    'Folder is Empty' for the old directory (run F, 2026-11-21)."""
     if d.exists():
         if not (d / MARK).is_file():
             raise SystemExit("%s exists and was not made by setup; not touching it" % d)
-        shutil.rmtree(d)
-    d.mkdir()
+        for p in d.iterdir():
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p)
+            else:
+                p.unlink()
+    else:
+        d.mkdir()
     (d / MARK).write_text("made by aimlayer desk_tasks setup\n")
     (d / "report.txt").write_text(REPORT)
     (d / "notes.txt").write_text(NOTES)
