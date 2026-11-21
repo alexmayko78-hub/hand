@@ -12,7 +12,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
       "role", "app", "text", "expect", "timeout_ms", "replace"}
      {"type": "focus_app", "app": ..., "search": ...}
    Results come back in "results". On /v1/gui/input a fallback result carries a 0.5 screenshot.
-   Action "type" (focus via AT-SPI, then keyboard) uses the helper's own paste/ydotool typing.
+   Action "type" focuses via AT-SPI, then types ASCII with ydotool and pastes other text.
+   Every batch result has a "summary" counting verified and unverified steps.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -170,15 +171,42 @@ _A11Y = aimlayer_a11y.A11yRoute(keys={
 })  # aimlayer-a11y patch v2: keyboard for action "type"
 """
 
+# v3 (2026-11-21): non-ASCII text is pasted (the old paste blocked on wl-copy's pipes and always
+# fell back to ydotool, which drops accents); the clipboard is restored after the text arrived.
+ROUTE_V3 = """_A11Y = aimlayer_a11y.A11yRoute(keys={
+    "type": lambda t, arrived: aimlayer_a11y.type_text(
+        t, type_via_keys_ime_safe, lambda: ydotool(["key", *keys_to_ydotool("ctrl+v")]), arrived),
+    "enter": lambda: ydotool(["key", "28:1", "28:0"]),
+    "clear": lambda: (ydotool(["key", *keys_to_ydotool("ctrl+a")]), ydotool(["key", "14:1", "14:0"])),
+})  # aimlayer-a11y patch v3: keyboard and paste for action "type"
+"""
+
+AUDIT_OLD = '''          "waited_ms": res.get("waited_ms"), "count": res.get("count")}
+'''
+AUDIT_NEW = '''          "waited_ms": res.get("waited_ms"), "count": res.get("count"),
+          "enter": res.get("enter"), "after_enter": (res.get("after_enter") or {}).get("verified"),
+          "expect_met": res.get("expect_met")}
+'''
+
+SUMMARY_OLD = '''    if results:
+        return {"applied": applied, "results": results}
+'''
+SUMMARY_NEW = '''    if results:
+        return {"applied": applied, "results": results, "summary": aimlayer_a11y.summarize(results)}
+'''
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
+    ("route with paste (v3)", ROUTE_V2, ROUTE_V3),
     ("do_input head", INPUT_SIG_OLD, INPUT_SIG_NEW),
     ("do_input return", INPUT_RET_OLD, INPUT_RET_NEW),
     ("act_and_screenshot", ACT_OLD, ACT_NEW),
     ("windows_activate titlebar", TITLEBAR_OLD, TITLEBAR_NEW),
     ("windows_activate FocusApp", FOCUSAPP_OLD, FOCUSAPP_NEW),
     ("windows_activate verify", ACTIVATE_RET_OLD, ACTIVATE_RET_NEW),
+    ("audit enter and expect (v3)", AUDIT_OLD, AUDIT_NEW),
+    ("batch summary (v3)", SUMMARY_OLD, SUMMARY_NEW),
 ]
 
 
@@ -191,9 +219,14 @@ def main():
     module_src = (REPO / "src/aimlayer/a11y.py").read_text(encoding="utf-8")
     module_dst = a.helper.parent / "aimlayer_a11y.py"
     out = src
-    for name, old, new in EDITS:
+    for i, (name, old, new) in enumerate(EDITS):
         if new in out:
             continue                                  # already applied
+        upgraded = new
+        for _, o2, n2 in EDITS[i + 1:]:
+            upgraded = upgraded.replace(o2, n2)
+        if upgraded in out:
+            continue                                  # applied and later upgraded
         if name == "import" and MARK in out:
             continue
         n = out.count(old)

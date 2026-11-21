@@ -295,8 +295,9 @@ class A11yRoute:
 
     def __init__(self, backend=None, clock=time.monotonic, sleep=time.sleep, keys=None):
         """keys: optional dict of callables for keyboard input into the focused element:
-        "type" (text), "enter" (), "clear" () (select all and delete). Needed by action "type"
-        when an app has no writable text interface (Chromium/Electron)."""
+        "type" (text, arrived) -> "keys"|"paste", where arrived() waits until the field shows
+        the text; "enter" (); "clear" () (select all and delete). Needed by action "type" when
+        an app has no writable text interface (Chromium/Electron)."""
         self._keys = keys or {}
         self._be = backend
         self._clock = clock
@@ -450,6 +451,8 @@ class A11yRoute:
         out = {"route": "atspi", "acted": True, "action": used, "element": line,
                "snapshot": snap.id, "window": snap.title, "call_returned": ok}
         out.update(self._verify(req, action, snap, h, before, timeout))
+        if action in ("set_text", "type") and req.get("expect") is None and not req.get("enter"):
+            out["diff"] = self._diff(req.get("app"), before)
         if action in ("set_text", "type") and req.get("enter"):
             if out.get("verified") != "atspi_state":
                 out["enter"] = "not sent: text not verified"
@@ -465,6 +468,10 @@ class A11yRoute:
                     met, seen = self._poll(after, snap, h, req.get("app"), timeout)
                     out["after_enter"] = {"expect_met": met, "observed": seen,
                                           "verified": "atspi_state" if met else "none"}
+                else:
+                    self._sleep(min(timeout, 1.0))
+                    out["after_enter"] = {"verified": "none",
+                                          "diff": self._diff(req.get("app"), before)}
         return out
 
     def _still_focused(self, h, app):
@@ -494,8 +501,19 @@ class A11yRoute:
             if "clear" not in self._keys:
                 return self._fallback("field_not_empty", "cannot clear without keyboard", element=line)
             self._keys["clear"]()
-        self._keys["type"](text)
-        return "type_keys"
+
+        def arrived(timeout=1.5):
+            t0 = self._clock()
+            while True:
+                be.refresh(h)
+                if (be.text(h) or "") == text:
+                    return True
+                if self._clock() - t0 >= timeout:
+                    return False
+                self._sleep(0.05)
+
+        how = self._keys["type"](text, arrived)
+        return "type_" + (how or "keys")
 
     def _poll(self, expect, snap, h, app, timeout):
         t0 = self._clock()
@@ -574,6 +592,94 @@ class A11yRoute:
 
 def action_filter(req):
     return req.get("action", "press")
+
+
+def summarize(results):
+    """Count what a batch of results proves, so a controller's report can be checked against it.
+    Text actions with Enter count the Enter step too."""
+    out = {"actions": 0, "verified": 0, "unverified": 0, "fallback": 0, "unverified_steps": []}
+    for i, r in enumerate(results):
+        if not isinstance(r, dict) or "route" not in r:
+            continue
+        out["actions"] += 1
+        if r["route"] == "fallback":
+            out["fallback"] += 1
+            out["unverified_steps"].append({"index": i, "why": "fallback: %s" % r.get("reason")})
+            continue
+        if "count" in r and "acted" not in r and "verified" not in r:
+            out["actions"] -= 1                # observe: not an action
+            continue
+        steps = [("action", r.get("verified"))]
+        if r.get("enter") == "sent":
+            steps.append(("enter", (r.get("after_enter") or {}).get("verified")))
+        bad = [name for name, v in steps if v != "atspi_state"]
+        if bad:
+            out["unverified"] += 1
+            out["unverified_steps"].append({"index": i, "why": "not verified: " + ",".join(bad),
+                                            "element": r.get("element")})
+        else:
+            out["verified"] += 1
+    return out
+
+
+# ---------------------------------------------------------------- typing text
+
+def _run(cmd, data=None, timeout=2.0):
+    """Run a clipboard tool. stdout is captured only for reads: wl-copy forks a daemon that
+    keeps inherited pipes open, so capturing its output blocks until the timeout (this is why
+    the helper's paste never worked before 2026-11-21)."""
+    import subprocess
+    if data is None and cmd[0] == "wl-paste":
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
+        return p.returncode, p.stdout
+    p = subprocess.run(cmd, input=data, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=timeout)
+    return p.returncode, b""
+
+
+def clipboard_save(run=_run):
+    """(mime type, bytes) of the current clipboard, or None if it is empty or unreadable.
+    Text is preferred; otherwise the first offered type (for example an image) is kept."""
+    try:
+        rc, types = run(["wl-paste", "--list-types"])
+    except Exception:
+        return None
+    if rc != 0:
+        return None
+    offered = [t.strip() for t in types.decode("utf-8", "replace").splitlines() if t.strip()]
+    if not offered:
+        return None
+    text = [t for t in offered if t.startswith("text/plain")]
+    mime = text[0] if text else offered[0]
+    try:
+        rc, data = run(["wl-paste", "--no-newline", "--type", mime] if text else ["wl-paste", "--type", mime])
+    except Exception:
+        return None
+    return (mime, data) if rc == 0 else None
+
+
+def type_text(text, keys, paste_keys, confirm, run=_run, sleep=time.sleep):
+    """Type text into the focused field. ASCII goes through the keyboard (keys). Other text
+    (accents, CJK, dashes) cannot be typed by ydotool, so it is pasted: the clipboard is saved,
+    set, pasted with paste_keys, and restored only after confirm() has seen the text arrive
+    (restoring earlier could paste the old clipboard instead). Returns "keys" or "paste"."""
+    if text.isascii():
+        keys(text)
+        return "keys"
+    saved = clipboard_save(run)
+    rc, _ = run(["wl-copy", "--type", "text/plain;charset=utf-8"], data=text.encode("utf-8"))
+    if rc != 0:
+        raise A11yError("could not set the clipboard for pasting")
+    try:
+        sleep(0.1)
+        paste_keys()
+        confirm()
+    finally:
+        if saved:
+            run(["wl-copy", "--type", saved[0]], data=saved[1])
+        else:
+            run(["wl-copy", "--clear"])
+    return "paste"
 
 
 # ---------------------------------------------------------------- focusing an app

@@ -1,6 +1,6 @@
 import unittest
 
-from aimlayer.a11y import A11yError, A11yRoute
+from aimlayer.a11y import A11yError, A11yRoute, summarize, type_text
 
 ON = {"showing", "visible", "enabled", "sensitive"}
 
@@ -215,7 +215,7 @@ class A11yTest(unittest.TestCase):
 
     def keyboard_route(self):
         typed, log = [], []
-        keys = {"type": lambda t: (typed.append(t), log.append("type")),
+        keys = {"type": lambda t, arrived=None: (typed.append(t), log.append("type"), "keys")[2],
                 "enter": lambda: log.append("enter"), "clear": lambda: log.append("clear")}
         route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep, keys=keys)
         return route, typed, log
@@ -232,8 +232,9 @@ class A11yTest(unittest.TestCase):
     def test_type_focuses_then_types_and_verifies_by_reading_back(self):
         route, typed, log = self.keyboard_route()
         e = self.chromium_entry()
-        def fake_type(t):
+        def fake_type(t, arrived=None):
             typed.append(t); log.append("type"); e.text = t
+            return "keys"
         route._keys["type"] = fake_type
         r = route.act({"name": "Search for something...", "action": "type", "text": "Alicia",
                        "enter": True})
@@ -242,6 +243,8 @@ class A11yTest(unittest.TestCase):
         self.assertEqual(typed, ["Alicia"])
         self.assertEqual(log, ["type", "enter"])
         self.assertEqual(r["enter"], "sent")
+        self.assertEqual(r["after_enter"]["verified"], "none")    # no expect_after_enter given
+        self.assertIn("diff", r["after_enter"])
 
     def test_type_without_keyboard_falls_back(self):
         self.chromium_entry()
@@ -344,6 +347,64 @@ class A11yTest(unittest.TestCase):
                     {"name": "7", "action": "set_text"}, {"name": "7", "timeout_ms": 99999}):
             with self.assertRaises(A11yError):
                 self.route.act(bad)
+
+
+class TypeTextTest(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+        self.clip = ("text/plain;charset=utf-8", b"owner text")
+
+    def run_tool(self, cmd, data=None, timeout=2.0):
+        self.calls.append((cmd[0], cmd[1:], data))
+        if cmd[:2] == ["wl-paste", "--list-types"]:
+            return 0, (self.clip[0] + "\n").encode() if self.clip else b""
+        if cmd[0] == "wl-paste":
+            return 0, self.clip[1]
+        if cmd[:2] == ["wl-copy", "--type"]:
+            self.clip = (cmd[2], data)
+        return 0, b""
+
+    def test_ascii_uses_keys_and_leaves_clipboard_alone(self):
+        typed = []
+        how = type_text("Alicia", typed.append, lambda: None, lambda: True, run=self.run_tool,
+                        sleep=lambda s: None)
+        self.assertEqual((how, typed, self.calls), ("keys", ["Alicia"], []))
+
+    def test_accented_text_is_pasted_and_clipboard_restored_after_it_arrived(self):
+        order = []
+        def paste():
+            order.append(("paste", self.clip[1]))
+        def arrived():
+            order.append(("arrived", self.clip[1]))
+            return True
+        how = type_text("Lumière – à", lambda t: self.fail("keys used"), paste, arrived,
+                        run=self.run_tool, sleep=lambda s: None)
+        self.assertEqual(how, "paste")
+        self.assertEqual(order, [("paste", "Lumière – à".encode()), ("arrived", "Lumière – à".encode())])
+        self.assertEqual(self.clip, ("text/plain;charset=utf-8", b"owner text"))
+
+    def test_image_clipboard_is_restored_with_its_type(self):
+        self.clip = ("image/png", b"\x89PNG...")
+        type_text("é", None, lambda: None, lambda: True, run=self.run_tool, sleep=lambda s: None)
+        self.assertEqual(self.clip, ("image/png", b"\x89PNG..."))
+
+    def test_empty_clipboard_is_cleared_afterwards(self):
+        self.clip = None
+        type_text("é", None, lambda: None, lambda: True, run=self.run_tool, sleep=lambda s: None)
+        self.assertEqual(self.calls[-1][:2], ("wl-copy", ["--clear"]))
+
+
+class SummaryTest(unittest.TestCase):
+    def test_counts_unverified_steps_including_enter(self):
+        res = [{"route": "atspi", "snapshot": 1, "count": 9},                       # observe
+               {"route": "atspi", "acted": True, "verified": "atspi_state"},
+               {"route": "atspi", "acted": True, "verified": "none", "element": "e18"},
+               {"route": "atspi", "acted": True, "verified": "atspi_state", "enter": "sent",
+                "after_enter": {"verified": "none"}},
+               {"route": "fallback", "reason": "not_found"}]
+        s = summarize(res)
+        self.assertEqual((s["actions"], s["verified"], s["unverified"], s["fallback"]), (4, 1, 2, 1))
+        self.assertEqual([u["index"] for u in s["unverified_steps"]], [2, 3, 4])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,75 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from aimlayer.harness import hybrid_rig as H
+
+
+def ev(t, **kw):
+    return {"time": "2026-11-21T04:%s+00:00" % t, **kw}
+
+
+def key(t, k):
+    return ev(t, op="input", type="key", keys=k)
+
+
+AUDIT = [
+    ev("19:00", op="screenshot", width=1280),                       # before the session: ignored
+    key("20:00", H.START),
+    ev("20:05", op="input", type="focus_app", route="atspi", verified="atspi_state"),
+    ev("20:06", op="input", type="a11y_observe", route="atspi", count=100),
+    ev("20:07", op="input", type="a11y_act", route="atspi", verified="none"),
+    ev("20:08", op="input", type="a11y_act", route="atspi", verified="atspi_state", enter="sent",
+       after_enter="none"),
+    ev("20:09", op="input", type="a11y_act", route="fallback", reason="not_found"),
+    ev("20:10", op="screenshot", width=1280),
+    ev("20:11", op="screenshot", width=200, region={"x": 1, "y": 1, "w": 200, "h": 100}),
+    ev("20:12", op="input", type="click", button=0),
+    ev("20:13", op="input", type="key", keys="escape"),
+    key("20:30", H.DONE),
+    key("20:31", H.START),
+    ev("20:32", op="find", matches=1),
+    ev("20:33", op="input", type="a11y_act", route="atspi", verified="atspi_state"),
+    key("20:40", H.FAIL),
+]
+
+
+class HybridRigTest(unittest.TestCase):
+    def test_split_and_count(self):
+        tasks = H.split_tasks(AUDIT, ["LX3", "TG1"])
+        self.assertEqual([(t, c) for t, c, _ in tasks], [("LX3", "success"), ("TG1", "failed")])
+        c = H.count(tasks[0][2])
+        self.assertEqual((c["a11y_acts"], c["a11y_verified"], c["a11y_unverified"], c["a11y_fallbacks"]),
+                         (4, 1, 2, 1))          # enter without verification counts as unverified
+        self.assertEqual((c["observes"], c["mouse_clicks"], c["full_shots"], c["region_shots"],
+                          c["keyboard_ops"]), (1, 1, 1, 1, 1))     # markers are not keyboard ops
+        self.assertEqual(H.count(tasks[1][2])["forbidden_ops"], ["find"])
+
+    def test_pending_then_finalize_is_public_safe_and_idempotent(self):
+        with tempfile.TemporaryDirectory() as d:
+            audit = Path(d) / "audit.jsonl"
+            audit.write_text("".join(json.dumps(r) + "\n" for r in AUDIT))
+            recs = H.pending("c1", "2026-11-21T04:19:30+00:00", "2026-11-21T04:41:00+00:00",
+                             ["LX3", "TG1"], audit=audit, root=d)
+            self.assertEqual(recs[0]["duration_s"], 30.0)
+            self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 15)
+            (Path(d) / "c1" / "verdicts.json").write_text(json.dumps({
+                "LX3": {"status": "completed", "report_overclaim": True, "note": "secret song list"},
+                "TG1": {"status": "failed"}}))
+            out = Path(d) / "out"
+            self.assertEqual(H.finalize("c1", out, root=d), 2)
+            self.assertEqual(H.finalize("c1", out, root=d), 0)
+            text = (out / "task-results.csv").read_text()
+            self.assertNotIn("secret", text)
+            rows = {r["task_id"]: r for r in csv.DictReader(text.splitlines())}
+            self.assertEqual(rows["LX3"]["session_method"], "hybrid")
+            self.assertIn("report_overclaim=1", rows["LX3"]["notes"])
+            self.assertIn("forbidden=find", rows["TG1"]["notes"])
+            self.assertEqual((rows["TG1"]["claimed_success"], rows["TG1"]["false_success"]), ("0", "0"))
+            self.assertEqual(rows["LX3"]["clicks"], "1")
+
+
+if __name__ == "__main__":
+    unittest.main()
