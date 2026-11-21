@@ -30,6 +30,10 @@ SITES = {"LX": ("lxmusic", "answer"), "TG1": ("telegram", "navigate"), "TG": ("t
 
 
 def site_kind(task_id: str):
+    from .desk_tasks import TASKS as DESK
+    for tid, app, kind, _ in DESK:
+        if tid == task_id:
+            return (app, kind)
     for prefix in ("TG1", "LX", "TG"):
         if task_id.startswith(prefix):
             return SITES[prefix]
@@ -87,7 +91,25 @@ def count(rows: list) -> dict:
     return c
 
 
-def pending(run_id: str, since: str, until: str, task_ids: list, audit=AUDIT, root=None) -> list:
+def exec_times(since: str, until: str) -> list:
+    """Epochs of shell starts under the Muse daily worker (gateway /v1/exec). The GUI audit log does
+    not see them; each command runs a login shell that writes an im-config line to the worker's
+    journal. Their content is in the root-only gateway log."""
+    import subprocess
+    lo = datetime.fromisoformat(since).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+    hi = datetime.fromisoformat(until).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        out = subprocess.run(["journalctl", "-u", "muse-daily-worker", "--since", lo, "--until", hi,
+                              "-o", "short-iso", "--no-pager"], capture_output=True, text=True,
+                             timeout=20).stdout
+    except Exception:
+        return []
+    return [datetime.fromisoformat(l.split()[0]).timestamp() for l in out.splitlines()
+            if "IM_CONFIG_ENTRY" in l]
+
+
+def pending(run_id: str, since: str, until: str, task_ids: list, audit=AUDIT, root=None,
+            execs=None) -> list:
     root = Path(root or PRIVATE_ROOT) / run_id
     root.mkdir(parents=True, exist_ok=True)
     lo, hi = datetime.fromisoformat(since).timestamp(), datetime.fromisoformat(until).timestamp()
@@ -95,12 +117,16 @@ def pending(run_id: str, since: str, until: str, task_ids: list, audit=AUDIT, ro
     rows = [r for r in rows if lo <= _t(r) <= hi]
     (root / "gateway-audit.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    ex = exec_times(since, until) if execs is None else execs
     recs = []
-    for tid, claim, trows in split_tasks(rows, task_ids):
+    tasks = split_tasks(rows, task_ids)
+    for k, (tid, claim, trows) in enumerate(tasks):
         site, kind = site_kind(tid)
+        a = count(trows)
+        t0 = _t(trows[0]) if k else lo                   # execs before the first task count for it
+        a["exec_calls"] = sum(1 for e in ex if t0 <= e <= _t(trows[-1]))
         recs.append({"run_id": run_id, "task_id": tid, "site": site, "kind": kind, "method": "hybrid",
-                     "claim": claim, "duration_s": round(_t(trows[-1]) - _t(trows[0]), 1),
-                     "audit": count(trows)})
+                     "claim": claim, "duration_s": round(_t(trows[-1]) - _t(trows[0]), 1), "audit": a})
     (root / "pending.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
     return recs
 
@@ -119,9 +145,10 @@ def finalize(run_id: str, out_root, root=None) -> int:
         claimed = r["claim"] == "success"
         status = v["status"]
         notes = ("controller=muse; run=%s; a11y_acts=%d verified=%d unverified=%d fallbacks=%d "
-                 "observes=%d full_shots=%d; forbidden=%s; report_overclaim=%d; verdict by %s from final "
-                 "state and audit" % (run_id, a["a11y_acts"], a["a11y_verified"], a["a11y_unverified"],
-                                      a["a11y_fallbacks"], a["observes"], a["full_shots"],
+                 "observes=%d full_shots=%d exec_calls=%s; forbidden=%s; report_overclaim=%d; verdict by "
+                 "%s from final state and audit" % (run_id, a["a11y_acts"], a["a11y_verified"],
+                                      a["a11y_unverified"], a["a11y_fallbacks"], a["observes"],
+                                      a["full_shots"], a.get("exec_calls", "n/a"),
                                       ",".join(a["forbidden_ops"]) or "none",
                                       int(bool(v.get("report_overclaim"))), v.get("by", "kiro")))
         rows.append({

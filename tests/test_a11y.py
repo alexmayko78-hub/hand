@@ -396,7 +396,8 @@ class TypeTextTest(unittest.TestCase):
 
 class SummaryTest(unittest.TestCase):
     def test_counts_unverified_steps_including_enter(self):
-        res = [{"route": "atspi", "snapshot": 1, "count": 9},                       # observe
+        res = [{"op": "observe", "route": "atspi", "snapshot": 1, "count": 9},
+               {"op": "observe", "route": "fallback", "reason": "no_active_window"},
                {"route": "atspi", "acted": True, "verified": "atspi_state"},
                {"route": "atspi", "acted": True, "verified": "none", "element": "e18"},
                {"route": "atspi", "acted": True, "verified": "atspi_state", "enter": "sent",
@@ -404,7 +405,7 @@ class SummaryTest(unittest.TestCase):
                {"route": "fallback", "reason": "not_found"}]
         s = summarize(res)
         self.assertEqual((s["actions"], s["verified"], s["unverified"], s["fallback"]), (4, 1, 2, 1))
-        self.assertEqual([u["index"] for u in s["unverified_steps"]], [2, 3, 4])
+        self.assertEqual([u["index"] for u in s["unverified_steps"]], [3, 4, 5])
 
 
 if __name__ == "__main__":

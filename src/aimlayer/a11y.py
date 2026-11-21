@@ -326,10 +326,11 @@ class A11yRoute:
         with self._lock:
             snap = self._snapshot(app)
             if snap is None:
-                return {"route": "fallback", "fallback": "screenshot", "reason": "no_active_window",
+                return {"op": "observe", "route": "fallback", "fallback": "screenshot",
+                        "reason": "no_active_window",
                         "detail": "no active window" + (" for app %r" % app if app else "")}
             self._last = snap
-            return {"route": "atspi", "snapshot": snap.id, "app": snap.app, "window": snap.title,
+            return {"op": "observe", "route": "atspi", "snapshot": snap.id, "app": snap.app, "window": snap.title,
                     "count": len(snap.nodes), "truncated": snap.truncated, "nodes": snap.lines(),
                     "a11y_empty": len(snap.nodes) == 0}
 
@@ -599,15 +600,12 @@ def summarize(results):
     Text actions with Enter count the Enter step too."""
     out = {"actions": 0, "verified": 0, "unverified": 0, "fallback": 0, "unverified_steps": []}
     for i, r in enumerate(results):
-        if not isinstance(r, dict) or "route" not in r:
-            continue
+        if not isinstance(r, dict) or "route" not in r or r.get("op") == "observe":
+            continue                           # observing is not an action
         out["actions"] += 1
         if r["route"] == "fallback":
             out["fallback"] += 1
             out["unverified_steps"].append({"index": i, "why": "fallback: %s" % r.get("reason")})
-            continue
-        if "count" in r and "acted" not in r and "verified" not in r:
-            out["actions"] -= 1                # observe: not an action
             continue
         steps = [("action", r.get("verified"))]
         if r.get("enter") == "sent":

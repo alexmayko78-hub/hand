@@ -167,6 +167,7 @@ def _read_saved_messages():
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(15)
     try:
+        _helper_focus("telegram", "Telegram")
         r = A11yRoute()
         for _ in range(5):
             o = r.observe(app="telegram")
@@ -183,6 +184,25 @@ def _read_saved_messages():
     finally:
         if opened:
             subprocess.run(["pkill", "-x", "Telegram"])
+
+
+def _helper_focus(app: str, search: str) -> None:
+    """Bring an app to the front through the live GUI helper's focus_app (AT-SPI can only act on
+    the active window). Best effort; the read that follows reports failure if it did not work."""
+    import os
+    import socket
+    path = Path(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())) / "muse-gui/helper.sock"
+    try:
+        s = socket.socket(socket.AF_UNIX)
+        s.settimeout(30)
+        s.connect(str(path))
+        s.sendall(json.dumps({"op": "input", "actions": [
+            {"type": "focus_app", "app": app, "search": search, "fallback_shot": False}]}).encode() + b"\n")
+        while not s.recv(1 << 16).endswith(b"\n"):
+            pass
+        s.close()
+    except Exception:
+        pass
 
 
 def check(run_id: str, telegram: bool, root: Path = PRIVATE_ROOT) -> dict:

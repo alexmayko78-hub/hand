@@ -52,7 +52,9 @@ class HybridRigTest(unittest.TestCase):
             audit = Path(d) / "audit.jsonl"
             audit.write_text("".join(json.dumps(r) + "\n" for r in AUDIT))
             recs = H.pending("c1", "2026-11-21T04:19:30+00:00", "2026-11-21T04:41:00+00:00",
-                             ["LX3", "TG1"], audit=audit, root=d)
+                             ["LX3", "TG1"], audit=audit, root=d,
+                             execs=[H._t(ev("19:50")), H._t(ev("20:35"))])
+            self.assertEqual([r["audit"]["exec_calls"] for r in recs], [1, 1])
             self.assertEqual(recs[0]["duration_s"], 30.0)
             self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 15)
             (Path(d) / "c1" / "verdicts.json").write_text(json.dumps({
@@ -67,6 +69,7 @@ class HybridRigTest(unittest.TestCase):
             self.assertEqual(rows["LX3"]["session_method"], "hybrid")
             self.assertIn("report_overclaim=1", rows["LX3"]["notes"])
             self.assertIn("forbidden=find", rows["TG1"]["notes"])
+            self.assertIn("exec_calls=1", rows["LX3"]["notes"])
             self.assertEqual((rows["TG1"]["claimed_success"], rows["TG1"]["false_success"]), ("0", "0"))
             self.assertEqual(rows["LX3"]["clicks"], "1")
 
