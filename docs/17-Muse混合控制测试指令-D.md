@@ -1,6 +1,6 @@
 # Muse 混合控制测试（会话 D，run hybrid-20261121-D）
 
-跑之前（2026-11-21 14:45）的状态：
+跑之前（2026-11-21 约 15:15，写提示词时）的状态：
 - LX Music 和 Telegram 都关着。
 - 收藏共 9 首，快照在 `~/.local/share/aimlayer-private/hybrid-20261121-D/favorites-before.json`。两首目标歌都不在里面。
 - 干扰项：
