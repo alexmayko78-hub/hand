@@ -10,4 +10,8 @@ Owner: Kiro. Requirements in brackets.
 - [x] 6. LX Music launcher flag (reversible); search, row menu and add-to dialog reachable through AT-SPI. [R2]
 - [x] 7. Muse usage notes (docs/15). [R4]
 - [ ] 8. Muse runs a fixed task set (LX favorite, Telegram Saved Messages, Telegram group search) through the gateway; verdicts from the audit log and the final state.
-- [ ] 9. Results tooling counts AT-SPI actions next to clicks; README and write-up.
+- [x] 9. Results tooling counts AT-SPI actions, zoom clicks, refusals and gateway exec calls. (hybrid_rig)
+- [x] 10. Task set E with fixed start state and automatic checks (desk_tasks), run by Muse.
+- [x] 11. Screenshot fallback as zoom + click_in_zoom: helper converts coordinates, one click per zoom, two quiet clicks per spot, reaction check by AT-SPI tree, local pixels and whole screen; strict_clicks switch refuses raw clicks. Real test on Calculator. [R3.4, R4]
+- [ ] 12. Muse run of task set E again with strict_clicks on.
+- [ ] 13. README and write-up.

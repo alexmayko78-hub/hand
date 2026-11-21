@@ -67,6 +67,7 @@ def count(rows: list) -> dict:
     """What one task did, from its audit rows."""
     c = {"a11y_acts": 0, "a11y_verified": 0, "a11y_unverified": 0, "a11y_fallbacks": 0,
          "observes": 0, "mouse_clicks": 0, "full_shots": 0, "region_shots": 0, "keyboard_ops": 0,
+         "zooms": 0, "zoom_clicks": 0, "zoom_clicks_changed": 0, "zoom_refused": 0,
          "forbidden_ops": []}
     for r in rows:
         op, kind = r.get("op"), r.get("type")
@@ -76,6 +77,16 @@ def count(rows: list) -> dict:
             c["region_shots" if r.get("region") else "full_shots"] += 1
         elif op == "input" and kind == "a11y_observe":
             c["observes"] += 1
+        elif op == "input" and kind == "zoom":
+            c["zooms"] += 1
+            c["region_shots"] += 1
+        elif op == "input" and kind == "click_in_zoom":
+            if r.get("route") == "refused":
+                c["zoom_refused"] += 1
+            else:
+                c["zoom_clicks"] += 1
+                c["mouse_clicks"] += 1
+                c["zoom_clicks_changed"] += int(bool(r.get("changed")))
         elif op == "input" and kind in A11Y_TYPES:
             c["a11y_acts"] += 1
             if r.get("route") == "fallback":
@@ -145,10 +156,11 @@ def finalize(run_id: str, out_root, root=None) -> int:
         claimed = r["claim"] == "success"
         status = v["status"]
         notes = ("controller=muse; run=%s; a11y_acts=%d verified=%d unverified=%d fallbacks=%d "
-                 "observes=%d full_shots=%d exec_calls=%s; forbidden=%s; report_overclaim=%d; verdict by "
+                 "observes=%d full_shots=%d zoom_clicks=%d refused=%d exec_calls=%s; forbidden=%s; report_overclaim=%d; verdict by "
                  "%s from final state and audit" % (run_id, a["a11y_acts"], a["a11y_verified"],
                                       a["a11y_unverified"], a["a11y_fallbacks"], a["observes"],
-                                      a["full_shots"], a.get("exec_calls", "n/a"),
+                                      a["full_shots"], a.get("zoom_clicks", 0),
+                                      a.get("zoom_refused", 0), a.get("exec_calls", "n/a"),
                                       ",".join(a["forbidden_ops"]) or "none",
                                       int(bool(v.get("report_overclaim"))), v.get("by", "kiro")))
         rows.append({

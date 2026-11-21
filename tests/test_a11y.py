@@ -402,7 +402,14 @@ class SummaryTest(unittest.TestCase):
                {"route": "atspi", "acted": True, "verified": "none", "element": "e18"},
                {"route": "atspi", "acted": True, "verified": "atspi_state", "enter": "sent",
                 "after_enter": {"verified": "none"}},
-               {"route": "fallback", "reason": "not_found"}]
+               {"route": "fallback", "reason": "not_found"},
+               {"op": "zoom", "route": "screenshot", "zoom": "z1"},
+               {"op": "click_in_zoom", "route": "screenshot", "acted": True, "verified": "none"},
+               {"op": "click_in_zoom", "route": "refused", "reason": "zoom_used"}]
+        s = summarize(res)
+        self.assertEqual(s["refused"], 1)
+        self.assertEqual(s["actions"], 6)
+        res = res[:6]
         s = summarize(res)
         self.assertEqual((s["actions"], s["verified"], s["unverified"], s["fallback"]), (4, 1, 2, 1))
         self.assertEqual([u["index"] for u in s["unverified_steps"]], [3, 4, 5])

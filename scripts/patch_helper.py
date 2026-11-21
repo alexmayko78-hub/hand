@@ -14,6 +14,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    Results come back in "results". On /v1/gui/input a fallback result carries a 0.5 screenshot.
    Action "type" focuses via AT-SPI, then types ASCII with ydotool and pastes other text.
    Every batch result has a "summary" counting verified and unverified steps.
+4. v4: input actions "zoom" and "click_in_zoom" (src/aimlayer/zoom.py, copied as aimlayer_zoom.py);
+   raw click/double_click/right_click refuse while ~/.config/muse-gui/strict_clicks exists.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -195,10 +197,107 @@ SUMMARY_NEW = '''    if results:
         return {"applied": applied, "results": results, "summary": aimlayer_a11y.summarize(results)}
 '''
 
+# v4 (2026-11-21): screenshot fallback in two calls, zoom and click_in_zoom (aimlayer_zoom.py), and a
+# switch file that makes raw clicks refuse so measured runs must go through zoom.
+ROUTE_V4 = ROUTE_V3 + """
+import aimlayer_zoom  # noqa: E402  (zoom + click_in_zoom, copied from the wayland-aim-layer repo)
+STRICT_CLICKS = Path.home() / ".config/muse-gui/strict_clicks"
+
+
+def _zoom_capture():
+    with tempfile.NamedTemporaryFile(prefix="muse-zoom-", suffix=".png", delete=False) as tmp:
+        path = Path(tmp.name)
+    try:
+        try:
+            screenshot_shell(path)
+        except HelperError:
+            screenshot_portal(path)
+        return path.read_bytes()
+    finally:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def _zoom_click(px, py, button):
+    lx, ly, _lw, _lh, scale = get_primary_logical_geometry()
+    scale = scale if scale > 0 else 1.0
+    ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=True)
+    if button == "double":
+        ydotool(["click", "--repeat", "2", "--next-delay", "50", "0xC0"])
+    else:
+        ydotool(["click", "0xC1" if button == "right" else "0xC0"])
+
+
+def _zoom_signature():
+    try:
+        found = aimlayer_a11y.find_active_window(_A11Y.be)
+        if not found:
+            return None
+        snap = aimlayer_a11y.take_snapshot(_A11Y.be, 0, found[0], found[1], found[2])
+        return frozenset(["window " + found[2]] + [aimlayer_a11y.node_line(n, with_ref=False)
+                                                   for n in snap.nodes])
+    except Exception:
+        return None
+
+
+_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature)
+"""
+
+KINDS_OLD = '''        if kind in ("a11y_observe", "a11y_act", "focus_app"):
+            results.append(_a11y_action(action, auto_shot))
+            applied += 1
+            if results[-1].get("route") == "fallback":
+'''
+KINDS_NEW = '''        if kind in ("a11y_observe", "a11y_act", "focus_app", "zoom", "click_in_zoom"):
+            results.append(_a11y_action(action, auto_shot))
+            applied += 1
+            if results[-1].get("route") in ("fallback", "refused"):
+'''
+
+DISPATCH_OLD = '''        if kind == "a11y_observe":
+            res = _A11Y.observe(app=action.get("app"))
+'''
+DISPATCH_NEW = '''        if kind == "zoom":
+            check_screenshot_rate()
+            res = _ZOOM.zoom({k: v for k, v in action.items() if k != "type"})
+        elif kind == "click_in_zoom":
+            res = _ZOOM.click_in_zoom({k: v for k, v in action.items() if k != "type"})
+        elif kind == "a11y_observe":
+            res = _A11Y.observe(app=action.get("app"))
+'''
+
+EXCEPT_OLD = '''    except aimlayer_a11y.A11yError as exc:
+        raise HelperError(400, str(exc)) from exc
+'''
+EXCEPT_NEW = '''    except (aimlayer_a11y.A11yError, aimlayer_zoom.ZoomError) as exc:
+        raise HelperError(400, str(exc)) from exc
+'''
+
+AUDIT_V4_OLD = '''          "expect_met": res.get("expect_met")}
+'''
+AUDIT_V4_NEW = '''          "expect_met": res.get("expect_met"), "zoom": res.get("zoom"), "clicked": res.get("clicked"),
+          "changed": res.get("changed"), "change_seen_in": res.get("change_seen_in"),
+          "region": res.get("region") if kind == "zoom" else None}
+'''
+
+STRICT_OLD = '''        elif kind == "click":
+            button = int(action.get("button", 0)) & 0x0F
+'''
+STRICT_NEW = '''        elif kind in ("click", "double_click", "right_click") and STRICT_CLICKS.is_file():
+            audit({"op": "input", "type": kind, "route": "refused", "reason": "strict_clicks"})
+            raise HelperError(409, "raw clicks are off for this run (strict_clicks): use zoom, then "
+                                   "click_in_zoom")
+        elif kind == "click":
+            button = int(action.get("button", 0)) & 0x0F
+'''
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
     ("route with paste (v3)", ROUTE_V2, ROUTE_V3),
+    ("zoom route (v4)", ROUTE_V3, ROUTE_V4),
     ("do_input head", INPUT_SIG_OLD, INPUT_SIG_NEW),
     ("do_input return", INPUT_RET_OLD, INPUT_RET_NEW),
     ("act_and_screenshot", ACT_OLD, ACT_NEW),
@@ -207,6 +306,11 @@ EDITS = [
     ("windows_activate verify", ACTIVATE_RET_OLD, ACTIVATE_RET_NEW),
     ("audit enter and expect (v3)", AUDIT_OLD, AUDIT_NEW),
     ("batch summary (v3)", SUMMARY_OLD, SUMMARY_NEW),
+    ("zoom kinds (v4)", KINDS_OLD, KINDS_NEW),
+    ("zoom dispatch (v4)", DISPATCH_OLD, DISPATCH_NEW),
+    ("zoom errors (v4)", EXCEPT_OLD, EXCEPT_NEW),
+    ("zoom audit (v4)", AUDIT_V4_OLD, AUDIT_V4_NEW),
+    ("strict clicks (v4)", STRICT_OLD, STRICT_NEW),
 ]
 
 
@@ -216,17 +320,20 @@ def main():
     ap.add_argument("--check", action="store_true", help="only report, change nothing")
     a = ap.parse_args()
     src = a.helper.read_text(encoding="utf-8")
-    module_src = (REPO / "src/aimlayer/a11y.py").read_text(encoding="utf-8")
-    module_dst = a.helper.parent / "aimlayer_a11y.py"
+    modules = [(REPO / "src/aimlayer/a11y.py", a.helper.parent / "aimlayer_a11y.py"),
+               (REPO / "src/aimlayer/zoom.py", a.helper.parent / "aimlayer_zoom.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:
             continue                                  # already applied
-        upgraded = new
+        upgraded, seen = new, False
         for _, o2, n2 in EDITS[i + 1:]:
             upgraded = upgraded.replace(o2, n2)
-        if upgraded in out:
-            continue                                  # applied and later upgraded
+            if upgraded in out:
+                seen = True                           # applied, then upgraded at least once
+                break
+        if seen:
+            continue
         if name == "import" and MARK in out:
             continue
         n = out.count(old)
@@ -237,15 +344,17 @@ def main():
         print("edit:", name)
     if out == src:
         print("helper already up to date")
-    same_module = module_dst.is_file() and module_dst.read_text(encoding="utf-8") == module_src
-    print("module:", "up to date" if same_module else "will copy to %s" % module_dst)
+    stale = [(m, d) for m, d in modules
+             if not d.is_file() or d.read_text(encoding="utf-8") != m.read_text(encoding="utf-8")]
+    for m, d in modules:
+        print("module %s:" % d.name, "will copy" if (m, d) in stale else "up to date")
     if a.check:
         return
     compile(out, str(a.helper), "exec")
     if out != src:
         a.helper.write_text(out, encoding="utf-8")
-    if not same_module:
-        shutil.copyfile(REPO / "src/aimlayer/a11y.py", module_dst)
+    for m, d in stale:
+        shutil.copyfile(m, d)
     print("done")
 
 

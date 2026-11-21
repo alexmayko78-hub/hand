@@ -598,11 +598,16 @@ def action_filter(req):
 def summarize(results):
     """Count what a batch of results proves, so a controller's report can be checked against it.
     Text actions with Enter count the Enter step too."""
-    out = {"actions": 0, "verified": 0, "unverified": 0, "fallback": 0, "unverified_steps": []}
+    out = {"actions": 0, "verified": 0, "unverified": 0, "fallback": 0, "refused": 0,
+           "unverified_steps": []}
     for i, r in enumerate(results):
-        if not isinstance(r, dict) or "route" not in r or r.get("op") == "observe":
-            continue                           # observing is not an action
+        if not isinstance(r, dict) or "route" not in r or r.get("op") in ("observe", "zoom"):
+            continue                           # observing and zooming are not actions
         out["actions"] += 1
+        if r["route"] == "refused":
+            out["refused"] += 1
+            out["unverified_steps"].append({"index": i, "why": "refused: %s" % r.get("reason")})
+            continue
         if r["route"] == "fallback":
             out["fallback"] += 1
             out["unverified_steps"].append({"index": i, "why": "fallback: %s" % r.get("reason")})

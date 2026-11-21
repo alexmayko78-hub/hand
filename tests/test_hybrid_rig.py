@@ -28,6 +28,9 @@ AUDIT = [
     ev("20:11", op="screenshot", width=200, region={"x": 1, "y": 1, "w": 200, "h": 100}),
     ev("20:12", op="input", type="click", button=0),
     ev("20:13", op="input", type="key", keys="escape"),
+    ev("20:14", op="input", type="zoom", route="screenshot"),
+    ev("20:15", op="input", type="click_in_zoom", route="screenshot", changed=True),
+    ev("20:16", op="input", type="click_in_zoom", route="refused", reason="zoom_used"),
     key("20:30", H.DONE),
     key("20:31", H.START),
     ev("20:32", op="find", matches=1),
@@ -44,7 +47,9 @@ class HybridRigTest(unittest.TestCase):
         self.assertEqual((c["a11y_acts"], c["a11y_verified"], c["a11y_unverified"], c["a11y_fallbacks"]),
                          (4, 1, 2, 1))          # enter without verification counts as unverified
         self.assertEqual((c["observes"], c["mouse_clicks"], c["full_shots"], c["region_shots"],
-                          c["keyboard_ops"]), (1, 1, 1, 1, 1))     # markers are not keyboard ops
+                          c["keyboard_ops"]), (1, 2, 1, 2, 1))     # markers are not keyboard ops
+        self.assertEqual((c["zooms"], c["zoom_clicks"], c["zoom_clicks_changed"], c["zoom_refused"]),
+                         (1, 1, 1, 1))
         self.assertEqual(H.count(tasks[1][2])["forbidden_ops"], ["find"])
 
     def test_pending_then_finalize_is_public_safe_and_idempotent(self):
@@ -56,7 +61,7 @@ class HybridRigTest(unittest.TestCase):
                              execs=[H._t(ev("19:50")), H._t(ev("20:35"))])
             self.assertEqual([r["audit"]["exec_calls"] for r in recs], [1, 1])
             self.assertEqual(recs[0]["duration_s"], 30.0)
-            self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 15)
+            self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 18)
             (Path(d) / "c1" / "verdicts.json").write_text(json.dumps({
                 "LX3": {"status": "completed", "report_overclaim": True, "note": "secret song list"},
                 "TG1": {"status": "failed"}}))
@@ -71,7 +76,8 @@ class HybridRigTest(unittest.TestCase):
             self.assertIn("forbidden=find", rows["TG1"]["notes"])
             self.assertIn("exec_calls=1", rows["LX3"]["notes"])
             self.assertEqual((rows["TG1"]["claimed_success"], rows["TG1"]["false_success"]), ("0", "0"))
-            self.assertEqual(rows["LX3"]["clicks"], "1")
+            self.assertEqual(rows["LX3"]["clicks"], "2")              # one raw click, one zoom click
+            self.assertIn("zoom_clicks=1 refused=1", rows["LX3"]["notes"])
 
 
 if __name__ == "__main__":

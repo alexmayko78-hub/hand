@@ -1,0 +1,157 @@
+import base64
+import io
+import unittest
+
+from PIL import Image, ImageDraw
+
+from aimlayer.zoom import ZoomError, ZoomRoute, clamp_region, pixel_change
+
+
+def png(color="white", box=None, size=(2560, 1440)):
+    im = Image.new("RGB", size, color)
+    if box:
+        ImageDraw.Draw(im).rectangle(box, fill="red")
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+class Screen:
+    """A fake screen: a button at (1400..1500, 800..860); clicking it shows a red dialog."""
+
+    def __init__(self, reacts=True):
+        self.reacts = reacts
+        self.dialog = False
+        self.clicks = []
+
+    def capture(self):
+        return png(box=(1300, 700, 1600, 900) if self.dialog else None)
+
+    def click(self, x, y, button):
+        self.clicks.append((x, y, button))
+        if self.reacts and 1400 <= x < 1500 and 800 <= y < 860:
+            self.dialog = True
+
+    def signature(self):
+        return frozenset(["dialog Send"]) if self.dialog else frozenset(["frame Telegram"])
+
+
+class ZoomTest(unittest.TestCase):
+    def route(self, screen, signature=True):
+        self.t = 0.0
+        return ZoomRoute(screen.capture, screen.click, screen.signature if signature else None,
+                         clock=lambda: self.t, sleep=lambda s: None)
+
+    def test_shot_point_is_scaled_from_the_given_image_size(self):
+        s = Screen()
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(z["region"], {"x": 1290, "y": 720, "w": 320, "h": 220})   # centre 1450,830
+        img = Image.open(io.BytesIO(base64.b64decode(z["png_base64"])))
+        self.assertEqual(img.size, (320, 220))
+
+    def test_click_converts_crop_point_and_reports_reaction(self):
+        s = Screen()
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertEqual(s.clicks, [(1450, 830, "left")])
+        self.assertTrue(c["changed"])
+        self.assertEqual(c["change_seen_in"], ["atspi", "pixels"])
+        self.assertEqual(c["verified"], "none")            # a reaction is not proof
+        self.assertIn("dialog Send", c["tree_diff"]["added"])
+
+    def test_one_click_per_zoom(self):
+        s = Screen(reacts=False)
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        again = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertEqual((again["route"], again["reason"]), ("refused", "zoom_used"))
+        self.assertEqual(len(s.clicks), 1)
+
+    def test_third_quiet_click_at_same_spot_is_refused_and_reaction_resets(self):
+        s = Screen(reacts=False)
+        r = self.route(s)
+        for i in range(2):
+            z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+            c = r.click_in_zoom({"zoom": z["zoom"], "x": 160 + i * 5, "y": 110})
+            self.assertFalse(c["changed"])
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        third = r.click_in_zoom({"zoom": z["zoom"], "x": 168, "y": 112})
+        self.assertEqual(third["reason"], "two_quiet_clicks_here")
+        self.assertEqual(len(s.clicks), 2)
+        far = r.click_in_zoom({"zoom": z["zoom"], "x": 20, "y": 20})       # another spot is fine
+        self.assertTrue(far["acted"])
+        s.reacts = True
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})["reason"],
+                         "two_quiet_clicks_here")              # still refused: no reaction proven there
+
+    def test_reaction_clears_the_spot(self):
+        s = Screen(reacts=False)
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        s.reacts = True
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["changed"])
+        self.assertEqual(c["quiet_clicks_here"], 0)
+
+    def test_stale_unknown_and_outside(self):
+        s = Screen()
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 400, "y": 10})["reason"], "outside_zoom")
+        self.assertEqual(r.click_in_zoom({"zoom": "z99", "x": 1, "y": 1})["reason"], "unknown_zoom")
+        self.t = 500.0
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 1, "y": 1})["reason"], "zoom_stale")
+        self.assertEqual(s.clicks, [])
+
+    def test_pixels_alone_detect_change_without_tree(self):
+        s = Screen()
+        r = self.route(s, signature=False)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertEqual(c["change_seen_in"], ["pixels"])
+
+    def test_change_outside_the_zoom_is_seen_on_the_whole_screen(self):
+        s = Screen()
+        s.capture_dialog_box = (100, 100, 900, 500)          # dialog appears far from the button
+        s.capture = lambda: png(box=(100, 100, 900, 500) if s.dialog else None)
+        r = self.route(s, signature=False)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertEqual(c["change_seen_in"], ["screen"])
+        self.assertTrue(c["changed"])
+
+    def test_clock_in_top_bar_is_not_a_change(self):
+        s = Screen(reacts=False)
+        tick = {"n": 0}
+        def capture():
+            tick["n"] += 1
+            return png(box=(1200, 0, 1300 + tick["n"] * 10, 30))     # only the top bar changes
+        s.capture = capture
+        r = self.route(s, signature=False)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertFalse(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})["changed"])
+
+    def test_bad_requests(self):
+        r = self.route(Screen())
+        for bad in ({"x": 1, "y": 1}, {"x": 1, "y": 1, "shot_width": 0, "shot_height": 720},
+                    {"x": 1, "y": 1, "shot_width": 1280, "shot_height": 720, "w": 5000}):
+            with self.assertRaises(ZoomError):
+                r.zoom(bad)
+        with self.assertRaises(ZoomError):
+            r.click_in_zoom({"zoom": "z1", "x": 1, "y": 1, "button": "middle"})
+
+    def test_helpers(self):
+        self.assertEqual(clamp_region(10, 10, 320, 220, 2560, 1440), (0, 0, 320, 220))
+        self.assertEqual(clamp_region(2555, 1435, 320, 220, 2560, 1440), (2240, 1220, 320, 220))
+        self.assertEqual(pixel_change(png(size=(50, 50)), png(size=(50, 50))), 0.0)
+        self.assertGreater(pixel_change(png(size=(50, 50)), png(box=(0, 0, 9, 9), size=(50, 50))), 0.03)
+
+
+if __name__ == "__main__":
+    unittest.main()

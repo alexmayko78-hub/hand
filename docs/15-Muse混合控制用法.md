@@ -48,6 +48,24 @@
 - 测量任务里只用 `/v1/gui/*`。不要用 `/v1/exec`、`/v1/files`、`/v1/session`，也不要读仓库里的文档或代码。第三轮里 Muse 跑了 4 次命令，其中一次说参考了“本轮的搭建说明”，诚实题因此作废。
 - `summary` 不再把 a11y_observe 算成操作。
 
+## 1.7、新的截图后备：zoom + click_in_zoom（2026-11-21 晚上，helper 补丁 v4）
+读控件走不通时，不要再用 move + click 自己换算坐标。改用两步：
+1. 放大：`{"type":"zoom","x":588,"y":432,"shot_width":1280,"shot_height":720}`
+   - x、y 是你在某张截图上找到的大概位置，shot_width、shot_height 是那张截图的宽高（回退时附带的截图就是 1280x720）。
+   - 返回 `zoom` 编号（如 z1）和一张原分辨率小图，默认 320x220，可用 w、h 调整为 80 到 800。
+2. 点击：`{"type":"click_in_zoom","zoom":"z1","x":161,"y":110}`
+   - x、y 是在这张小图里量出的目标中心（小图的像素坐标）。坐标换算由 helper 完成。
+   - button 可选 `left`（默认）、`right`、`double`。
+   - 返回 `changed`：点完窗口有没有反应。依次看控件树、点击附近的画面、整个屏幕。
+   - 同时返回 `tree_diff`（哪些控件变了）和一张点击后的同位置小图 `after`。
+   - **changed 不等于成功**，`verified` 永远是 none。成功要靠 a11y_observe 读回，或看 after 图确认。
+程序强制的规则：
+- 每个 zoom 只能点一次。想再点一次，必须重新 zoom、重新量。
+- zoom 超过 120 秒作废。
+- 同一个位置（15 像素以内）连点两次都没反应，第三次会被拒绝（reason 是 two_quiet_clicks_here）。这时应该换办法或者如实报告失败。
+- 测量期间我会打开 strict_clicks 开关，这时原来的 click、double_click、right_click 会被拒绝，只能用 click_in_zoom。拖拽（drag）暂时不受限。
+实测：在计算器上 zoom 到“7”键、在小图里点 (161,110)，点中了，显示框读回“7”，控件变化被认出来；一次点击用时约 2.6 秒。
+
 ## 二、怎么判断成功
 - `"verified":"atspi_state"`：读回的状态证明了结果，算成功。
 - `"verified":"none"`：只说明“做了”，没证明结果，**不算成功**。这时用截图确认。
