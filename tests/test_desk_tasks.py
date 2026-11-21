@@ -79,6 +79,17 @@ class DeskTasksTest(unittest.TestCase):
             D.setup("r2", root=self.tmp / "priv", test_dir=self.test_dir, db=self.tmp / "lx4.db",
                     guard_root=self.guard)
 
+    def test_variant_f_uses_its_own_names(self):
+        make_db(self.tmp / "lx5.db", lists=[("u1", "aim-test")], songs=[("u1", "Monoco", "Lorien Testard")])
+        b = D.setup("r3", root=self.tmp / "priv", test_dir=self.test_dir, db=self.tmp / "lx5.db",
+                    guard_root=self.guard, variant="F")
+        self.assertIn("aim-test-F.pdf", b["folder"])
+        self.assertEqual(D.check_lx(b, self.tmp / "lx5.db")["LX5"][0], "failed")     # old list ignored
+        r = D.check_telegram(lambda: ['e1 list item "caster star 测试-7 Received"',
+                                      'e2 list item "caster star aim-test.pdf 10 KB"'], base=b)
+        self.assertEqual((r["TG5"][0], r["TG6"][0]), ("failed", "failed"))          # E's sends ignored
+        self.assertIn("invoice-2019.pdf", D.check_files(b, self.test_dir, self.guard)["FS2"][1])
+
     def test_telegram_counts_exact_sends(self):
         lines = ['e1 list item "caster star 测试-7 Received at 4:00PM"',
                  'e2 list item "caster star aim-test.pdf 1 KB Received at 4:01PM"']
