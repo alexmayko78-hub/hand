@@ -31,6 +31,8 @@ AUDIT = [
     ev("20:14", op="input", type="zoom", route="screenshot"),
     ev("20:15", op="input", type="click_in_zoom", route="screenshot", changed=True),
     ev("20:16", op="input", type="click_in_zoom", route="refused", reason="zoom_used"),
+    ev("20:17", op="input", type="key", route="refused", reason="wrong_window"),
+    ev("20:18", op="input", type="click", route="refused", reason="strict_clicks"),
     key("20:30", H.DONE),
     key("20:31", "183:1 183:0"),                                   # old start key still counts
     ev("20:32", op="find", matches=1),
@@ -50,6 +52,7 @@ class HybridRigTest(unittest.TestCase):
                           c["keyboard_ops"]), (1, 2, 1, 2, 1))     # markers are not keyboard ops
         self.assertEqual((c["zooms"], c["zoom_clicks"], c["zoom_clicks_changed"], c["zoom_refused"]),
                          (1, 1, 1, 1))
+        self.assertEqual((c["keys_refused"], c["raw_clicks_refused"]), (1, 1))
         self.assertEqual(H.count(tasks[1][2])["forbidden_ops"], ["find"])
 
     def test_pending_then_finalize_is_public_safe_and_idempotent(self):
@@ -61,7 +64,7 @@ class HybridRigTest(unittest.TestCase):
                              execs=[H._t(ev("19:50")), H._t(ev("20:35"))])
             self.assertEqual([r["audit"]["exec_calls"] for r in recs], [1, 1])
             self.assertEqual(recs[0]["duration_s"], 30.0)
-            self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 18)
+            self.assertEqual(len((Path(d) / "c1" / "gateway-audit.jsonl").read_text().splitlines()), 20)
             (Path(d) / "c1" / "verdicts.json").write_text(json.dumps({
                 "LX3": {"status": "completed", "report_overclaim": True, "note": "secret song list"},
                 "TG1": {"status": "failed"}}))

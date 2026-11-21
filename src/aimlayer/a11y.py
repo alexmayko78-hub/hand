@@ -183,6 +183,20 @@ def find_active_window(be, app=None):
     return None
 
 
+def window_matches(be, app=None, window=None):
+    """(ok, seen) for a key guard: is the active window the one the caller means to type into?
+    app is part of the AT-SPI app name, window part of the window title (case-insensitive).
+    seen names the window that is really active, so a refusal can say where the keys would go."""
+    found = find_active_window(be, app)
+    if found is None:
+        other = find_active_window(be)
+        return False, {"app": other[0] if other else None, "window": other[2] if other else None}
+    seen = {"app": found[0], "window": found[2]}
+    if window and window.lower() not in (found[2] or "").lower():
+        return False, seen
+    return True, seen
+
+
 def _usable(states):
     return "showing" in states and ("enabled" in states or "sensitive" in states)
 

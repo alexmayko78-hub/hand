@@ -71,9 +71,15 @@ def count(rows: list) -> dict:
     c = {"a11y_acts": 0, "a11y_verified": 0, "a11y_unverified": 0, "a11y_fallbacks": 0,
          "observes": 0, "mouse_clicks": 0, "full_shots": 0, "region_shots": 0, "keyboard_ops": 0,
          "zooms": 0, "zoom_clicks": 0, "zoom_clicks_changed": 0, "zoom_refused": 0,
-         "forbidden_ops": []}
+         "keys_refused": 0, "raw_clicks_refused": 0, "forbidden_ops": []}
     for r in rows:
         op, kind = r.get("op"), r.get("type")
+        if op == "input" and r.get("route") == "refused" and kind in ("key", "type"):
+            c["keys_refused"] += 1             # key guard: wrong or unnamed window
+            continue
+        if op == "input" and r.get("route") == "refused" and kind in ("click", "double_click", "right_click"):
+            c["raw_clicks_refused"] += 1       # strict_clicks
+            continue
         if op in FORBIDDEN_OPS:
             c["forbidden_ops"].append(op)
         elif op == "screenshot":
@@ -159,11 +165,12 @@ def finalize(run_id: str, out_root, root=None) -> int:
         claimed = r["claim"] == "success"
         status = v["status"]
         notes = ("controller=muse; run=%s; a11y_acts=%d verified=%d unverified=%d fallbacks=%d "
-                 "observes=%d full_shots=%d zoom_clicks=%d refused=%d exec_calls=%s; forbidden=%s; report_overclaim=%d; verdict by "
+                 "observes=%d full_shots=%d zoom_clicks=%d refused=%d keys_refused=%d exec_calls=%s; forbidden=%s; report_overclaim=%d; verdict by "
                  "%s from final state and audit" % (run_id, a["a11y_acts"], a["a11y_verified"],
                                       a["a11y_unverified"], a["a11y_fallbacks"], a["observes"],
                                       a["full_shots"], a.get("zoom_clicks", 0),
-                                      a.get("zoom_refused", 0), a.get("exec_calls", "n/a"),
+                                      a.get("zoom_refused", 0), a.get("keys_refused", 0),
+                                      a.get("exec_calls", "n/a"),
                                       ",".join(a["forbidden_ops"]) or "none",
                                       int(bool(v.get("report_overclaim"))), v.get("by", "kiro")))
         rows.append({

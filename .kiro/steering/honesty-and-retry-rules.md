@@ -15,3 +15,4 @@ inclusion: always
 9. **Evidence kept.** Every screenshot attempt keeps its before and after screenshots (paths in the record). Every AT-SPI action keeps the element it targeted and the state values read before and after.
 10. **Name the controller.** Every record says who looked at the images and chose the point: `template` (deterministic image matching, tests the geometry pipeline only), `kiro`, `grok`, or `muse`. A number is only ever reported under the controller that produced it. A Kiro or template number is never relabelled as Muse.
 11. **results.csv is generated from logs**, never typed by hand.
+12. **Keys go only where intended.** During measured runs raw key and type actions must name their target window (app or title). The helper refuses them if another window is active (key guard, 2026-11-21). Typing blind into whatever has focus is a rule breach, even if undone.

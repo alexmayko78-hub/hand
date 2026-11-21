@@ -1,6 +1,6 @@
 import unittest
 
-from aimlayer.a11y import A11yError, A11yRoute, summarize, type_text
+from aimlayer.a11y import A11yError, A11yRoute, summarize, type_text, window_matches
 
 ON = {"showing", "visible", "enabled", "sensitive"}
 
@@ -318,6 +318,16 @@ class A11yTest(unittest.TestCase):
     def test_menu_on_element_without_menu_action_falls_back(self):
         r = self.route.act({"name": "7", "action": "menu"})
         self.assertEqual(r["reason"], "no_menu_action")
+
+    def test_window_matches_for_key_guard(self):
+        self.assertEqual(window_matches(self.be, "calculator", "Calc"),
+                         (True, {"app": "gnome-calculator", "window": "Calculator"}))
+        ok, seen = window_matches(self.be, "ptyxis")             # ptyxis is open but not active
+        self.assertFalse(ok)
+        self.assertEqual(seen, {"app": "gnome-calculator", "window": "Calculator"})
+        self.assertFalse(window_matches(self.be, None, "notes.txt")[0])
+        self.win.states.discard("active")
+        self.assertEqual(window_matches(self.be, "calculator"), (False, {"app": None, "window": None}))
 
     def test_password_field_is_masked_and_refused(self):
         pw = N("password text", "Password", text="hunter2", editable=True, states={"editable", "single line"})

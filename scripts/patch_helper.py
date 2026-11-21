@@ -16,6 +16,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    Every batch result has a "summary" counting verified and unverified steps.
 4. v4: input actions "zoom" and "click_in_zoom" (src/aimlayer/zoom.py, copied as aimlayer_zoom.py);
    raw click/double_click/right_click refuse while ~/.config/muse-gui/strict_clicks exists.
+5. v5: key guard. Raw key/type with "app"/"window" are sent only if that window is active; while
+   strict_clicks exists, naming it is required (marker keys 183-186 exempt).
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -293,11 +295,44 @@ STRICT_NEW = '''        elif kind in ("click", "double_click", "right_click") an
             button = int(action.get("button", 0)) & 0x0F
 '''
 
+# v5 (2026-11-21): key guard. Raw key/type actions may name the window that should get them
+# ("app", "window"); the helper checks the active window first and refuses on a mismatch. While
+# strict_clicks is on, naming the window is required. Marker keys are exempt.
+KEYGUARD_OLD = KINDS_NEW
+KEYGUARD_NEW = '''        if kind in ("key", "type"):
+            _key_guard(action)
+''' + KINDS_NEW
+
+ROUTE_V5 = ROUTE_V4 + """
+MARKER_KEYS = {"%d:1 %d:0" % (c, c) for c in (183, 184, 185, 186)}
+
+
+def _key_guard(action):
+    if action.get("type") == "key" and str(action.get("keys", "")).strip() in MARKER_KEYS:
+        return
+    want_app, want_win = action.get("app"), action.get("window")
+    if want_app is None and want_win is None:
+        if STRICT_CLICKS.is_file():
+            audit({"op": "input", "type": action.get("type"), "route": "refused",
+                   "reason": "key_target_missing"})
+            raise HelperError(409, 'keys need "app" or "window" during this run: name the '
+                                   'window that should receive them')
+        return
+    ok, seen = aimlayer_a11y.window_matches(_A11Y.be, want_app, want_win)
+    if not ok:
+        audit({"op": "input", "type": action.get("type"), "route": "refused",
+               "reason": "wrong_window", "want_app": want_app, "want_window": want_win,
+               "active_app": seen.get("app"), "active_window": seen.get("window")})
+        raise HelperError(409, "keys not sent: the active window is %r (%s), not the one named"
+                               % (seen.get("window"), seen.get("app")))
+"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
     ("route with paste (v3)", ROUTE_V2, ROUTE_V3),
     ("zoom route (v4)", ROUTE_V3, ROUTE_V4),
+    ("key guard route (v5)", ROUTE_V4, ROUTE_V5),
     ("do_input head", INPUT_SIG_OLD, INPUT_SIG_NEW),
     ("do_input return", INPUT_RET_OLD, INPUT_RET_NEW),
     ("act_and_screenshot", ACT_OLD, ACT_NEW),
@@ -311,6 +346,7 @@ EDITS = [
     ("zoom errors (v4)", EXCEPT_OLD, EXCEPT_NEW),
     ("zoom audit (v4)", AUDIT_V4_OLD, AUDIT_V4_NEW),
     ("strict clicks (v4)", STRICT_OLD, STRICT_NEW),
+    ("key guard (v5)", KEYGUARD_OLD, KEYGUARD_NEW),
 ]
 
 
