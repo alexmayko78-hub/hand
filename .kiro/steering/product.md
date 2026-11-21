@@ -13,6 +13,7 @@ The controlling agent (Muse first; later other models) decides what to do. The l
 - AT-SPI is used for actions and reading state only, never for click coordinates (on Wayland its coordinates are window-relative; clicking them caused fake successes).
 - Keep what already works (screenshot control, five-step loop, harness, Tailscale, gateway and its authentication). No unnecessary refactors.
 - Muse runs the full flow first. DeepSeek, GPT, API keys and the demo video are not worked on now.
+- Web pages are not this layer's job: Muse reads and drives them through its own browser extension (owner, 2026-11-21). This layer covers desktop apps.
 - Not now: two independent mice for human and AI; rewriting the mouse stack.
 - The plan is docs/13-开发计划-混合控制.md.
 
