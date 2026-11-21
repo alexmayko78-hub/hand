@@ -10,7 +10,7 @@
 ```
 这是一次对「混合控制」的测量：能用无障碍接口（AT-SPI）就用它，用不了再用截图。请在我真实的桌面上完成，严格按规则做，不要多做别的事。
 
-【新��口】都走原来的 POST /v1/gui/input，放在 actions 列表里：
+【新接口】都走原来的 POST /v1/gui/input，放在 actions 列表里：
 1. 切到软件（软件没开会打开它）：
    {"type":"focus_app","app":"lx-music","search":"LX Music"}
    {"type":"focus_app","app":"telegram","search":"Telegram"}
