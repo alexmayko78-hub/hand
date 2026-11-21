@@ -198,6 +198,17 @@ class A11yTest(unittest.TestCase):
         self.assertEqual(r["verified"], "atspi_state")
         self.assertEqual(doc.text, "6*7")
 
+    def test_trailing_newline_difference_still_verifies(self):
+        doc = N("text", "notes", text="line 1\nline 2\n", editable=True, states={"editable", "multi line"})
+        self.win.children.append(doc)
+        orig = self.be.set_text
+        def set_text(h, text):                      # the widget drops the final newline
+            return orig(h, text.rstrip("\n"))
+        self.be.set_text = set_text
+        r = self.route.act({"name": "notes", "action": "set_text", "text": "line 1\nline 2\ndone\n",
+                            "replace": True})
+        self.assertEqual(r["verified"], "atspi_state")
+
     def test_set_text_allows_empty_multiline_field(self):
         box = N("text", "Write a message...", text="", editable=True, states={"editable", "multi line"})
         self.win.children.append(box)

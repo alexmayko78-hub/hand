@@ -327,6 +327,45 @@ def _key_guard(action):
                                % (seen.get("window"), seen.get("app")))
 """
 
+# v6 (2026-11-21, after run G): the zoom signature carries the app name so click_in_zoom can warn
+# when focus jumps to another app; under strict_clicks keys must name the app (a window title alone
+# matched the wrong window in run G); accepted keys are logged with their target; text actions log
+# the read-back length.
+SIG_OLD = '''        return frozenset(["window " + found[2]] + [aimlayer_a11y.node_line(n, with_ref=False)
+                                                   for n in snap.nodes])'''
+SIG_NEW = '''        return frozenset(["app " + found[0], "window " + found[2]] +
+                         [aimlayer_a11y.node_line(n, with_ref=False) for n in snap.nodes])'''
+
+GUARD_STRICT_OLD = '''    want_app, want_win = action.get("app"), action.get("window")
+    if want_app is None and want_win is None:
+        if STRICT_CLICKS.is_file():'''
+GUARD_STRICT_NEW = '''    want_app, want_win = action.get("app"), action.get("window")
+    if want_app is None:
+        if STRICT_CLICKS.is_file():'''
+GUARD_MSG_OLD = '''            raise HelperError(409, 'keys need "app" or "window" during this run: name the '
+                                   'window that should receive them')
+        return'''
+GUARD_MSG_NEW = '''            raise HelperError(409, 'keys need "app" during this run (a window title alone is '
+                                   'not enough): name the app that should receive them')
+        if want_win is None:
+            return'''
+GUARD_OK_OLD = '''        raise HelperError(409, "keys not sent: the active window is %r (%s), not the one named"
+                               % (seen.get("window"), seen.get("app")))
+'''
+GUARD_OK_NEW = GUARD_OK_OLD + '''    audit({"op": "input", "type": "key_guard", "route": "ok", "want_app": want_app,
+           "want_window": want_win, "active_app": seen.get("app"), "active_window": seen.get("window")})
+'''
+
+OBS_OLD = '''          "region": res.get("region") if kind == "zoom" else None}
+'''
+OBS_NEW = '''          "region": res.get("region") if kind == "zoom" else None,
+          "window_after": (res.get("window_after") or {}).get("app") if kind == "click_in_zoom" else None,
+          "focus_moved": res.get("focus_moved_to_other_app"),
+          "expected_len": len(action["text"]) if isinstance(action.get("text"), str) else None,
+          "observed_len": len(res["observed"]["text"]) if isinstance(res.get("observed"), dict)
+          and isinstance(res["observed"].get("text"), str) else None}
+'''
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -347,6 +386,11 @@ EDITS = [
     ("zoom audit (v4)", AUDIT_V4_OLD, AUDIT_V4_NEW),
     ("strict clicks (v4)", STRICT_OLD, STRICT_NEW),
     ("key guard (v5)", KEYGUARD_OLD, KEYGUARD_NEW),
+    ("signature app (v6)", SIG_OLD, SIG_NEW),
+    ("key guard needs app (v6)", GUARD_STRICT_OLD, GUARD_STRICT_NEW),
+    ("key guard message (v6)", GUARD_MSG_OLD, GUARD_MSG_NEW),
+    ("key guard log (v6)", GUARD_OK_OLD, GUARD_OK_NEW),
+    ("read-back lengths (v6)", OBS_OLD, OBS_NEW),
 ]
 
 

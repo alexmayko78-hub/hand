@@ -33,7 +33,9 @@ class Screen:
             self.dialog = True
 
     def signature(self):
-        return frozenset(["dialog Send"]) if self.dialog else frozenset(["frame Telegram"])
+        if self.dialog:
+            return frozenset(["dialog Send", "app TelegramDesktop", "window Telegram"])
+        return frozenset(["frame Telegram", "app TelegramDesktop", "window Telegram"])
 
 
 class ZoomTest(unittest.TestCase):
@@ -136,6 +138,23 @@ class ZoomTest(unittest.TestCase):
         r = self.route(s, signature=False)
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         self.assertFalse(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})["changed"])
+
+    def test_click_that_raises_another_app_is_flagged(self):
+        s = Screen(reacts=False)
+        state = {"behind": False}
+        def click(x, y, button):
+            s.clicks.append((x, y, button))
+            state["behind"] = True                   # the click landed on Chrome behind Telegram
+        s.click = click
+        s.signature = lambda: frozenset(["app Google Chrome", "window Muse"]) if state["behind"] \
+            else frozenset(["app TelegramDesktop", "window Telegram"])
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["changed"])
+        self.assertTrue(c["focus_moved_to_other_app"])
+        self.assertIn("Google Chrome", c["warning"])
+        self.assertEqual(c["window_before"], {"app": "TelegramDesktop", "title": "Telegram"})
 
     def test_bad_requests(self):
         r = self.route(Screen())

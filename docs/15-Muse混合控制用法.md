@@ -77,6 +77,13 @@
   - 标记键不受影响；
   - 显示框读回 125，只有允许送达的三个键打进去了。
 
+## 1.9、第五轮（G）之后的改动（helper 补丁 v6）
+- 测量期间，key 和 type 必须带 `app`（软件名）。只写 `window`（窗口标题）不够：G 轮里 Muse 写的标题片段碰巧也出现在文本编辑器的标题里，结果字打进了 notes.txt。
+- click_in_zoom 会返回 `window_before`、`window_after`。如果点完焦点跑到了别的软件，会给出 `focus_moved_to_other_app: true` 和一条 warning，说明很可能点到了目标后面的窗口。G 轮里 5 次点回形针都偏下了约 50 像素，点到了后面的 Chrome，Telegram 被盖住，看起来就像“Telegram 窗口消失了”。点准的话，回形针会打开文件管理器的「Choose Files」对话框。
+- 多行文档读回时，末尾差一个换行不再算不一致（文本编辑器会把最后的换行藏起来）。
+- 拖拽（`{"type":"drag","x1":..,"y1":..,"x2":..,"y2":..}`）是允许的，坐标用截图坐标。F 轮里 Muse 就是用拖拽成功发出 PDF 的。
+- Telegram 顶部会显示“Telegram is working in Screen Reader mode”，这是因为读取了它的无障碍树，不影响使用，不要点 Disable。
+
 ## 二、怎么判断成功
 - `"verified":"atspi_state"`：读回的状态证明了结果，算成功。
 - `"verified":"none"`：只说明“做了”，没证明结果，**不算成功**。这时用截图确认。

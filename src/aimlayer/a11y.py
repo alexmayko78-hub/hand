@@ -572,7 +572,10 @@ class A11yRoute:
         if "_self_text" in expect:
             be.refresh(h)
             t = be.text(h)
-            return t == expect["_self_text"], {"text": t}
+            want = expect["_self_text"]
+            # Text views often hide or add one final newline (GNOME Text Editor, run G).
+            same = t == want or (t is not None and t.rstrip("\n") == want.rstrip("\n"))
+            return same, {"text": t}
         found = find_active_window(be, app)
         title = found[2] if found else None
         if "window_title_contains" in expect:

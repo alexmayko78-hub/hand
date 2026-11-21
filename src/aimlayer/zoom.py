@@ -79,6 +79,19 @@ def clamp_region(cx, cy, w, h, pw, ph):
     return x, y, w, h
 
 
+def _window_of(signature):
+    """{"app", "title"} from the "app ..." and "window ..." lines of a signature, or None."""
+    if not signature:
+        return None
+    out = {}
+    for line in signature:
+        if line.startswith("app "):
+            out["app"] = line[4:]
+        elif line.startswith("window "):
+            out["title"] = line[7:]
+    return out or None
+
+
 class ZoomRoute:
     def __init__(self, capture, click, signature=None, clock=time.monotonic, sleep=time.sleep,
                  change=pixel_change):
@@ -177,6 +190,7 @@ class ZoomRoute:
                 seen.append("screen")          # something changed outside the zoom area
             changed = bool(seen)
             n_quiet = self._record(px, py, changed)
+            w_before, w_after = _window_of(before), _window_of(after)
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
                    "button": button, "clicked": [px, py], "changed": changed, "change_seen_in": seen,
                    "pixels_changed": round(share, 4), "quiet_clicks_here": n_quiet,
@@ -187,6 +201,13 @@ class ZoomRoute:
                            "confirm with a11y_observe or the after image"}
             if tree_diff:
                 out["tree_diff"] = tree_diff
+            if w_before or w_after:
+                out["window_before"], out["window_after"] = w_before, w_after
+                moved = bool(w_before and w_after and w_before.get("app") != w_after.get("app"))
+                out["focus_moved_to_other_app"] = moved
+                if moved:
+                    out["warning"] = ("the click gave focus to another app (%s): it may have landed on "
+                                      "a window behind the target" % w_after.get("app"))
             return out
 
     def _refuse(self, reason, detail, **extra):
