@@ -1,6 +1,6 @@
 # Requirements: Hybrid control (AT-SPI first, screenshot fallback)
 
-Owner decision 2026-11-20 (docs/13-开发计划-混合控制.md). Probe results: docs/14-AT-SPI实测-20261120.md.
+Owner decision 2026-11-20; current direction and the remaining gates in docs/00-当前方向与进度.md. Probe results: docs/14-AT-SPI实测-20261120.md.
 
 ## R1 Observe
 R1.1 The layer lists the elements of the active window: role, name, a label built from the content of unnamed clickable rows, text of text fields (passwords masked), usable actions, and notable states.

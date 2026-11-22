@@ -4,7 +4,7 @@ inclusion: always
 
 # Coordinates and local desktop access
 
-v1 tests run on this machine's own desktop session (GNOME Wayland, Ubuntu). The layer captures screenshots and sends input directly. It does not use the Muse gateway. The old helper (base/muse-gui-helper.reference.py, 1449 lines, copied 2026-11-14) is the reference for how capture and ydotool movement work here. Re-check it before porting anything.
+Runs happen on this machine's own desktop session (GNOME Wayland, Ubuntu): Kiro locally, Muse through the gateway, which uses the patched live helper (scripts/patch_helper.py). The old helper (base/muse-gui-helper.reference.py, 1449 lines, copied 2026-11-14) is the reference for how capture and ydotool movement work here. Re-check it before porting anything.
 
 ## Coordinate spaces
 1. **Physical pixels**: the real screenshot size. This is the layer's single working space. Every region, measured point and click target is expressed in physical pixels.

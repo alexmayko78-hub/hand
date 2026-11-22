@@ -7,15 +7,14 @@ inclusion: always
 Desktop control for AI agents on GNOME Wayland that is accurate and honest about results.
 The controlling agent (Muse first; later other models) decides what to do. The layer carries out the action by the most reliable route it can find and reports truthfully whether it worked.
 
-## Scope (owner decision 2026-11-20, replaces the v1 scope)
-- Goal: by 2026-12-05 06:00 SGT, a stable, working entry that meets the Kiroween rules.
-- Routes are combined and judged by measured stability: AT-SPI actions and state read-back where an app exposes them, keyboard where that is simpler, and the five-step screenshot method as the fallback.
-- AT-SPI is used for actions and reading state only, never for click coordinates (on Wayland its coordinates are window-relative; clicking them caused fake successes).
-- Keep what already works (screenshot control, five-step loop, harness, Tailscale, gateway and its authentication). No unnecessary refactors.
-- Muse runs the full flow first. DeepSeek, GPT, API keys and the demo video are not worked on now.
-- Web pages are not this layer's job: Muse reads and drives them through its own browser extension (owner, 2026-11-21). This layer covers desktop apps.
-- Not now: two independent mice for human and AI; rewriting the mouse stack.
-- The plan is docs/13-开发计划-混合控制.md.
+## Scope (owner decisions 2026-11-20 and 2026-11-21; current state in docs/00-当前方向与进度.md)
+- Goal: AI agents (Muse first) operate desktop apps with mouse and keyboard accurately and reliably, like a person. By 2026-12-05 06:00 SGT, a stable, working entry that meets the Kiroween rules.
+- This project is only about mouse and keyboard control, the part that does not work well yet. The command line is out of scope: Muse already handles it well. Measured runs may forbid it, because they measure mouse and keyboard ability.
+- Web pages are out of scope too: Muse drives them through its own browser extension.
+- Route order inside that scope: (1) AT-SPI actions and state read-back, never AT-SPI coordinates, because they are window-relative on Wayland and caused fake successes; (2) AT-SPI focus plus a key for controls that only expose SetFocus; (3) screenshot fallback with zoom + click_in_zoom, rules enforced in code; app shortcuts only with the key guard.
+- Work order, agreed 2026-11-21: Gate 1 accuracy of the basic actions (acceptance: one-shot hit rate >= 90% on 16 px fixture targets); Gate 2 automatic route choice and recovery; Gate 3 unseen apps and tasks written by someone else, plus a long run. Then submission material.
+- Keep what already works (gateway, its authentication, Tailscale, harness). No unnecessary refactors.
+- Not now: two independent mice (GNOME has a single seat; decided 2026-11-21), a separate AI desktop, DeepSeek/GPT, API keys.
 
 ## Public wording
 Only measured results, each under the controller that produced it, with the machine and sample size stated. Never say the layer "solves AI computer use".

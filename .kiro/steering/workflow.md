@@ -12,7 +12,7 @@ inclusion: always
 - Stack: Python 3 standard library, Pillow, and PyGObject/GTK4 (already installed; used for the fixture window and the portal screenshot). Add no other dependency without asking.
 - Keep files small and plain. No unrequested refactors or features.
 - Tests: stdlib `unittest` (pytest is not installed) for pure logic: coordinate conversion, attempt limit, log and CSV writing. Run with `PYTHONPATH=src python3 -m unittest discover -s tests`.
-- Real-desktop runs are automated on this machine's desktop session (local screenshot + ydotool + AT-SPI), see docs/07-测试交接.md. Muse runs through the gateway once a feature works locally.
+- Real-desktop runs are automated on this machine's desktop session (local screenshot + ydotool + AT-SPI), see docs/00-当前方向与进度.md. Muse runs through the gateway once a feature works locally.
 - Commit messages are short and in English.
 - Never add .kiro/ to .gitignore. The Kiroween rules need it tracked at repo root.
 - Agent hooks stay off unless the owner asks, because each trigger spends credits.
@@ -20,4 +20,4 @@ inclusion: always
 ## Division of labour (owner decision 2026-11-14)
 - Kiro owns the skeleton: specs, steering, core implementation (coords, aim loop, local adapter, harness core). This keeps the Kiro evidence chain whole.
 - Grok works through the owner's `loop` tool (~/Desktop/loop) on side tasks only: fixture window, summary script, target notes, code review. Kiro writes the task file and acceptance criteria and accepts or rejects the result. Grok does not edit src/aimlayer core files.
-- Muse only spot-checks and confirms any public number. Iteration never waits for Muse.
+- Muse runs the measured task sets through the gateway; Kiro writes the prompts, accepts or rejects from the final state and audit, and records results with the harness.

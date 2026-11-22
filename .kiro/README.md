@@ -1,2 +1,2 @@
 # .kiro
-Specs, steering and hooks are created here through real Kiro CLI sessions during the build (spec-writing scheduled 2026-11-17 to 18). This placeholder only reserves the structure; it is not Kiro usage evidence by itself.
+Specs (`specs/`) and steering (`steering/`) written and used in real Kiro CLI sessions while building this project. Specs: aim-and-verify-core, baseline-harness, hybrid-control.

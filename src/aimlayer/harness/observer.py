@@ -8,7 +8,7 @@ log into tasks and count clicks, typing, scrolling and region crops per task, wi
 The observer never clicks or types. It takes a 0.5-scale screenshot only 1 s after each click Muse made and at
 each marker (the same pattern as the first Muse run, which did not disturb Muse). It prints an alert when the audit
 log goes silent for 90 s, when a task passes 25 clicks, or when a task runs over 10 minutes. It cannot stop Muse;
-the owner stops a run with the kill command in docs/10.
+the owner stops a run with: pkill -f aimlayer.harness.observer
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def observe(run_id: str, method: str, task_list: list, max_minutes: float, poll_
     results = []
     outside = []
     last_audit_t = t0
-    out(f"observing run {run_id} method={method}, {len(task_list)} task(s). Stop with the kill command in docs/10.")
+    out(f"observing run {run_id} method={method}, {len(task_list)} task(s). Stop with: pkill -f aimlayer.harness.observer.")
     try:
         while time.time() - t0 < max_minutes * 60:
             sleep(poll_s)
