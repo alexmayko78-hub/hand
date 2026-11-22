@@ -16,6 +16,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    Every batch result has a "summary" counting verified and unverified steps.
 4. v4: input actions "zoom" and "click_in_zoom" (src/aimlayer/zoom.py, copied as aimlayer_zoom.py);
    raw click/double_click/right_click refuse while ~/.config/muse-gui/strict_clicks exists.
+6. v6/marks: zoom returns numbered candidate marks (src/aimlayer/marks.py, copied as
+   aimlayer_marks.py); click_in_zoom accepts {"mark": n}.
 5. v5: key guard. Raw key/type with "app"/"window" are sent only if that window is active; while
    strict_clicks exists, naming it is required (marker keys 183-186 exempt).
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
@@ -366,6 +368,27 @@ OBS_NEW = '''          "region": res.get("region") if kind == "zoom" else None,
           and isinstance(res["observed"].get("text"), str) else None}
 '''
 
+# v7 (2026-11-22): the zoom signature lists all top-level windows, so click_in_zoom can tell a
+# window raised from behind (a miss) from a dialog that just opened (a reaction).
+SIG7_OLD = SIG_NEW
+SIG7_NEW = '''        tops = []
+        for a in _A11Y.be.apps():
+            an = _A11Y.be.name(a)
+            if an == "gnome-shell":
+                continue
+            for w in _A11Y.be.children(a):
+                if "showing" in _A11Y.be.states(w):
+                    tops.append("toplevel %s|%s" % (an, _A11Y.be.name(w)))
+        return frozenset(["app " + found[0], "window " + found[2]] + tops +
+                         [aimlayer_a11y.node_line(n, with_ref=False) for n in snap.nodes])'''
+
+# v8 (2026-11-22): a Space key for focus-only buttons pressed with key="space".
+ROUTE8_OLD = '''    "enter": lambda: ydotool(["key", "28:1", "28:0"]),
+    "clear": '''
+ROUTE8_NEW = '''    "enter": lambda: ydotool(["key", "28:1", "28:0"]),
+    "space": lambda: ydotool(["key", "57:1", "57:0"]),
+    "clear": '''
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -391,6 +414,8 @@ EDITS = [
     ("key guard message (v6)", GUARD_MSG_OLD, GUARD_MSG_NEW),
     ("key guard log (v6)", GUARD_OK_OLD, GUARD_OK_NEW),
     ("read-back lengths (v6)", OBS_OLD, OBS_NEW),
+    ("signature toplevels (v7)", SIG7_OLD, SIG7_NEW),
+    ("space key (v8)", ROUTE8_OLD, ROUTE8_NEW),
 ]
 
 
@@ -401,7 +426,8 @@ def main():
     a = ap.parse_args()
     src = a.helper.read_text(encoding="utf-8")
     modules = [(REPO / "src/aimlayer/a11y.py", a.helper.parent / "aimlayer_a11y.py"),
-               (REPO / "src/aimlayer/zoom.py", a.helper.parent / "aimlayer_zoom.py")]
+               (REPO / "src/aimlayer/zoom.py", a.helper.parent / "aimlayer_zoom.py"),
+               (REPO / "src/aimlayer/marks.py", a.helper.parent / "aimlayer_marks.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:

@@ -17,6 +17,7 @@ TEXT_ROLES = ("text", "entry", "password text", "terminal", "paragraph", "docume
 # Action names that press or activate an element, in order of preference (compared lowercase).
 PRESS_ACTIONS = ("click", "press", "activate", "dodefault", "open", "jump", "toggle")
 MENU_ACTIONS = ("showcontextmenu", "menu.popup")
+FOCUS_ACTIONS = ("setfocus", "focus")
 LABEL_MAX = 120
 SHOWN_STATES = ("focused", "checked", "selected", "pressed", "expanded", "editable", "active")
 MAX_NODES = 300
@@ -164,11 +165,11 @@ def _q(s, limit=TEXT_PREVIEW):
     return '"' + (s if len(s) <= limit else s[:limit] + "...") + '"'
 
 
-def find_active_window(be, app=None):
-    """(app_name, window_handle, title) of the active window, or None.
-
-    app (optional) narrows the search to apps whose name contains it (case-insensitive)."""
+def active_windows(be, app=None):
+    """[(app_name, window, title, showing)] for every top-level window that claims ACTIVE.
+    app (optional) keeps only apps whose name contains it (case-insensitive)."""
     want = app.lower() if app else None
+    out = []
     for a in be.apps():
         an = be.name(a)
         if an == "gnome-shell":
@@ -178,20 +179,50 @@ def find_active_window(be, app=None):
         # Direct children of an application are its top-level windows. Qt reports them with
         # role "filler" (Telegram, 2026-11-21), so the role is not checked.
         for w in be.children(a):
-            if "active" in be.states(w):
-                return an, w, be.name(w)
-    return None
+            st = be.states(w)
+            if "active" in st:
+                out.append((an, w, be.name(w), "showing" in st))
+    return out
+
+
+def find_active_window(be, app=None):
+    """(app_name, window_handle, title) of the active window, or None.
+
+    Several windows can claim ACTIVE at once: Chromium keeps a stale ACTIVE on a window that is
+    no longer in front, but then it is not SHOWING (2026-11-22). A showing window is preferred.
+    app (optional) narrows the search to apps whose name contains it (case-insensitive)."""
+    cands = active_windows(be, app)
+    if not cands:
+        return None
+    showing = [c for c in cands if c[3]]
+    best = (showing or cands)[0]
+    return best[0], best[1], best[2]
+
+
+def foreground(be):
+    """(found, ambiguous): the window in front, and whether more than one showing window of
+    different apps claims ACTIVE (then nobody can tell which one gets the keys)."""
+    cands = active_windows(be)
+    showing = [c for c in cands if c[3]]
+    apps = {c[0] for c in showing}
+    found = find_active_window(be)
+    return found, len(apps) > 1
 
 
 def window_matches(be, app=None, window=None):
     """(ok, seen) for a key guard: is the active window the one the caller means to type into?
     app is part of the AT-SPI app name, window part of the window title (case-insensitive).
     seen names the window that is really active, so a refusal can say where the keys would go."""
-    found = find_active_window(be, app)
-    if found is None:
-        other = find_active_window(be)
-        return False, {"app": other[0] if other else None, "window": other[2] if other else None}
-    seen = {"app": found[0], "window": found[2]}
+    # Compare with the window really in front, not with "an active window of that app": a
+    # stale ACTIVE state on the target app must not let keys through.
+    found, ambiguous = foreground(be)
+    seen = {"app": found[0] if found else None, "window": found[2] if found else None}
+    if found is None or ambiguous:
+        if ambiguous:
+            seen["ambiguous"] = True
+        return False, seen
+    if app and app.lower() not in (found[0] or "").lower():
+        return False, seen
     if window and window.lower() not in (found[2] or "").lower():
         return False, seen
     return True, seen
@@ -221,6 +252,8 @@ def describe(be, h):
     all_acts = [a.lower() for a in be.actions(h)]
     if any(a in MENU_ACTIONS for a in all_acts):
         acts = acts + ["menu"]
+    if not acts and any(a in FOCUS_ACTIONS for a in all_acts):
+        acts = ["focus"]                      # Qt buttons: press = focus + Enter (see _focus_press)
     return {"role": role, "name": be.name(h), "text": text, "actions": acts, "label": "",
             "states": shown, "editable": ed,
             "single_line": "single line" in states, "_states": states}
@@ -402,7 +435,9 @@ class A11yRoute:
             pressable = [c for c in cands if "menu" in c["actions"]]
             cands = pressable or cands
         elif action_filter(req) == "press":
-            pressable = [c for c in cands if [a for a in c["actions"] if a != "menu"]]
+            pressable = [c for c in cands if [a for a in c["actions"] if a not in ("menu", "focus")]]
+            if not pressable:
+                pressable = [c for c in cands if "focus" in c["actions"]]
             if pressable:
                 cands = pressable
         else:
@@ -439,9 +474,13 @@ class A11yRoute:
             if idx is None and action == "menu":
                 return self._fallback("no_menu_action", line, actions=acts)
             if idx is None:
-                return self._fallback("no_press_action", line, actions=acts)
-            ok = be.do_action(h, idx)
-            used = acts[idx]
+                r = self._focus_press(h, line, acts, req)
+                if isinstance(r, dict):
+                    return r
+                ok, used = True, r
+            else:
+                ok = be.do_action(h, idx)
+                used = acts[idx]
         else:
             if node["role"] == "password text":
                 return self._fallback("password_field", line)
@@ -530,6 +569,32 @@ class A11yRoute:
         how = self._keys["type"](text, arrived)
         return "type_" + (how or "keys")
 
+    def _focus_press(self, h, line, acts, req):
+        """Press a control that only offers focus (Qt buttons in Telegram): focus it through
+        AT-SPI, confirm it has focus in the active window, then send Enter (or Space with
+        key="space"). Tested 2026-11-22: Telegram's paperclip opens the file chooser this way;
+        Space does nothing there."""
+        be = self.be
+        fidx = next((i for i, a in enumerate(acts) if a.lower() in FOCUS_ACTIONS), None)
+        key = req.get("key", "enter")
+        if key not in ("enter", "space"):
+            raise A11yError("key must be enter|space")
+        if fidx is None or key not in self._keys:
+            return self._fallback("no_press_action", line, actions=acts)
+        be.do_action(h, fidx)
+        t0 = self._clock()
+        while True:
+            be.refresh(h)
+            if "focused" in be.states(h):
+                break
+            if self._clock() - t0 > 1.0:
+                return self._fallback("cannot_focus", line)
+            self._sleep(0.05)
+        if not self._still_focused(h, req.get("app")):
+            return self._fallback("cannot_focus", "focused, but its window is not in front", element=line)
+        self._keys[key]()
+        return "focus+" + key
+
     def _poll(self, expect, snap, h, app, timeout):
         t0 = self._clock()
         while True:
@@ -576,11 +641,15 @@ class A11yRoute:
             # Text views often hide or add one final newline (GNOME Text Editor, run G).
             same = t == want or (t is not None and t.rstrip("\n") == want.rstrip("\n"))
             return same, {"text": t}
+        if "window_title_contains" in expect:
+            # A dialog that opens may belong to another app (Telegram's file chooser is Nautilus),
+            # so the window in front is checked, whatever its app.
+            front, _ = foreground(be)
+            title = front[2] if front else None
+            ok = title is not None and expect["window_title_contains"].lower() in title.lower()
+            return ok, {"window": title, "app": front[0] if front else None}
         found = find_active_window(be, app)
         title = found[2] if found else None
-        if "window_title_contains" in expect:
-            ok = title is not None and expect["window_title_contains"].lower() in title.lower()
-            return ok, {"window": title}
         if found is None:
             return False, {"window": None}
         cur = take_snapshot(be, 0, found[0], found[1], title)

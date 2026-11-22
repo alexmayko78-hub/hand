@@ -72,12 +72,45 @@ class ZoomTest(unittest.TestCase):
         self.assertEqual((again["route"], again["reason"]), ("refused", "zoom_used"))
         self.assertEqual(len(s.clicks), 1)
 
+    def test_run_g_pattern_is_stopped_after_two_clicks(self):
+        """Five fresh zooms at the same place, same crop point, each click raising Chrome behind."""
+        s = Screen(reacts=False)
+        state = {"behind": False}
+        def click(x, y, button):
+            s.clicks.append((x, y, button))
+            state["behind"] = True
+        s.click = click
+        tops = ["toplevel Google Chrome|Muse", "toplevel TelegramDesktop|Telegram"]
+        s.signature = lambda: frozenset(["app Google Chrome", "window Muse"] + tops) if state["behind"] \
+            else frozenset(["app TelegramDesktop", "window Telegram"] + tops)
+        r = self.route(s)
+        results = []
+        for _ in range(5):
+            state["behind"] = False                       # Muse switches back to Telegram
+            z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+            results.append(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110}))
+        self.assertTrue(results[0]["changed"] and results[0]["counted_as_miss"])
+        self.assertEqual(results[1]["reason"], "same_point_after_miss")
+        self.assertEqual(len(s.clicks), 1)                 # was 5 in run G
+
+    def test_second_try_must_be_a_new_point(self):
+        s = Screen(reacts=False)
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 161, "y": 111})["reason"],
+                         "same_point_after_miss")
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertTrue(r.click_in_zoom({"zoom": z["zoom"], "x": 168, "y": 104})["acted"])
+        self.assertEqual(len(s.clicks), 2)
+
     def test_third_quiet_click_at_same_spot_is_refused_and_reaction_resets(self):
         s = Screen(reacts=False)
         r = self.route(s)
         for i in range(2):
             z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
-            c = r.click_in_zoom({"zoom": z["zoom"], "x": 160 + i * 5, "y": 110})
+            c = r.click_in_zoom({"zoom": z["zoom"], "x": 160 + i * 6, "y": 110})
             self.assertFalse(c["changed"])
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         third = r.click_in_zoom({"zoom": z["zoom"], "x": 168, "y": 112})
@@ -97,7 +130,7 @@ class ZoomTest(unittest.TestCase):
         r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
         s.reacts = True
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
-        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 166, "y": 108})        # re-measured point
         self.assertTrue(c["changed"])
         self.assertEqual(c["quiet_clicks_here"], 0)
 
@@ -146,15 +179,60 @@ class ZoomTest(unittest.TestCase):
             s.clicks.append((x, y, button))
             state["behind"] = True                   # the click landed on Chrome behind Telegram
         s.click = click
-        s.signature = lambda: frozenset(["app Google Chrome", "window Muse"]) if state["behind"] \
-            else frozenset(["app TelegramDesktop", "window Telegram"])
+        tops = ["toplevel Google Chrome|Muse", "toplevel TelegramDesktop|Telegram"]
+        s.signature = lambda: frozenset(["app Google Chrome", "window Muse"] + tops) if state["behind"] \
+            else frozenset(["app TelegramDesktop", "window Telegram"] + tops)
         r = self.route(s)
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
         self.assertTrue(c["changed"])
         self.assertTrue(c["focus_moved_to_other_app"])
+        self.assertTrue(c["counted_as_miss"])
         self.assertIn("Google Chrome", c["warning"])
         self.assertEqual(c["window_before"], {"app": "TelegramDesktop", "title": "Telegram"})
+
+    def test_marks_find_the_button_and_a_mark_click_hits_its_centre(self):
+        s = Screen()
+        s.capture = lambda: png(box=(1300, 700, 1600, 900) if s.dialog else (1440, 820, 1455, 835))
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertTrue(z["marks"])
+        m = z["marks"][0]                                   # nearest to the asked point
+        self.assertTrue(16 <= m["w"] <= 18 and 16 <= m["h"] <= 18)       # edge filter may add 1 px a side
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": m["n"]})
+        self.assertEqual(s.clicks, [(1290 + m["cx"], 720 + m["cy"], "left")])
+        self.assertTrue(1440 <= s.clicks[0][0] <= 1455 and 820 <= s.clicks[0][1] <= 835)
+        self.assertEqual(c["mark"], m["n"])
+
+    def test_unknown_mark_and_marks_off(self):
+        s = Screen()
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720, "marks": False})
+        self.assertEqual(z["marks"], [])
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "mark": 1})["reason"], "unknown_mark")
+        self.assertEqual(s.clicks, [])
+
+    def test_new_dialog_of_another_app_is_a_reaction_not_a_miss(self):
+        s = Screen(reacts=False)
+        state = {"open": False}
+        def click(x, y, button):
+            s.clicks.append((x, y, button))
+            state["open"] = True                     # Telegram's paperclip opens Nautilus's chooser
+        s.click = click
+        def sig():
+            if state["open"]:
+                return frozenset(["app org.gnome.Nautilus", "window Choose Files",
+                                  "toplevel TelegramDesktop|Telegram", "toplevel org.gnome.Nautilus|Choose Files"])
+            return frozenset(["app TelegramDesktop", "window Telegram", "toplevel TelegramDesktop|Telegram"])
+        s.signature = sig
+        r = self.route(s)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["focus_moved_to_other_app"])
+        self.assertTrue(c["new_window"])
+        self.assertFalse(c["counted_as_miss"])
+        self.assertNotIn("warning", c)
+        self.assertNotIn("toplevel", " ".join(c["tree_diff"]["added"]))
 
     def test_bad_requests(self):
         r = self.route(Screen())
@@ -164,6 +242,8 @@ class ZoomTest(unittest.TestCase):
                 r.zoom(bad)
         with self.assertRaises(ZoomError):
             r.click_in_zoom({"zoom": "z1", "x": 1, "y": 1, "button": "middle"})
+        with self.assertRaises(ZoomError):
+            r.click_in_zoom({"zoom": "z1", "mark": "3"})
 
     def test_helpers(self):
         self.assertEqual(clamp_region(10, 10, 320, 220, 2560, 1440), (0, 0, 320, 220))

@@ -172,11 +172,44 @@ class A11yTest(unittest.TestCase):
         self.assertEqual(self.route.act({"name": "Redo"})["reason"], "not_enabled")
         self.assertEqual(self.be.done, [])
 
-    def test_no_press_action_falls_back(self):
+    def test_focus_only_button_without_keyboard_falls_back(self):
         self.win.children.append(N("push button", "Send now", actions=["SetFocus"]))
         r = self.route.act({"name": "Send now"})
         self.assertEqual(r["reason"], "no_press_action")
         self.assertEqual(self.be.done, [])
+
+    def test_focus_only_button_is_pressed_with_focus_and_enter(self):
+        pressed = []
+        btn = N("push button", "Add attachment", actions=["SetFocus"])
+        btn.on_action = lambda: btn.states.add("focused")
+        self.win.children.append(btn)
+        route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep,
+                          keys={"enter": lambda: pressed.append("enter"), "space": lambda: pressed.append("space")})
+        self.assertIn('"Add attachment" actions=focus', "\n".join(route.observe()["nodes"]))
+        r = route.act({"name": "Add attachment"})
+        self.assertEqual((r["route"], r["action"]), ("atspi", "focus+enter"))
+        self.assertEqual(pressed, ["enter"])
+        self.assertEqual(self.be.done, [("Add attachment", "SetFocus")])
+
+    def test_expect_window_title_sees_a_dialog_of_another_app(self):
+        dialog = N("frame", "Choose Files", states={"active"})
+        btn = N("push button", "Open", actions=["click"])
+        def open_dialog():
+            self.win.states.discard("active")
+            self.be._apps.append(("org.gnome.Nautilus", N("application", "org.gnome.Nautilus", children=[dialog])))
+        btn.on_action = open_dialog
+        self.win.children.append(btn)
+        r = self.route.act({"app": "calculator", "name": "Open", "expect": {"window_title_contains": "Choose Files"}})
+        self.assertEqual(r["verified"], "atspi_state")
+        self.assertEqual(r["observed"]["app"], "org.gnome.Nautilus")
+
+    def test_focus_press_refuses_when_focus_does_not_arrive(self):
+        pressed = []
+        self.win.children.append(N("push button", "Add attachment", actions=["SetFocus"]))
+        route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep,
+                          keys={"enter": lambda: pressed.append("enter")})
+        self.assertEqual(route.act({"name": "Add attachment"})["reason"], "cannot_focus")
+        self.assertEqual(pressed, [])
 
     def test_set_text_is_verified_by_reading_back(self):
         r = self.route.act({"role": "text", "name": "", "action": "set_text", "text": "3*4"})
@@ -339,6 +372,29 @@ class A11yTest(unittest.TestCase):
         self.assertFalse(window_matches(self.be, None, "notes.txt")[0])
         self.win.states.discard("active")
         self.assertEqual(window_matches(self.be, "calculator"), (False, {"app": None, "window": None}))
+
+    def test_stale_active_chromium_window_does_not_win(self):
+        chrome_win = N("frame", "Muse - Google Chrome", states={"active"})
+        chrome_win.states.discard("showing")                   # stale: active but not showing
+        self.be._apps.insert(1, ("Google Chrome", N("application", "Google Chrome", children=[chrome_win])))
+        self.assertEqual(self.route.observe()["window"], "Calculator")
+        self.assertTrue(window_matches(self.be, "calculator")[0])
+        self.assertFalse(window_matches(self.be, "chrome")[0])
+
+    def test_key_guard_uses_the_real_foreground_not_a_stale_target(self):
+        tg_win = N("filler", "Telegram", states={"active"})
+        tg_win.states.discard("showing")                       # stale ACTIVE on the target app
+        self.be._apps.append(("TelegramDesktop", N("application", "TelegramDesktop", children=[tg_win])))
+        ok, seen = window_matches(self.be, "telegram")
+        self.assertFalse(ok)
+        self.assertEqual(seen["app"], "gnome-calculator")
+
+    def test_two_showing_active_windows_are_ambiguous(self):
+        other = N("frame", "Other", states={"active"})
+        self.be._apps.append(("ptyxis2", N("application", "ptyxis2", children=[other])))
+        ok, seen = window_matches(self.be, "calculator")
+        self.assertFalse(ok)
+        self.assertTrue(seen["ambiguous"])
 
     def test_password_field_is_masked_and_refused(self):
         pw = N("password text", "Password", text="hunter2", editable=True, states={"editable", "single line"})

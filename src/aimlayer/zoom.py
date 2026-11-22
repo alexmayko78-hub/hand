@@ -5,10 +5,16 @@ full screenshot to see what happened.
 
 Rules enforced here (see .kiro/steering/honesty-and-retry-rules.md):
 - a click must come from a zoom; each zoom allows one click (a second try needs a fresh zoom);
-- after two clicks at the same spot (within SPOT_PX) with no reaction, a third is refused;
+- after two missed clicks at the same spot (within SPOT_PX), a third is refused;
+- after a miss, clicking the very same point again (within SAME_PX) is refused: re-measure first;
+- a click that hands focus to another app counts as a miss, even though the screen changed
+  (run G, 2026-11-21: five clicks hit the Chrome window behind Telegram and each "changed");
 - "changed" means the window reacted somehow. It is not proof of success: verified stays "none".
 
-Self-contained (stdlib + Pillow) so the GUI helper can load it as is. The helper injects
+Set-of-Mark: zoom also returns numbered candidate targets (marks.py) drawn on the image, and
+click_in_zoom accepts {"mark": n}, so the controller picks a number instead of measuring pixels.
+
+Self-contained (stdlib + Pillow, plus marks.py next to it) so the GUI helper can load it as is. The helper injects
 capture (full physical PNG), click (physical x, y, button) and signature (AT-SPI lines of the
 active window, or None).
 """
@@ -24,6 +30,7 @@ MIN_SIDE, MAX_SIDE = 80, 800
 ZOOM_TTL_S = 120.0
 KEEP_ZOOMS = 4
 SPOT_PX = 15
+SAME_PX = 3
 MAX_QUIET_CLICKS = 2
 SETTLE_S = 0.5
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
@@ -31,6 +38,12 @@ SCREEN_CHANGE = 0.002      # same, for the whole screen at 1/8 size
 TOP_BAR_PX = 40            # GNOME top bar (clock) is ignored in the whole-screen comparison
 SMALL = 8
 BUTTONS = ("left", "right", "double")
+
+
+try:
+    from . import marks as _marks           # in the repo package
+except ImportError:                          # copied next to the GUI helper
+    import aimlayer_marks as _marks
 
 
 class ZoomError(Exception):
@@ -92,6 +105,15 @@ def _window_of(signature):
     return out or None
 
 
+def _toplevels(signature):
+    """{(app, title)} of all top-level windows listed in a signature ("toplevel app|title")."""
+    return {tuple(l[9:].split("|", 1)) for l in (signature or ()) if l.startswith("toplevel ")}
+
+
+def _content(signature):
+    return frozenset(l for l in (signature or ()) if not l.startswith("toplevel ")) if signature else signature
+
+
 class ZoomRoute:
     def __init__(self, capture, click, signature=None, clock=time.monotonic, sleep=time.sleep,
                  change=pixel_change):
@@ -135,16 +157,23 @@ class ZoomRoute:
             png = _image_to_png(im.crop((x, y, x + rw, y + rh)))
             zid = "z%d" % self._next
             self._next += 1
+            want_marks = req.get("marks", True) is not False
+            found = _marks.find_marks(png, aim=(cx - x, cy - y)) if want_marks else []
             self._zooms[zid] = {"region": region, "png": png, "at": self._clock(), "used": False,
-                                "screen": screen_small(full)}
+                                "screen": screen_small(full), "marks": {m["n"]: m for m in found}}
             self._order.append(zid)
             while len(self._order) > KEEP_ZOOMS:
                 self._zooms.pop(self._order.pop(0), None)
+            shown = _marks.draw_marks(png, found) if found else png
             return {"op": "zoom", "route": "screenshot", "zoom": zid,
                     "region": {"x": x, "y": y, "w": rw, "h": rh},
                     "physical_width": pw, "physical_height": ph,
-                    "png_base64": base64.b64encode(png).decode("ascii"), "width": rw, "height": rh,
-                    "note": "measure the target centre in this image's pixels and call click_in_zoom"}
+                    "png_base64": base64.b64encode(shown).decode("ascii"), "width": rw, "height": rh,
+                    "marks": [{k: m[k] for k in ("n", "cx", "cy", "w", "h")} for m in found],
+                    "note": ("numbered boxes are candidate targets, nearest to your point first; "
+                             "call click_in_zoom with {\"mark\": n} for the one that is your target, "
+                             "or with x, y if none fits") if found else
+                            "measure the target centre in this image's pixels and call click_in_zoom"}
 
     # ---- click
     def click_in_zoom(self, req):
@@ -152,12 +181,20 @@ class ZoomRoute:
         button = req.get("button", "left")
         if button not in BUTTONS:
             raise ZoomError("button must be left|right|double")
-        if type(req.get("x")) not in (int, float) or type(req.get("y")) not in (int, float):
-            raise ZoomError("click_in_zoom needs x, y inside the zoom image")
+        mark = req.get("mark")
+        if mark is None and (type(req.get("x")) not in (int, float) or type(req.get("y")) not in (int, float)):
+            raise ZoomError("click_in_zoom needs mark, or x and y inside the zoom image")
+        if mark is not None and type(mark) is not int:
+            raise ZoomError("mark must be the integer shown on the zoom image")
         with self._lock:
             z = self._zooms.get(zid)
             if z is None:
                 return self._refuse("unknown_zoom", "zoom first; only the last %d zooms are kept" % KEEP_ZOOMS)
+            if mark is not None:
+                m = z["marks"].get(mark)
+                if m is None:
+                    return self._refuse("unknown_mark", "zoom %s has no mark %d" % (zid, mark))
+                req = dict(req, x=m["cx"], y=m["cy"])
             if z["used"]:
                 return self._refuse("zoom_used", "each zoom allows one click; zoom again to re-measure")
             if self._clock() - z["at"] > ZOOM_TTL_S:
@@ -169,8 +206,13 @@ class ZoomRoute:
             spot = self._spot(px, py)
             if spot is not None and spot[2] >= MAX_QUIET_CLICKS:
                 return self._refuse("two_quiet_clicks_here",
-                                    "two clicks here caused no reaction; stop and report, or try "
-                                    "another way", clicked=None, at=[px, py])
+                                    "two clicks here missed (no reaction, or focus went to another "
+                                    "app); stop and report, or try another way", clicked=None, at=[px, py])
+            if spot is not None and any(abs(m[0] - px) <= SAME_PX and abs(m[1] - py) <= SAME_PX
+                                        for m in spot[3]):
+                return self._refuse("same_point_after_miss",
+                                    "this exact point already missed; measure the target again in "
+                                    "the zoom image and click the new point", clicked=None, at=[px, py])
             z["used"] = True
             before = self._signature()
             self._click(px, py, button)
@@ -180,20 +222,29 @@ class ZoomRoute:
             after = self._signature()
             seen = []
             tree_diff = None
-            if before is not None and after is not None and before != after:
+            cb, ca = _content(before), _content(after)
+            if cb is not None and ca is not None and cb != ca:
                 seen.append("atspi")
-                tree_diff = {"added": sorted(after - before)[:10], "removed": sorted(before - after)[:10]}
+                tree_diff = {"added": sorted(ca - cb)[:10], "removed": sorted(cb - ca)[:10]}
             share = self._change(z["png"], after_png)
             if share > PIXEL_CHANGE:
                 seen.append("pixels")
             elif self._change(z["screen"], screen_small(after_full)) > SCREEN_CHANGE:
                 seen.append("screen")          # something changed outside the zoom area
             changed = bool(seen)
-            n_quiet = self._record(px, py, changed)
             w_before, w_after = _window_of(before), _window_of(after)
+            moved = bool(w_before and w_after and w_before.get("app") != w_after.get("app"))
+            # Focus going to a window that was already open means the click landed behind the
+            # target (run G). A window that only appeared now is the target's dialog (a file
+            # chooser belongs to Nautilus): that is a reaction, not a miss.
+            new_window = bool(moved and (w_after.get("app"), w_after.get("title")) not in _toplevels(before))
+            raised_other = moved and not new_window and bool(_toplevels(before))
+            hit_target = changed and not raised_other
+            n_quiet = self._record(px, py, hit_target)
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
-                   "button": button, "clicked": [px, py], "changed": changed, "change_seen_in": seen,
+                   "button": button, "clicked": [px, py], "mark": mark, "changed": changed, "change_seen_in": seen,
                    "pixels_changed": round(share, 4), "quiet_clicks_here": n_quiet,
+                   "counted_as_miss": not hit_target,
                    "verified": "none",
                    "after": {"png_base64": base64.b64encode(after_png).decode("ascii"),
                              "region": {"x": x0, "y": y0, "w": w, "h": h}},
@@ -203,11 +254,12 @@ class ZoomRoute:
                 out["tree_diff"] = tree_diff
             if w_before or w_after:
                 out["window_before"], out["window_after"] = w_before, w_after
-                moved = bool(w_before and w_after and w_before.get("app") != w_after.get("app"))
                 out["focus_moved_to_other_app"] = moved
-                if moved:
-                    out["warning"] = ("the click gave focus to another app (%s): it may have landed on "
-                                      "a window behind the target" % w_after.get("app"))
+                out["new_window"] = new_window
+                if raised_other:
+                    out["warning"] = ("the click raised another app's window that was already open "
+                                      "(%s): it landed behind the target; counted as a miss"
+                                      % w_after.get("app"))
             return out
 
     def _refuse(self, reason, detail, **extra):
@@ -222,14 +274,16 @@ class ZoomRoute:
                 return s
         return None
 
-    def _record(self, px, py, changed):
+    def _record(self, px, py, hit):
+        """Spots are [x, y, misses, [missed points]]. A hit clears the spot."""
         s = self._spot(px, py)
-        if changed:
+        if hit:
             if s is not None:
                 self._quiet.remove(s)
             return 0
         if s is None:
-            s = [px, py, 0]
+            s = [px, py, 0, []]
             self._quiet.append(s)
         s[2] += 1
+        s[3].append((px, py))
         return s[2]
