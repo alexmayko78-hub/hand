@@ -9,9 +9,14 @@
   click on its own button, and closes with nothing left. Plans: new window -> close_new_window, menu
   -> esc, new process -> end_process. present() alone does not raise (focus-stealing prevention);
   hide + re-show does. Teal, not orange: the Ubuntu wallpaper is orange. [R3.2]
-- [ ] 3. Cleanup live test on decoys only (no owner windows): each mistake kind provoked and cleaned
-  up, checked against the decoy logs and the window list. Browser tab case on a fresh Chrome window
-  the layer opens itself, or recorded as not supported. [R2]
+- [x] 3. Cleanup live test on decoys only (scripts/cleanup_check.py, 2026-11-22, evidence in
+  testset/runs/cleanup-check-20261122): step handlers in cleanup.make_ops (front window confirmed
+  before every key; end_process only for a pid that started during the attempt). Cases: new dialog
+  -> Esc closed it; menu -> Esc closed it; new process -> SIGTERM ended it; click on a window behind a
+  fresh Calculator -> Calculator brought back. Run 1: 3 of 4 done; the new-process case was marked
+  incomplete because refocus checked the front before the compositor handed focus back; refocus now
+  waits up to 1.5 s. Then 2 more runs: 4 of 4 done each time, nothing left behind. Browser tab case:
+  not supported (Chrome's tab strip is not readable here), reported as incomplete. [R2]
 - [ ] 4. `doit.py`: route order, fall-through rule, mark-1 rule, attempt count; unit tests. [R1]
 - [ ] 5. Helper patch v10 (`do`, cleanup after zoom clicks); dry-run on a baseline copy, deploy,
   recheck old actions; real test on Calculator, Telegram, Files (one target per route). [R1, R2]

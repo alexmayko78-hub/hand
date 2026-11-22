@@ -211,3 +211,65 @@ class TestLog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOps(unittest.TestCase):
+    def setUp(self):
+        from aimlayer.cleanup import make_ops
+        self.make_ops = make_ops
+        self.keys, self.kills = [], []
+        self.states = []
+
+    def ops(self, states, before=BEFORE, proc_start=lambda pid: 10 ** 10, focus=None):
+        self.states = list(states)
+
+        def snap():
+            return self.states[0] if len(self.states) == 1 else self.states.pop(0)
+        return self.make_ops(snap, self.keys.append, focus or (lambda app: (True, "focused")), before,
+                             sleep=lambda s: None, kill=lambda p, sig: self.kills.append((p, sig)),
+                             proc_start=proc_start, wait_s=0)
+
+    def test_no_key_when_front_is_another_window(self):
+        dlg = ["telegram", 100, "dialog", "Choose Files"]
+        now = state([TG, CH, ED, dlg], front=["google-chrome", 200, "News - Google Chrome"])
+        ok, why = self.ops([now])["close_new_window"]({"window": "100|Choose Files"})
+        self.assertFalse(ok)
+        self.assertEqual(self.keys, [])
+        self.assertIn("no key sent", why)
+
+    def test_close_new_window_esc_then_ctrl_w(self):
+        dlg = ["telegram", 100, "dialog", "Choose Files"]
+        open_ = state([TG, CH, ED, dlg], front=["telegram", 100, "Choose Files"])
+        ok, why = self.ops([open_, open_, open_, BEFORE])["close_new_window"]({"window": "100|Choose Files"})
+        self.assertTrue(ok)
+        self.assertEqual(self.keys, ["1:1 1:0", "29:1 17:1 17:0 29:0"])
+        self.assertIn("ctrl+w", why)
+
+    def test_end_process_refuses_old_pid(self):
+        ok, why = self.ops([BEFORE])["end_process"]({"pid": 300, "app": "gnome-text-editor"})
+        self.assertFalse(ok)
+        self.assertEqual(self.kills, [])
+
+    def test_end_process_refuses_process_started_before(self):
+        b = dict(BEFORE, time=1000.0)
+        ok, why = self.ops([BEFORE], before=b, proc_start=lambda pid: 500.0)["end_process"]({"pid": 400, "app": "x"})
+        self.assertFalse(ok)
+        self.assertEqual(self.kills, [])
+
+    def test_end_process_new_pid(self):
+        import signal
+        b = dict(BEFORE, time=1000.0)
+        ok, why = self.ops([BEFORE], before=b, proc_start=lambda pid: 1001.0)["end_process"]({"pid": 400, "app": "x"})
+        self.assertTrue(ok)
+        self.assertEqual(self.kills, [(400, signal.SIGTERM)])
+
+    def test_refocus_already_front(self):
+        called = []
+        ok, why = self.ops([BEFORE], focus=lambda a: called.append(a) or (True, ""))["refocus"]({"app": "telegram"})
+        self.assertEqual((ok, why, called), (True, "already in front", []))
+
+    def test_esc_menu(self):
+        menu = state([TG, CH, ED], front=["telegram", 100, "Telegram"], popups={"100|Telegram": ["Copy"]})
+        ok, _ = self.ops([menu, BEFORE])["esc"]({"window": "100|Telegram"})
+        self.assertTrue(ok)
+        self.assertEqual(self.keys, ["1:1 1:0"])

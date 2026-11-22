@@ -81,7 +81,8 @@ def snapshot_state(be, walk_apps=()) -> dict:
                 if names:
                     tabs[key] = {"tabs": [n for n, _ in names],
                                  "selected": next((n for n, s in names if s), None)}
-    return {"apps": apps, "windows": windows, "front": front, "popups": popups, "tabs": tabs}
+    return {"time": time.time(), "apps": apps, "windows": windows, "front": front, "popups": popups,
+            "tabs": tabs}
 
 
 def _wkey(w):
@@ -195,6 +196,100 @@ def run_cleanup(steps: list, ops: dict, snap, before: dict, target_app: str) -> 
     left = residue(before, snap(), target_app) if steps else []
     status = "none" if not steps else ("done" if not left and not incomplete else "incomplete")
     return {"cleanup": status, "steps": done, "incomplete": incomplete, "left": left}
+
+
+ESC = "1:1 1:0"
+CTRL_W = "29:1 17:1 17:0 29:0"
+ALT_LEFT = "56:1 105:1 105:0 56:0"
+
+
+def _proc_start_epoch(pid):
+    """Start time of a process (epoch seconds), or None. Guards end_process against pid reuse."""
+    try:
+        with open("/proc/%d/stat" % pid) as f:
+            ticks = int(f.read().rsplit(")", 1)[1].split()[19])
+        with open("/proc/stat") as f:
+            btime = next(int(l.split()[1]) for l in f if l.startswith("btime"))
+        import os
+        return btime + ticks / os.sysconf("SC_CLK_TCK")
+    except Exception:
+        return None
+
+
+def make_ops(snap, key, focus, before, sleep=time.sleep, kill=None, proc_start=_proc_start_epoch,
+             wait_s=1.5):
+    """Step handlers. snap() reads the state; key(keys) sends raw ydotool keys; focus(app) brings an
+    app to the front and returns (ok, detail). Every key goes out only after the front window is
+    confirmed to be the one the step names, and is followed by a check that the thing is gone."""
+    import os
+    import signal
+    kill = kill or os.kill
+
+    def front_is(window_key):
+        f = snap()["front"]
+        return bool(f) and "%s|%s" % (f[1], f[2]) == window_key, f
+
+    def until(cond):
+        end = time.monotonic() + wait_s
+        while True:
+            s = snap()
+            if cond(s):
+                return True
+            if time.monotonic() >= end:
+                return False
+            sleep(0.15)
+
+    def keys_to(window_key, keys, gone):
+        ok, f = front_is(window_key)
+        if not ok:
+            return False, "front window is %s, not %s; no key sent" % (f, window_key)
+        key(keys)
+        return (True, "closed") if until(gone) else (False, "still there")
+
+    def esc(step):
+        w = step["window"]
+        return keys_to(w, ESC, lambda s: not s["popups"].get(w))
+
+    def close_new_window(step):
+        w = step["window"]
+        gone = lambda s: w not in {"%s|%s" % (x[1], x[3]) for x in s["windows"]}
+        ok, detail = keys_to(w, ESC, gone)
+        if ok or detail.startswith("front window"):
+            return ok, "esc: " + detail
+        ok, detail = keys_to(w, CTRL_W, gone)
+        return ok, "ctrl+w: " + detail
+
+    def end_process(step):
+        pid = step["pid"]
+        if pid in {a[1] for a in before["apps"]} or pid <= 1 or pid == os.getpid():
+            return False, "pid %s existed before the attempt; not ended" % pid
+        started = proc_start(pid)
+        if started is None or started < before.get("time", 0) - 1:
+            return False, "pid %s did not start during the attempt; not ended" % pid
+        kill(pid, signal.SIGTERM)
+        gone = lambda s: pid not in {a[1] for a in s["apps"]}
+        if until(gone):
+            return True, "ended (SIGTERM)"
+        kill(pid, signal.SIGKILL)
+        return (True, "ended (SIGKILL)") if until(gone) else (False, "still running")
+
+    def refocus(step):
+        # after a window or process closes, the compositor hands focus back a moment later
+        want = step["app"].lower()
+        if until(lambda s: bool(s["front"]) and want in s["front"][0].lower()):
+            return True, "already in front"
+        return focus(step["app"])
+
+    def close_tab(step):
+        return keys_to(step["window"], CTRL_W,
+                       lambda s: step["tab"] not in (s["tabs"].get(step["window"]) or {}).get("tabs", []))
+
+    def back(step):
+        return keys_to(step["window"], ALT_LEFT, lambda s: any(
+            (t or {}).get("selected") == step["was"] for t in s["tabs"].values()))
+
+    return {"esc": esc, "close_new_window": close_new_window, "end_process": end_process,
+            "refocus": refocus, "close_tab": close_tab, "back": back}
 
 
 def log_mistake(entry: dict, path: str = MISTAKES_LOG) -> None:
