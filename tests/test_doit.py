@@ -181,12 +181,21 @@ class TestDo(unittest.TestCase):
         self.assertEqual(k(here), k({"app": "calc", "near": dict(NEAR, x=NEAR["x"] + 5)}))   # same spot
         self.assertNotEqual(k(here), k({"app": "calc", "near": dict(NEAR, x=NEAR["x"] + 200)}))
         self.assertNotEqual(k(here), k({"app": "calc", "name": "7", "near": NEAR}))
+        self.assertNotEqual(k(here), k({"app": "calc", "near": NEAR, "expect": {"name": "other"}}))
 
     def test_done_resets_the_attempt_count(self):
         ok = {"acted": True, "action": "click", "verified": "atspi_state"}
         rig = Rig(FakeA11y([ok, ok, ok]))
         for _ in range(3):
             self.assertEqual(rig.r.do(dict(PRESS))["result"], "done")
+
+    def test_not_found_is_tried_again_on_the_next_call(self):
+        """Dry run b: a not_found from an earlier run must not skip AT-SPI later."""
+        a = FakeA11y([{"acted": False, "reason": "not_found"},
+                      {"acted": True, "action": "click", "verified": "atspi_state"}])
+        rig = Rig(a)
+        self.assertEqual(rig.r.do(dict(PRESS))["result"], "needs_near")
+        self.assertEqual(rig.r.do(dict(PRESS))["result"], "done")
 
     def test_bad_requests(self):
         rig = Rig(FakeA11y([]))

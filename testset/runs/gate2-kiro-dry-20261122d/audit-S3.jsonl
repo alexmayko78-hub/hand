@@ -1,0 +1,7 @@
+{"time": "2026-11-22T12:07:29.454011+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "aim_board", "window": "Aim Board", "waited_ms": 360}
+{"time": "2026-11-22T12:07:31.183618+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 478546, "attempt": 1}
+{"time": "2026-11-22T12:07:32.097295+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "aim_board", "zoom": "z16"}
+{"time": "2026-11-22T12:07:32.097385+00:00", "op": "input", "type": "do_detail", "result": "needs_choice", "route": "screenshot", "reason": null, "routes": ["screenshot:needs_choice"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T12:07:33.882446+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z16", "clicked": [1352, 287], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "TelegramDesktop", "focus_moved": true}
+{"time": "2026-11-22T12:07:36.118647+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 543885, "attempt": 1}
+{"time": "2026-11-22T12:07:36.822840+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}

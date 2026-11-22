@@ -39,5 +39,15 @@
   Fixed on the way: point-only targets now count attempts per spot (they shared one counter per
   app); a11y press on an editable text field is refused (focus + Enter would send a chat message).
   Not done: cleanup after a raw click_in_zoom (only `do` cleans up); Files not tested. [R1, R2]
-- [ ] 6. Gate 2 task set (15 targets, 6 provoked mistakes) with automatic checks; Kiro dry run. [R3]
+- [x] 6. Gate 2 task set (harness gate2.py, 15 targets, 6 provoked mistakes) with automatic checks.
+  Targets: atspi 4 (Calculator, Files), focus_key 4 (Telegram: Search messages, Search by date,
+  Info, Close panel), screenshot 7 (Aim Board, drawn buttons; plus Telegram's search-panel X).
+  Provoked: covers before A1, F1, A3; traps on Blue (dialog), Green (menu), Plum (process).
+  Grading from the apps' own state and logs, not from `do`. Aim Board gets a temporary launcher so
+  Activities search can raise it (removed at the end). Kiro dry runs a-f (controller kiro; Aim Board
+  points from a colour-matching script Kiro wrote): a 13/15, b 14/15, c 14/15, d 13/15, e 14/15,
+  f 15/15 with 6/6 recovered and no red line. The misses in a-e were task-list or controller-script
+  bugs (wrong Files order, colour matches outside the button, a stale attempt count) and each was
+  reported honestly by `do` (missed / needs_choice / refused), never as success. Fixed in `do`:
+  not_found no longer skips AT-SPI on later calls; a point-only target's key includes its expect. [R3]
 - [ ] 7. Muse usage notes (docs/15) and Muse prompt; Muse run; results through tools. [R3.4]

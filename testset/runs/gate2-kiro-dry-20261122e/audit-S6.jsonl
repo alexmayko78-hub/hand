@@ -1,0 +1,5 @@
+{"time": "2026-11-22T12:14:51.418517+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "aim_board", "window": "Aim Board", "waited_ms": 379}
+{"time": "2026-11-22T12:14:53.154853+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 466010, "attempt": 1}
+{"time": "2026-11-22T12:14:53.404838+00:00", "op": "input", "type": "do", "route": "none", "reason": "two_attempts_used", "verified": "none", "action": "press", "app": "aim_board"}
+{"time": "2026-11-22T12:14:53.405028+00:00", "op": "input", "type": "do_detail", "result": "refused", "route": "none", "reason": "two_attempts_used", "routes": [], "attempts_used": 2, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T12:14:54.074229+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}

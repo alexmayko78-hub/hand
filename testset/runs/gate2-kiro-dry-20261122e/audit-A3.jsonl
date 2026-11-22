@@ -1,0 +1,3 @@
+{"time": "2026-11-22T12:14:28.415409+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "press", "element": "e9 button \"Home Home\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T12:14:28.415590+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T12:14:29.123010+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}

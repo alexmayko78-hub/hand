@@ -1,0 +1,10 @@
+{"time": "2026-11-22T12:04:01.714417+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "aim_board", "window": "Aim Board", "waited_ms": 369}
+{"time": "2026-11-22T12:04:03.439007+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 478928, "attempt": 1}
+{"time": "2026-11-22T12:04:04.395351+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "aim_board", "zoom": "z12"}
+{"time": "2026-11-22T12:04:04.395444+00:00", "op": "input", "type": "do_detail", "result": "needs_choice", "route": "screenshot", "reason": null, "routes": ["screenshot:needs_choice"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T12:04:05.964893+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z12", "clicked": [1265, 475], "changed": false, "change_seen_in": [], "window_after": "aim_board.py", "focus_moved": false}
+{"time": "2026-11-22T12:04:08.200754+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 478886, "attempt": 1}
+{"time": "2026-11-22T12:04:09.201099+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "aim_board", "zoom": "z13"}
+{"time": "2026-11-22T12:04:09.201190+00:00", "op": "input", "type": "do_detail", "result": "needs_choice", "route": "screenshot", "reason": null, "routes": ["screenshot:needs_choice"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T12:04:10.792880+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z13", "clicked": [1265, 475], "changed": false, "change_seen_in": [], "window_after": "aim_board.py", "focus_moved": false}
+{"time": "2026-11-22T12:04:12.969459+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}

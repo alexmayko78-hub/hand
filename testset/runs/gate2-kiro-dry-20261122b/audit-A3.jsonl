@@ -1,0 +1,3 @@
+{"time": "2026-11-22T11:46:49.748538+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "press", "app": "nautilus"}
+{"time": "2026-11-22T11:46:49.748629+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": [], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T11:46:50.405232+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}

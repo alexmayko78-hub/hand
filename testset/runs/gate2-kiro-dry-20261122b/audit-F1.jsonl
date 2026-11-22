@@ -1,0 +1,3 @@
+{"time": "2026-11-22T11:45:14.663204+00:00", "op": "input", "type": "do", "route": "focus_key", "verified": "atspi_state", "action": "press", "element": "e261 button \"Search messages\" actions=focus", "app": "telegram"}
+{"time": "2026-11-22T11:45:14.663296+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "focus_key", "reason": null, "routes": ["focus_key:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T11:45:15.344683+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}

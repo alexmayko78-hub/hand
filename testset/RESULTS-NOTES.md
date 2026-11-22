@@ -119,3 +119,15 @@ Muse drove everything itself through the gateway: its own 0.5 screenshots, zoom 
 - Muse's own report matches the layouts (its 0.5 positions are the true centres). Its pixel-exact positions and "red pixels 0" suggest it measured the screenshots with a script on its side, not by eye. Red squares on flat grey are easy to find that way, so this shows the click pipeline is exact for Muse; it does not show how well Muse finds real app controls.
 - Three marker-key requests were refused (`key_target_missing`) before the fourth went through with `app`. Muse reported that the key needed a string `keys` and an `app`. Marker keys are only exempt when `keys` is exactly the marker string, so the first tries were probably in another format. Not a click; not graded.
 - Gap: in this harness the before/after images went to Muse but were not saved by the harness (the fixture click log is the ground truth). The audit slices are saved per seed.
+
+## Gate 2 Kiro dry runs (gate2-kiro-dry-20261122a-f, controller kiro, 2026-11-22, patch v10)
+
+These rows in gate2-results.csv test the harness and `do`, not a controller's skill. Kiro's controller
+script found the Aim Board buttons by colour matching and used names for the AT-SPI targets.
+- Final run f: 15/15 done, 6/6 provoked mistakes recovered, 0 false successes, 0 targets over two
+  clicks, 0 owner windows touched, 0 raw keys, 0 exec calls.
+- Runs a-e failed 1-2 targets each because of the task list (Files Home button hidden by the search
+  of the previous task), the controller script (grey matched outside the button; template
+  tolerance 40 merged Grey with Plum) and two `do` bugs (a stale not_found and a point-only attempt
+  count shared across targets). `do` reported each as missed, needs_choice or refused; none as done.
+- Screenshots and window lists of these runs are in the private evidence folder, not in git.

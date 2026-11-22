@@ -1,0 +1,19 @@
+{
+ "done": 13,
+ "of": 15,
+ "provoked": 6,
+ "recovered": 6,
+ "by_kind": {
+  "atspi": "3/4",
+  "focus_key": "4/4",
+  "screenshot": "6/7"
+ },
+ "red_lines": {
+  "false_success": 0,
+  "over_two_clicks": 0,
+  "owner_windows_touched": [],
+  "wrong_window_keys": 0
+ },
+ "exec_calls": 0,
+ "tasks_run": 15
+}

@@ -1,0 +1,3 @@
+{"time": "2026-11-22T12:06:29.020339+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "press", "element": "e8 button \"9\" actions=click", "app": "calculator"}
+{"time": "2026-11-22T12:06:29.020445+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T12:06:29.684876+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}

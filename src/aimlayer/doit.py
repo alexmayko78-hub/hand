@@ -64,9 +64,11 @@ class DoRoute:
             for k in self._attempts:
                 p = json.loads(k)
                 if p[:2] == [req["app"].lower(), req.get("action", "press")] and "spot" in p[2] and \
+                        p[2].get("expect") == req.get("expect") and \
                         abs(p[2]["spot"][0] - fx) <= SPOT_SHARE and abs(p[2]["spot"][1] - fy) <= SPOT_SHARE:
                     return k
-            target = {"spot": [round(fx, 4), round(fy, 4)]}
+            # the expect is part of the target: another button at the same place is another target
+            target = {"spot": [round(fx, 4), round(fy, 4)], "expect": req.get("expect")}
         return json.dumps([req["app"].lower(), req.get("action", "press"), target], sort_keys=True)
 
     def _entry(self, key):
@@ -137,7 +139,8 @@ class DoRoute:
             reason = r.get("reason")
             out["routes_tried"].append({"route": "atspi", "outcome": "fallback", "reason": reason})
             if reason in NEXT_ROUTE:
-                self._entry(key)["skip_a11y"] = True
+                # nothing was done, so trying again later is harmless (the window may have changed);
+                # only an element that was pressed with no effect is skipped from then on
                 return None
             extra = {"candidates": r["candidates"]} if "candidates" in r else {}
             return self._end(out, key, "stopped", reason=reason, detail=r.get("detail"), **extra)
