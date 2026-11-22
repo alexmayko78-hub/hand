@@ -100,3 +100,12 @@ This run measures the screenshot fallback as Muse uses it: a 0.5 screenshot, the
 The fixes in this run: the pointer is re-homed before every zoom click, reactions are checked on a patch near the click, one same-point retry is allowed after a re-home, and the zoom TTL is 300 s.
 - Seed 3: 12/12 hit on the first click (12 px 3/3, 16 px 3/3, 24 px 3/3, 32 px 3/3).
 - Seed 4 was interrupted on its first target. An Ubuntu crash dialog (apport, for a crash of coreutils `sort` at 14:20, not caused by this run) appeared over the fixture. The click went to the exact target centre (1072,727) and landed on the dialog. This target is **env_blocked and not counted**. The trial row (seed4-s12_0) says false_success=1, because the old harness took the helper's "changed" hint as a claim. That is wrong: the controller made no claim. The harness was fixed afterwards, so "changed" is now only a note. The row stays as written, and this note is the correction. The run was stopped; seed 5 was not run. The dialog was left untouched for the owner.
+
+## Gate 1.4 completed (fx-zoom-kiro-20261122c seeds 4-5, plus seed 3 from run b; controller kiro; patch v9)
+
+The owner closed the crash dialog, and seeds 4 and 5 were then run on a clean screen.
+- After the fixes, 36 targets on 3 layouts: **36/36 hit on the first click**. That is 9/9 for each size (12, 16, 24, 32 px). There were 0 false successes and 0 second attempts.
+- Landing: all 36 clicks logged by the fixture were at **0 px** from the target centre. Before the fix (run a), the error was 0-10 px.
+- Reaction detection: all 37 clicks reported "changed", the blocked one included. Before the fix it was 12 of 23.
+- **Gate 1 acceptance (16 px one-shot >= 90%) is met by controller kiro: 9/9.** This is one machine on one day, with fixture targets (flat squares on grey). The marks make such targets easy, so this does not show the same rate on real app icons. Muse has not run this yet.
+- Before the fixes (run a, the same method otherwise): 22/24 first-click, and 16 px 5/6.

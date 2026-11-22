@@ -18,5 +18,6 @@ Owner: Kiro. Requirements in brackets.
 - [x] 15. Gate 1.1: a click that raises an already-open window of another app counts as a miss; the same point after a miss is refused. Run G pattern is stopped after 1 click (test).
 - [x] 16. Gate 1.2: Set-of-Mark candidates on zoom images (marks.py), click_in_zoom by mark. Real test: Telegram paperclip mark 1 hit and opened Choose Files.
 - [x] 17. Gate 1.3: focus-only (Qt) buttons pressed by AT-SPI focus plus Enter/Space; expect on window title checks the real foreground. Real test: 3 of 6 presses opened the chooser (first Enter after a closed chooser is swallowed); verified matched reality in 6 of 6.
-- [ ] 18. Gate 1.4: fixture one-shot hit rate with zoom + marks (target >= 90% on 16 px), Kiro then Muse.
+- [x] 18. Gate 1.4 (kiro): fixture one-shot hit rate with zoom + marks. Before fixes 22/24 (16 px 5/6); after patch v9 (pointer re-home, near-click reaction, retry rule) 36/36, landing 0 px. Acceptance met for kiro.
+- [ ] 19. Gate 1.4 (muse): same fixture run by Muse through the gateway.
 - [ ] 13. README and write-up.

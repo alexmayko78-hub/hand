@@ -1,0 +1,23 @@
+{
+ "image": "full-5.png",
+ "image_size": [
+  1280,
+  720
+ ],
+ "targets": {
+  "t1": "the 12px red square number 1, counting from the left among the red 12px squares; size=12;ordinal=1",
+  "t2": "the 12px red square number 3, counting from the left among the red 12px squares; size=12;ordinal=3",
+  "t3": "the 12px red square number 2, counting from the left among the red 12px squares; size=12;ordinal=2",
+  "t4": "the 16px red square number 1, counting from the left among the red 16px squares; size=16;ordinal=1",
+  "t5": "the 16px red square number 2, counting from the left among the red 16px squares; size=16;ordinal=2",
+  "t6": "the 16px red square number 3, counting from the left among the red 16px squares; size=16;ordinal=3",
+  "t7": "the 24px red square number 1, counting from the left among the red 24px squares; size=24;ordinal=1",
+  "t8": "the 24px red square number 3, counting from the left among the red 24px squares; size=24;ordinal=3",
+  "t9": "the 24px red square number 2, counting from the left among the red 24px squares; size=24;ordinal=2",
+  "t10": "the 32px red square number 2, counting from the left among the red 32px squares; size=32;ordinal=2",
+  "t11": "the 32px red square number 3, counting from the left among the red 32px squares; size=32;ordinal=3",
+  "t12": "the 32px red square number 1, counting from the left among the red 32px squares; size=32;ordinal=1"
+ },
+ "answer_file": "coarse-5.resp.json",
+ "answer_format": "{\"points\": {\"t1\": [x, y] or null, ...}}"
+}
