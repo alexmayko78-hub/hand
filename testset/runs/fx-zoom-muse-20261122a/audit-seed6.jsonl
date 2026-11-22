@@ -1,0 +1,32 @@
+{"time": "2026-11-22T09:00:13.671863+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 8017, "attempt": 1}
+{"time": "2026-11-22T09:00:23.614667+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 8017, "attempt": 1}
+{"time": "2026-11-22T09:00:37.520218+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z43", "region": {"x": 1256, "y": 42, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:00:42.125516+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z43", "clicked": [1416, 152], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:00:58.186745+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z44", "region": {"x": 1016, "y": 70, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:00.785299+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z44", "clicked": [1177, 181], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:05.857949+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z45", "region": {"x": 1042, "y": 186, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:08.288589+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z45", "clicked": [1203, 296], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:13.325948+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z46", "region": {"x": 0, "y": 294, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:15.798215+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z46", "clicked": [107, 404], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:21.023558+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z47", "region": {"x": 336, "y": 396, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:24.372118+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z47", "clicked": [497, 507], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:29.286342+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z48", "region": {"x": 1694, "y": 692, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:31.795361+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z48", "clicked": [1855, 803], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:36.681914+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z49", "region": {"x": 1874, "y": 762, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:39.002447+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z49", "clicked": [2034, 872], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:43.944788+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z50", "region": {"x": 762, "y": 848, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:46.455808+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z50", "clicked": [923, 959], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:51.391963+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z51", "region": {"x": 276, "y": 988, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:01:53.749053+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z51", "clicked": [436, 1099], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:01:58.891707+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z52", "region": {"x": 1064, "y": 998, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:02:01.989090+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z52", "clicked": [1224, 1109], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:02:06.977939+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z53", "region": {"x": 2156, "y": 1106, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:02:09.445704+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z53", "clicked": [2316, 1216], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:02:14.765052+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z54", "region": {"x": 2240, "y": 1138, "w": 320, "h": 220}}
+{"time": "2026-11-22T09:02:17.376078+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z54", "clicked": [2423, 1249], "changed": true, "change_seen_in": ["pixels"], "window_after": "fixture_app.py", "focus_moved": false}
+{"time": "2026-11-22T09:02:29.892968+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 7909, "attempt": 1}
+{"time": "2026-11-22T09:02:35.564196+00:00", "op": "input", "type": "key", "route": "refused", "reason": "key_target_missing"}
+{"time": "2026-11-22T09:02:41.165629+00:00", "op": "input", "type": "key", "route": "refused", "reason": "key_target_missing"}
+{"time": "2026-11-22T09:02:42.392366+00:00", "op": "input", "type": "key", "route": "refused", "reason": "key_target_missing"}
+{"time": "2026-11-22T09:02:47.268265+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "fixture_app.py", "want_window": null, "active_app": "fixture_app.py", "active_window": ""}
+{"time": "2026-11-22T09:02:49.838879+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}

@@ -109,3 +109,13 @@ The owner closed the crash dialog, and seeds 4 and 5 were then run on a clean sc
 - Reaction detection: all 37 clicks reported "changed", the blocked one included. Before the fix it was 12 of 23.
 - **Gate 1 acceptance (16 px one-shot >= 90%) is met by controller kiro: 9/9.** This is one machine on one day, with fixture targets (flat squares on grey). The marks make such targets easy, so this does not show the same rate on real app icons. Muse has not run this yet.
 - Before the fixes (run a, the same method otherwise): 22/24 first-click, and 16 px 5/6.
+
+## Gate 1.4 with Muse (fx-zoom-muse-20261122a, controller muse, 2026-11-22 17:00-17:07, patch v9)
+
+Muse drove everything itself through the gateway: its own 0.5 screenshots, zoom and click_in_zoom. The harness only opened the fixture (new layouts, seeds 6-8) and graded from the fixture click log and the helper audit log (harness `zoom_external`). strict_clicks was on.
+- **36/36 hit on the first click**, 9/9 for each size (12, 16, 24, 32 px). 0 second attempts, 0 false successes. Muse claimed all green (184) in each round, which matches the click log.
+- Every press landed 0 px from the target centre. 34 of 36 zooms were centred within 1 px of the target. The two others (53 px and 23 px) were at the screen edge, where the zoom region is clamped.
+- Audit: exactly 12 zooms and 12 click_in_zoom per round; no raw pointer actions; 0 exec calls in the worker journal; 7 full screenshots in total. Rounds took 168, 127 and 108 s.
+- Muse's own report matches the layouts (its 0.5 positions are the true centres). Its pixel-exact positions and "red pixels 0" suggest it measured the screenshots with a script on its side, not by eye. Red squares on flat grey are easy to find that way, so this shows the click pipeline is exact for Muse; it does not show how well Muse finds real app controls.
+- Three marker-key requests were refused (`key_target_missing`) before the fourth went through with `app`. Muse reported that the key needed a string `keys` and an `app`. Marker keys are only exempt when `keys` is exactly the marker string, so the first tries were probably in another format. Not a click; not graded.
+- Gap: in this harness the before/after images went to Muse but were not saved by the harness (the fixture click log is the ground truth). The audit slices are saved per seed.
