@@ -128,6 +128,13 @@ class AtspiBackend:
     def same(self, a, b):
         return a == b
 
+    def pid(self, h):
+        """Process id of an application node (used by cleanup to tell new processes apart)."""
+        try:
+            return int(h.get_process_id())
+        except Exception:
+            return -1
+
 
 # ---------------------------------------------------------------- snapshot
 

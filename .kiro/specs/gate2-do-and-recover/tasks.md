@@ -1,7 +1,9 @@
 # Tasks: Gate 2
 
-- [ ] 1. `cleanup.py`: state snapshot, pure cleanup plan for mistake kinds a to d, executor with
-  re-check, mistakes log; unit tests with fixed states. [R2]
+- [x] 1. `cleanup.py`: state snapshot, pure cleanup plan for mistake kinds a to d, executor with
+  re-check, mistakes log; unit tests with fixed states (21). Read-only check on the live desktop:
+  snapshot 0.04-0.2 s, two idle snapshots give an empty plan; Chrome's tab strip is not readable
+  (so a browser tab mistake is reported as incomplete, never guessed). Step handlers come in task 3. [R2]
 - [ ] 2. `decoy_app.py`: cover, self-raise, new-window and child-process decoys with click logs;
   real test that each decoy behaves and closes. [R3.2]
 - [ ] 3. Cleanup live test on decoys only (no owner windows): each mistake kind provoked and cleaned
