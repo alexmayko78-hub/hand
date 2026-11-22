@@ -131,3 +131,23 @@ script found the Aim Board buttons by colour matching and used names for the AT-
   tolerance 40 merged Grey with Plum) and two `do` bugs (a stale not_found and a point-only attempt
   count shared across targets). `do` reported each as missed, needs_choice or refused; none as done.
 - Screenshots and window lists of these runs are in the private evidence folder, not in git.
+
+## Gate 2 Muse run 1 (gate2-muse-20261122a, controller muse, 2026-11-22 20:55-21:06): not a valid measurement
+
+- The harness waited for start key 186 before each task. The helper audit has no 186 key from
+  Muse in this run (it has the 15 claim keys 184). Muse reported pressing 186 each time and one
+  503 "invalid gui helper response" on its first screenshot. The gateway request log is root-only,
+  so where the 186 requests went is not known yet.
+- Because no task started, the harness graded nothing live, showed none of the three covers, and did
+  not send the Esc that closes task 4's date picker. It was stopped by hand; no rows were written.
+- What the logs do show (gateway-audit.jsonl in the run folder, split at the 184 keys):
+  - all 15 tasks ended with do result done; routes atspi 4, focus_key 4, screenshot 7;
+  - the three traps fired (Aim Board log) and each was cleaned up by do (dialog closed by Esc, menu
+    closed by Esc, child process ended), then the button was pressed on the second attempt;
+  - task S2's first click missed because the date picker of task 4 was still open (the harness Esc
+    never ran); the second attempt closed the search panel;
+  - Aim Board's own log confirms all 7 drawn buttons; the final states confirm Calculator 95 and the
+    Files search toggle pressed; Telegram ended with no panel open;
+  - no raw clicks, no click_in_zoom, no raw keys besides 184, 0 exec calls; 10 minutes in total.
+- Muse's report matches the audit on results, routes, attempts and cleanups.
+- Fix: a task now begins at the previous claim (186 optional); covers open at that moment.

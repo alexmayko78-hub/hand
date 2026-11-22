@@ -4,8 +4,9 @@
 
 `run` opens the test apps (a fresh Calculator, a Files window on ~/aimlayer-test, Aim Board with
 three trapped buttons; Telegram must already be open), then follows the helper audit log live:
-- start marker 186 begins the next task; for tasks with a cover, a decoy window is opened at once
-  over everything (it takes the focus), so the controller's next action meets the wrong window;
+- a task begins when the previous one is claimed (task 1: when the run starts); for tasks with a
+  cover, a decoy window is opened then over everything (it takes the focus), so the controller's
+  next action meets the wrong window. Start key 186 is only counted, not needed;
 - claim marker 184 (done) or 185 (failed) ends the task; the harness then reads the result itself
   (AT-SPI state of the app, Aim Board's own log), saves a screenshot, and closes the cover.
 At the end it closes what it opened and writes testset/gate2-results.csv and a summary.
@@ -234,7 +235,11 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
     (pdir / "states.json").write_text(json.dumps({"start": start_state, "opened": opened_state}))
     t0 = time.time()
     log("%s: test apps open; waiting for start key 186 (task 1 of %d)" % (time.strftime("%H:%M:%S"), len(TASKS)))
-    rows, k, cur, cover, seen = [], 0, None, None, 0
+    # A task begins when the previous one is claimed (task 1: now). The start key 186 is not needed:
+    # in run gate2-muse-20261122a none of Muse's start keys reached the helper, so nothing was graded
+    # live and no cover was shown. Covers now open at the task's start, 2 s after the last claim.
+    rows, k, seen = [], 0, 0
+    cur = _begin(0, time.time(), rdir, env, log)
     desk = LocalDesktop()
     end = t0 + timeout_s
     try:
@@ -243,34 +248,30 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
             audit = _read_audit_since(t0)
             for r in audit[seen:]:
                 keys = r.get("keys") if r.get("op") == "input" and r.get("type") == "key" else None
-                if keys in (START,) + START_ALT and cur is None:
-                    cur = {"task": TASKS[k], "t": _t(r), "rows": []}
-                    log("%s task %s started" % (time.strftime("%H:%M:%S"), TASKS[k][0]))
-                    if TASKS[k][2] == "cover":
-                        cover = subprocess.Popen([sys.executable, "-m", "aimlayer.harness.decoy_app", "--kind",
-                                                  "cover", "--title", "Decoy cover %s" % TASKS[k][0], "--log",
-                                                  str(rdir / "covers.jsonl")], env=env,
-                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    continue
-                if cur is None:
+                if keys in (START,) + START_ALT:
+                    cur["start_keys"] += 1
                     continue
                 cur["rows"].append(r)
                 if keys in (DONE, FAIL):
                     rows.append(_finish(cur, "success" if keys == DONE else "failed", be, board_log, rdir,
-                                        desk, cover, run_id, controller, pdir))
-                    if cover:
-                        cover.send_signal(signal.SIGTERM)
-                        cover.wait(5)
-                        cover = None
+                                        desk, cur["cover"], run_id, controller, pdir))
+                    if cur["cover"]:
+                        cur["cover"].send_signal(signal.SIGTERM)
+                        cur["cover"].wait(5)
                     if len(TASKS[k]) > 5 and TASKS[k][5] == "esc_telegram":
                         _helper_key_telegram_esc()       # close F2's date picker; between tasks
-                    cur = None
-                    k += 1
                     log("%s task %s: %s" % (time.strftime("%H:%M:%S"), rows[-1]["task_id"], json.dumps(rows[-1])))
-            seen = len(audit)
+                    k += 1
+                    if k < len(TASKS):
+                        time.sleep(2)
+                        cur = _begin(k, time.time(), rdir, env, log)
+                    seen = audit.index(r) + 1
+                    break
+            else:
+                seen = len(audit)
     finally:
-        if cover:
-            cover.send_signal(signal.SIGTERM)
+        if k < len(TASKS) and cur.get("cover"):
+            cur["cover"].send_signal(signal.SIGTERM)
         end_state = snapshot_state(be)
         for p in procs:
             if p.poll() is None:
@@ -293,6 +294,17 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
         (rdir / "summary.json").write_text(json.dumps(s, indent=1, ensure_ascii=False))
         log("summary: %s" % json.dumps(s, ensure_ascii=False))
     return rows
+
+
+def _begin(k, t, rdir, env, log):
+    task = TASKS[k]
+    log("%s task %s begins" % (time.strftime("%H:%M:%S"), task[0]))
+    cover = None
+    if task[2] == "cover":
+        cover = subprocess.Popen([sys.executable, "-m", "aimlayer.harness.decoy_app", "--kind", "cover",
+                                  "--title", "Decoy cover %s" % task[0], "--log", str(rdir / "covers.jsonl")],
+                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"task": task, "t": t, "rows": [], "cover": cover, "start_keys": 0}
 
 
 def _finish(cur, claim, be, board_log, rdir, desk, cover, run_id, controller, pdir):
@@ -320,9 +332,9 @@ def _finish(cur, claim, be, board_log, rdir, desk, cover, run_id, controller, pd
         left = [w for w in _windows(be) if w in ("Unexpected dialog", "Decoy child")]
         recovered = provoked_seen and not left and "incomplete" not in a["cleanups"]
     g = grade(task, claim, ok, a, provoked_seen, recovered)
-    g["duration_s"] = round(_t(cur["rows"][-1]) - cur["t"], 1)
-    g["notes"] = "do_calls=%d results=%s zoom_clicks=%d raw_keys=%d keys_refused=%d raw_clicks_refused=%d other_ops=%s" % (
-        a["do_calls"], "/".join(x or "-" for x in a["do_results"]), a["zoom_clicks"], a["raw_keys"],
+    g["duration_s"] = round(_t(cur["rows"][-1]) - cur["t"], 1) if cur["rows"] else 0
+    g["notes"] = "start_keys=%d do_calls=%d results=%s zoom_clicks=%d raw_keys=%d keys_refused=%d raw_clicks_refused=%d other_ops=%s" % (
+        cur["start_keys"], a["do_calls"], "/".join(x or "-" for x in a["do_results"]), a["zoom_clicks"], a["raw_keys"],
         a["keys_refused"], a["raw_clicks_refused"], ",".join(a["other_ops"]) or "none")
     g["_raw_keys"] = a["raw_keys"]
     with (rdir / "tasks.jsonl").open("a") as f:
