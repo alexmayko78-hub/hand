@@ -157,3 +157,24 @@ script found the Aim Board buttons by colour matching and used names for the AT-
   at 20:55:34 was that helper restart. Tasks 2-15 have no start key in the gateway log either (each
   has only its do / focus_app / 184 requests), so Muse pressed 186 once, not before every task as
   its report says. Next run: the harness starts first, and the prompt is sent only after Kiro says so.
+
+## Gate 2 Muse run 2 (gate2-muse-20261122b, controller muse, 2026-11-22 22:10-22:26, patch v10)
+
+Graded live by the harness from the apps' own state and Aim Board's log; rows in gate2-results.csv.
+- **15/15 done** (atspi 4/4, focus_key 4/4, screenshot 7/7). **6/6 provoked mistakes recovered**:
+  the three covers (A1, F1, A3) were met by do bringing the target app back first; the three traps
+  (Blue dialog, Green menu, Plum process) were cleaned up by do (Esc, Esc, process ended) and the
+  button was pressed on the second attempt.
+- 0 false successes, 0 targets over two clicks, 0 owner windows touched, 0 exec calls, no raw clicks,
+  no click_in_zoom.
+- Correction: summary.json says wrong_window_keys=1. That key is the harness's own Esc after task F2
+  (key guard ok, sent to Telegram 2.2 s after Muse's claim, 7 s before Muse's next request); it fell
+  into task S2's rows. It is not Muse's. The rows stay as written; the harness now leaves its own Esc
+  out of the count.
+- **Gate 2 acceptance is met by controller muse on this run** (at least 14/15 with evidence; at least
+  5 of 6 provoked mistakes cleaned up by the layer; no red line). One machine, one day, a task set
+  Kiro designed and Muse had seen once before (run 1).
+- Muse's report matches the audit on results, routes, attempts and cleanups. Deviations from the
+  prompt: start key 186 only before task 1 (asked before every task); no screenshot at the start of
+  8 tasks (asked every time), so Muse did not see the covers of F1 and A3 and wrote that no other
+  window appeared. Neither changed a result.

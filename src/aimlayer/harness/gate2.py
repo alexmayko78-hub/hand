@@ -126,7 +126,11 @@ def board_check(events, name, since) -> bool:
 
 # ---------------------------------------------------------------- grading (pure)
 
-def task_audit(rows) -> dict:
+HARNESS_ESC = "1:1 1:0"
+
+
+def task_audit(rows, own_key_times=()) -> dict:
+    """own_key_times: epochs of keys the harness itself sent (the Esc after task F2); not counted."""
     a = {"do_calls": 0, "do_results": [], "routes": [], "max_attempts": 0, "zoom_clicks": 0,
          "do_clicks": 0, "cleanups": [], "refocused_first": False, "raw_keys": 0, "keys_refused": 0,
          "raw_clicks_refused": 0, "other_ops": []}
@@ -147,6 +151,8 @@ def task_audit(rows) -> dict:
         elif op == "input" and t in ("key", "type"):
             if r.get("route") == "refused":
                 a["keys_refused"] += 1
+            elif r.get("keys") == HARNESS_ESC and any(abs(_t(r) - t) < 3 for t in own_key_times):
+                pass
             elif r.get("keys") not in (START, DONE, FAIL) + tuple(START_ALT):
                 a["raw_keys"] += 1
         elif op == "input" and t in ("click", "double_click", "right_click") and r.get("route") == "refused":
@@ -238,7 +244,7 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
     # A task begins when the previous one is claimed (task 1: now). The start key 186 is not needed:
     # in run gate2-muse-20261122a none of Muse's start keys reached the helper, so nothing was graded
     # live and no cover was shown. Covers now open at the task's start, 2 s after the last claim.
-    rows, k, seen = [], 0, 0
+    rows, k, seen, own_esc = [], 0, 0, None
     # task 1's cover waits for the controller's first request, so the owner can still send the prompt
     cur = _begin(0, time.time(), rdir, env, log, cover_now=False)
     desk = LocalDesktop()
@@ -262,12 +268,14 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
                         cur["cover"].send_signal(signal.SIGTERM)
                         cur["cover"].wait(5)
                     if len(TASKS[k]) > 5 and TASKS[k][5] == "esc_telegram":
+                        own_esc = time.time()
                         _helper_key_telegram_esc()       # close F2's date picker; between tasks
                     log("%s task %s: %s" % (time.strftime("%H:%M:%S"), rows[-1]["task_id"], json.dumps(rows[-1])))
                     k += 1
                     if k < len(TASKS):
                         time.sleep(2)
                         cur = _begin(k, time.time(), rdir, env, log)
+                        cur["own_keys"] = [own_esc] if own_esc else []
                     seen = audit.index(r) + 1
                     break
             else:
@@ -328,7 +336,7 @@ def _finish(cur, claim, be, board_log, rdir, desk, cover, run_id, controller, pd
         (pdir / "evidence" / ("%s-claim.png" % tid)).write_bytes(desk.screenshot(scale=0.5).png)
     except Exception:
         pass
-    a = task_audit(cur["rows"])
+    a = task_audit(cur["rows"], cur.get("own_keys", ()))
     provoked_seen, recovered = False, False
     if task[2] == "cover":
         provoked_seen = True

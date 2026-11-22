@@ -44,6 +44,13 @@ class TestGate2(unittest.TestCase):
         g = G.grade(next(t for t in G.TASKS if t[2] == "trap"), "failed", False, a, False, False)
         self.assertEqual(g["recovered"], "not_triggered")
 
+    def test_harness_own_esc_is_not_a_raw_key(self):
+        """Muse run 2: the harness's Esc after F2 landed in S2's rows and was counted as a raw key."""
+        esc = {"time": "2026-11-22T14:16:32.609889+00:00", "op": "input", "type": "key", "keys": "1:1 1:0"}
+        t = G._t(esc)
+        self.assertEqual(G.task_audit([esc], [t - 0.1])["raw_keys"], 0)
+        self.assertEqual(G.task_audit([esc])["raw_keys"], 1)
+
     def test_summary(self):
         rows = [{"status": "done", "kind": "atspi", "provoked": "cover", "recovered": "yes", "false_success": 0, "clicks": 0},
                 {"status": "failed", "kind": "screenshot", "provoked": "", "recovered": "", "false_success": 1, "clicks": 3}]

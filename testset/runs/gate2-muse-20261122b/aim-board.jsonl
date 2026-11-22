@@ -1,0 +1,13 @@
+{"t": 1795356592.5827408, "event": "start", "pid": 257563, "traps": {"Blue": "dialog", "Green": "menu", "Plum": "process"}}
+{"t": 1795356953.3536415, "event": "press", "pid": 257563, "x": 140.0, "y": 114.0, "button": "Red"}
+{"t": 1795357065.6498027, "event": "trap", "pid": 257563, "x": 362.0, "y": 136.00001525878906, "button": "Blue", "trap": "dialog"}
+{"t": 1795357070.034283, "event": "dialog_close", "pid": 257563}
+{"t": 1795357097.4438581, "event": "press", "pid": 257563, "x": 362.0, "y": 136.00001525878906, "button": "Blue"}
+{"t": 1795357158.3190594, "event": "press", "pid": 257563, "x": 436.0, "y": 342.0, "button": "Gold"}
+{"t": 1795357220.3695545, "event": "trap", "pid": 257563, "x": 580.0, "y": 94.0, "button": "Green", "trap": "menu"}
+{"t": 1795357224.7658577, "event": "menu_close", "pid": 257563}
+{"t": 1795357249.9471016, "event": "press", "pid": 257563, "x": 580.0, "y": 94.0, "button": "Green"}
+{"t": 1795357317.8431606, "event": "trap", "pid": 257563, "x": 188.0, "y": 318.0, "button": "Plum", "trap": "process", "child": 263384}
+{"t": 1795357347.8342853, "event": "press", "pid": 257563, "x": 188.0, "y": 318.0, "button": "Plum"}
+{"t": 1795357400.831327, "event": "press", "pid": 257563, "x": 314.0, "y": 480.9999694824219, "button": "Grey"}
+{"t": 1795357409.1215959, "event": "stop", "pid": 257563}

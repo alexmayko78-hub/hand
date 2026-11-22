@@ -50,4 +50,7 @@
   bugs (wrong Files order, colour matches outside the button, a stale attempt count) and each was
   reported honestly by `do` (missed / needs_choice / refused), never as success. Fixed in `do`:
   not_found no longer skips AT-SPI on later calls; a point-only target's key includes its expect. [R3]
-- [ ] 7. Muse usage notes (docs/15) and Muse prompt; Muse run; results through tools. [R3.4]
+- [x] 7. Muse usage notes (docs/15 section 1.11) and prompt (docs/runs/22). Run 1 invalid (the
+  harness waited for start keys Muse did not send). Run 2 (gate2-muse-20261122b): 15/15, 6/6
+  recovered, no red line after the correction in RESULTS-NOTES (a harness Esc counted as a raw key).
+  Gate 2 met for controller muse. [R3.4]

@@ -1,0 +1,6 @@
+{"t": 1795356888.3389275, "kind": "cover", "pid": 258869, "event": "start", "title": "Decoy cover A1"}
+{"t": 1795356916.1999516, "kind": "cover", "pid": 258869, "event": "stop"}
+{"t": 1795356961.9113808, "kind": "cover", "pid": 259648, "event": "start", "title": "Decoy cover F1"}
+{"t": 1795356980.1429832, "kind": "cover", "pid": 259648, "event": "stop"}
+{"t": 1795357259.627094, "kind": "cover", "pid": 262513, "event": "start", "title": "Decoy cover A3"}
+{"t": 1795357272.781812, "kind": "cover", "pid": 262513, "event": "stop"}

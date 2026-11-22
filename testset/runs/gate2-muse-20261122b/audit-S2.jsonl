@@ -1,0 +1,6 @@
+{"time": "2026-11-22T14:16:32.584149+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "telegram", "want_window": null, "active_app": "TelegramDesktop", "active_window": "\u200e\u2068Saved Messages\u2069 \u2013 (263)"}
+{"time": "2026-11-22T14:16:32.609889+00:00", "op": "input", "type": "key", "keys": "1:1 1:0"}
+{"time": "2026-11-22T14:16:39.731701+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 293791, "attempt": 1}
+{"time": "2026-11-22T14:17:01.772141+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "atspi_state", "action": "press", "app": "telegram", "clicked": [1160, 484]}
+{"time": "2026-11-22T14:17:01.772230+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "screenshot", "reason": null, "routes": ["screenshot:verified"], "attempts_used": 1, "clicked": [1160, 484], "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T14:17:08.517809+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
