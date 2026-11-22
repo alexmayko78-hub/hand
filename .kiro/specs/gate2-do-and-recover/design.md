@@ -29,5 +29,10 @@
 - Esc can mean "cancel" inside some dialogs; it is only sent to a window that the mistake opened.
 - Qt popups that ignore Esc (Telegram attach menu, 2026-11-22) are reported as incomplete.
   Moving focus elsewhere closes them; not automated yet.
+- Telegram probes (2026-11-22, task 6): focus+Enter/Space opens "Search messages", "Add attachment",
+  "Choose emoji..." and "Info"; it does nothing on "Main menu" and "Chat menu". The attach menu and
+  the emoji panel ignore Esc and close when their own button is pressed again. Esc in a Telegram
+  chat closes the chat.
+- A target reached ("done") resets its attempt count; a later do on it is a new task.
 - Only `do` cleans up. A raw click_in_zoom still only warns (raised another window).
 - A new window that appears late (after the check) is missed. The check waits up to 1.5 s.

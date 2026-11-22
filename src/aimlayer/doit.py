@@ -230,5 +230,8 @@ class DoRoute:
         out["result"] = result
         out.update({k: v for k, v in extra.items() if v is not None})
         out["attempts_used"] = self._used(key)
+        if result == "done":
+            # the target was reached: a later do on the same element is a new task
+            self._attempts.pop(key, None)
         out.setdefault("route", "none")
         return out

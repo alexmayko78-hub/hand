@@ -182,6 +182,12 @@ class TestDo(unittest.TestCase):
         self.assertNotEqual(k(here), k({"app": "calc", "near": dict(NEAR, x=NEAR["x"] + 200)}))
         self.assertNotEqual(k(here), k({"app": "calc", "name": "7", "near": NEAR}))
 
+    def test_done_resets_the_attempt_count(self):
+        ok = {"acted": True, "action": "click", "verified": "atspi_state"}
+        rig = Rig(FakeA11y([ok, ok, ok]))
+        for _ in range(3):
+            self.assertEqual(rig.r.do(dict(PRESS))["result"], "done")
+
     def test_bad_requests(self):
         rig = Rig(FakeA11y([]))
         for bad in ({}, {"app": "calc"}, {"app": "calc", "name": "7", "action": "drag"},
