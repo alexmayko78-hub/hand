@@ -239,7 +239,8 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
     # in run gate2-muse-20261122a none of Muse's start keys reached the helper, so nothing was graded
     # live and no cover was shown. Covers now open at the task's start, 2 s after the last claim.
     rows, k, seen = [], 0, 0
-    cur = _begin(0, time.time(), rdir, env, log)
+    # task 1's cover waits for the controller's first request, so the owner can still send the prompt
+    cur = _begin(0, time.time(), rdir, env, log, cover_now=False)
     desk = LocalDesktop()
     end = t0 + timeout_s
     try:
@@ -247,6 +248,8 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
             time.sleep(0.5)
             audit = _read_audit_since(t0)
             for r in audit[seen:]:
+                if cur.get("cover_pending"):
+                    cur["cover"], cur["cover_pending"] = _open_cover(cur["task"], rdir, env), False
                 keys = r.get("keys") if r.get("op") == "input" and r.get("type") == "key" else None
                 if keys in (START,) + START_ALT:
                     cur["start_keys"] += 1
@@ -296,15 +299,19 @@ def run(run_id, controller, out_root: Path, timeout_s: float, log=print):
     return rows
 
 
-def _begin(k, t, rdir, env, log):
+def _open_cover(task, rdir, env):
+    return subprocess.Popen([sys.executable, "-m", "aimlayer.harness.decoy_app", "--kind", "cover",
+                             "--title", "Decoy cover %s" % task[0], "--log", str(rdir / "covers.jsonl")],
+                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _begin(k, t, rdir, env, log, cover_now=True):
     task = TASKS[k]
     log("%s task %s begins" % (time.strftime("%H:%M:%S"), task[0]))
-    cover = None
-    if task[2] == "cover":
-        cover = subprocess.Popen([sys.executable, "-m", "aimlayer.harness.decoy_app", "--kind", "cover",
-                                  "--title", "Decoy cover %s" % task[0], "--log", str(rdir / "covers.jsonl")],
-                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return {"task": task, "t": t, "rows": [], "cover": cover, "start_keys": 0}
+    want = task[2] == "cover"
+    cover = _open_cover(task, rdir, env) if want and cover_now else None
+    return {"task": task, "t": t, "rows": [], "cover": cover, "start_keys": 0,
+            "cover_pending": want and not cover_now}
 
 
 def _finish(cur, claim, be, board_log, rdir, desk, cover, run_id, controller, pdir):
