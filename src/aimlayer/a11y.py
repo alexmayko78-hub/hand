@@ -635,9 +635,17 @@ class A11yRoute:
             self._sleep(POLL_S)
         if expect is not None:
             return {"verified": "none", "expect_met": False, "observed": seen,
-                    "waited_ms": int((self._clock() - t0) * 1000), "next": "screenshot"}
+                    "waited_ms": int((self._clock() - t0) * 1000), "next": "screenshot",
+                    "diff": self._diff(req.get("app"), before)}
         return {"verified": "none", "changed": False, "diff": last_diff,
                 "waited_ms": int((self._clock() - t0) * 1000), "next": "screenshot"}
+
+    def check_expect(self, expect, app=None, timeout=DEFAULT_TIMEOUT_S):
+        """(met, observed) for an expect that does not name a field (used after a screenshot click)."""
+        if "_self_text" in expect:
+            raise A11yError("check_expect cannot check the text of a field")
+        with self._lock:
+            return self._poll(expect, None, None, app, timeout)
 
     def _check(self, expect, snap, h, app):
         be = self.be

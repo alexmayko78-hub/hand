@@ -17,7 +17,11 @@
   incomplete because refocus checked the front before the compositor handed focus back; refocus now
   waits up to 1.5 s. Then 2 more runs: 4 of 4 done each time, nothing left behind. Browser tab case:
   not supported (Chrome's tab strip is not readable here), reported as incomplete. [R2]
-- [ ] 4. `doit.py`: route order, fall-through rule, mark-1 rule, attempt count; unit tests. [R1]
+- [x] 4. `doit.py`: route order, fall-through rule, mark-1 rule, attempt count; unit tests (15).
+  Added from task 3: the target app must be in front before anything is done (refocus with search,
+  else stop). An element pressed once with no effect is never pressed again for that target; a
+  later call with `near` goes straight to the screenshot route. a11y_act now returns a tree diff
+  when expect is not met, and A11yRoute.check_expect checks an expect after a screenshot click. [R1]
 - [ ] 5. Helper patch v10 (`do`, cleanup after zoom clicks); dry-run on a baseline copy, deploy,
   recheck old actions; real test on Calculator, Telegram, Files (one target per route). [R1, R2]
 - [ ] 6. Gate 2 task set (15 targets, 6 provoked mistakes) with automatic checks; Kiro dry run. [R3]
