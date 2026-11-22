@@ -1,0 +1,14 @@
+# Tasks: Gate 2
+
+- [ ] 1. `cleanup.py`: state snapshot, pure cleanup plan for mistake kinds a to d, executor with
+  re-check, mistakes log; unit tests with fixed states. [R2]
+- [ ] 2. `decoy_app.py`: cover, self-raise, new-window and child-process decoys with click logs;
+  real test that each decoy behaves and closes. [R3.2]
+- [ ] 3. Cleanup live test on decoys only (no owner windows): each mistake kind provoked and cleaned
+  up, checked against the decoy logs and the window list. Browser tab case on a fresh Chrome window
+  the layer opens itself, or recorded as not supported. [R2]
+- [ ] 4. `doit.py`: route order, fall-through rule, mark-1 rule, attempt count; unit tests. [R1]
+- [ ] 5. Helper patch v10 (`do`, cleanup after zoom clicks); dry-run on a baseline copy, deploy,
+  recheck old actions; real test on Calculator, Telegram, Files (one target per route). [R1, R2]
+- [ ] 6. Gate 2 task set (15 targets, 6 provoked mistakes) with automatic checks; Kiro dry run. [R3]
+- [ ] 7. Muse usage notes (docs/15) and Muse prompt; Muse run; results through tools. [R3.4]
