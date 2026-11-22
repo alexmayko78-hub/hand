@@ -27,4 +27,7 @@
 - Browser tabs: Chrome exposes its tab strip only with accessibility on. Without it, case d is
   reported as `cleanup=incomplete` instead of guessing with Ctrl+W.
 - Esc can mean "cancel" inside some dialogs; it is only sent to a window that the mistake opened.
+- Qt popups that ignore Esc (Telegram attach menu, 2026-11-22) are reported as incomplete.
+  Moving focus elsewhere closes them; not automated yet.
+- Only `do` cleans up. A raw click_in_zoom still only warns (raised another window).
 - A new window that appears late (after the check) is missed. The check waits up to 1.5 s.

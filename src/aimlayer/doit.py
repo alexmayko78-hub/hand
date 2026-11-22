@@ -19,11 +19,12 @@ import time
 
 ATTEMPT_TTL_S = 600
 MAX_ATTEMPTS = 2
+SPOT_SHARE = 0.01
 # a11y fallbacks after which another route could still work
 NEXT_ROUTE = ("not_found", "no_press_action", "no_menu_action", "cannot_focus", "stale_ref",
               "no_active_window")
 # a11y fallbacks where another route would be guessing: stop and tell the controller
-STOP = ("ambiguous", "not_enabled", "password_field", "field_not_empty", "not_editable")
+STOP = ("ambiguous", "not_enabled", "password_field", "field_not_empty", "not_editable", "text_field")
 TARGET_KEYS = ("ref", "snapshot", "name", "name_contains", "role")
 
 
@@ -45,7 +46,7 @@ class DoRoute:
     def __init__(self, a11y, zoom, snap, plan, run_cleanup, make_ops, focus, log=None,
                  clock=time.monotonic):
         """a11y: A11yRoute (act, check_expect); zoom: ZoomRoute (zoom, click_in_zoom);
-        snap(): cleanup.snapshot_state; plan/run_cleanup/make_ops: from cleanup;
+        snap(): cleanup.snapshot_state; plan, run_cleanup: from cleanup; make_ops(before, req);
         focus(app, search) -> (ok, detail); log(entry): mistakes log."""
         self.a11y, self.zoom, self.snap = a11y, zoom, snap
         self.plan, self.run_cleanup, self.make_ops = plan, run_cleanup, make_ops
@@ -54,9 +55,19 @@ class DoRoute:
 
     # ---- attempt accounting
     def _key(self, req):
-        return json.dumps([req["app"].lower(), req.get("action", "press"),
-                           {k: req[k] for k in TARGET_KEYS if k in req and k != "snapshot"}],
-                          sort_keys=True)
+        target = {k: req[k] for k in TARGET_KEYS if k in req and k != "snapshot"}
+        near = req.get("near")
+        if not target and isinstance(near, dict):
+            # a point-only target is the spot itself: an earlier spot within SPOT_SHARE of the
+            # shot size (about 25 px on this screen) is the same target
+            fx, fy = near["x"] / float(near["shot_width"]), near["y"] / float(near["shot_height"])
+            for k in self._attempts:
+                p = json.loads(k)
+                if p[:2] == [req["app"].lower(), req.get("action", "press")] and "spot" in p[2] and \
+                        abs(p[2]["spot"][0] - fx) <= SPOT_SHARE and abs(p[2]["spot"][1] - fy) <= SPOT_SHARE:
+                    return k
+            target = {"spot": [round(fx, 4), round(fy, 4)]}
+        return json.dumps([req["app"].lower(), req.get("action", "press"), target], sort_keys=True)
 
     def _entry(self, key):
         now = self.clock()
@@ -207,7 +218,7 @@ class DoRoute:
         return self._end(out, key, "missed", detail="expect not met after the click")
 
     def _clean(self, out, steps, before, req, why):
-        ops = self.make_ops(before)
+        ops = self.make_ops(before, req)
         res = self.run_cleanup(steps, ops, self.snap, before, req["app"])
         out["cleanup"] = res
         self.log({"app": req["app"], "target": {k: req[k] for k in TARGET_KEYS if k in req},

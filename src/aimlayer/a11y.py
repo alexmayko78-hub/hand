@@ -474,6 +474,11 @@ class A11yRoute:
         if not _usable(node["_states"]):
             return self._fallback("not_enabled", line)
         before = set(node_line(n, with_ref=False) for n in snap.nodes)
+        if action == "press" and node["role"] in TEXT_ROLES and "editable" in node["_states"]:
+            # a focus-only text field would get focus plus Enter, and Enter sends a chat message
+            # (Telegram, 2026-11-22: the empty field only stayed safe because it was empty)
+            return self._fallback("text_field", "pressing a text field sends Enter into it; use "
+                                  "action type", element=line)
         if action in ("press", "menu"):
             acts = be.actions(h)
             wanted = MENU_ACTIONS if action == "menu" else PRESS_ACTIONS

@@ -20,6 +20,9 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    aimlayer_marks.py); click_in_zoom accepts {"mark": n}.
 5. v5: key guard. Raw key/type with "app"/"window" are sent only if that window is active; while
    strict_clicks exists, naming it is required (marker keys 183-186 exempt).
+7. v10: input action "do" (src/aimlayer/doit.py, copied as aimlayer_doit.py) with cleanup after
+   mistakes (src/aimlayer/cleanup.py, copied as aimlayer_cleanup.py; log in
+   ~/.local/state/muse-gui/mistakes.jsonl).
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -398,6 +401,71 @@ ZROUTE_OLD = '''_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zo
 ZROUTE_NEW = '''_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
                                 resyncs=True)'''
 
+# v10 (2026-11-22, Gate 2): input action "do" (src/aimlayer/doit.py) with cleanup after mistakes
+# (src/aimlayer/cleanup.py); both copied next to the helper.
+V10_OLD = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True)
+"""
+V10_NEW = V10_OLD + """
+import aimlayer_cleanup  # noqa: E402  (Gate 2 cleanup, copied from the wayland-aim-layer repo)
+import aimlayer_doit  # noqa: E402
+
+
+def _do_snap():
+    return aimlayer_cleanup.snapshot_state(_A11Y.be)
+
+
+def _do_focus(app, search):
+    r = aimlayer_a11y.focus_app(_A11Y, app, search, type_via_keys_ime_safe,
+                                lambda: ydotool(["key", "28:1", "28:0"]))
+    return r.get("verified") == "atspi_state", r.get("verified") if r.get("verified") == "atspi_state" \\
+        else (r.get("reason") or "not focused")
+
+
+def _do_ops(before, req):
+    return aimlayer_cleanup.make_ops(_do_snap, lambda keys: ydotool(["key"] + keys.split()),
+                                     lambda app: _do_focus(app, req.get("search") or app), before)
+
+
+_DO = aimlayer_doit.DoRoute(_A11Y, _ZOOM, _do_snap, aimlayer_cleanup.plan_cleanup,
+                            aimlayer_cleanup.run_cleanup, _do_ops, _do_focus,
+                            log=aimlayer_cleanup.log_mistake)
+"""
+V10_KINDS_OLD = """        if kind in ("a11y_observe", "a11y_act", "focus_app", "zoom", "click_in_zoom"):
+            results.append(_a11y_action(action, auto_shot))
+            applied += 1
+            if results[-1].get("route") in ("fallback", "refused"):
+"""
+V10_KINDS_NEW = """        if kind in ("a11y_observe", "a11y_act", "focus_app", "zoom", "click_in_zoom", "do"):
+            results.append(_a11y_action(action, auto_shot))
+            applied += 1
+            if results[-1].get("route") in ("fallback", "refused") or \\
+                    results[-1].get("result") not in (None, "done"):
+"""
+V10_DISPATCH_OLD = """        if kind == "zoom":
+            check_screenshot_rate()
+"""
+V10_DISPATCH_NEW = """        if kind == "do":
+            res = _DO.do({k: v for k, v in action.items() if k != "type"})
+        elif kind == "zoom":
+            check_screenshot_rate()
+"""
+V10_EXCEPT_OLD = """    except (aimlayer_a11y.A11yError, aimlayer_zoom.ZoomError) as exc:
+"""
+V10_EXCEPT_NEW = """    except (aimlayer_a11y.A11yError, aimlayer_zoom.ZoomError, aimlayer_doit.DoError) as exc:
+"""
+V10_AUDIT_OLD = """    audit({k: v for k, v in ev.items() if v is not None})
+    if res.get("route") == "fallback" and auto_shot"""
+V10_AUDIT_NEW = """    audit({k: v for k, v in ev.items() if v is not None})
+    if kind == "do":
+        audit({"op": "input", "type": "do_detail", "result": res.get("result"),
+               "route": res.get("route"), "reason": res.get("reason"),
+               "routes": [t.get("route") + ":" + t.get("outcome", "") for t in res.get("routes_tried", [])],
+               "attempts_used": res.get("attempts_used"), "clicked": res.get("clicked"),
+               "cleanup": (res.get("cleanup") or {}).get("cleanup"),
+               "refocused_first": bool(res.get("refocused_first"))})
+    if res.get("route") == "fallback" and auto_shot"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -427,6 +495,11 @@ EDITS = [
     ("space key (v8)", ROUTE8_OLD, ROUTE8_NEW),
     ("zoom click resync (v9)", ZCLICK_OLD, ZCLICK_NEW),
     ("zoom route resyncs (v9)", ZROUTE_OLD, ZROUTE_NEW),
+    ("do route (v10)", V10_OLD, V10_NEW),
+    ("do kinds (v10)", V10_KINDS_OLD, V10_KINDS_NEW),
+    ("do dispatch (v10)", V10_DISPATCH_OLD, V10_DISPATCH_NEW),
+    ("do errors (v10)", V10_EXCEPT_OLD, V10_EXCEPT_NEW),
+    ("do audit (v10)", V10_AUDIT_OLD, V10_AUDIT_NEW),
 ]
 
 
@@ -438,7 +511,9 @@ def main():
     src = a.helper.read_text(encoding="utf-8")
     modules = [(REPO / "src/aimlayer/a11y.py", a.helper.parent / "aimlayer_a11y.py"),
                (REPO / "src/aimlayer/zoom.py", a.helper.parent / "aimlayer_zoom.py"),
-               (REPO / "src/aimlayer/marks.py", a.helper.parent / "aimlayer_marks.py")]
+               (REPO / "src/aimlayer/marks.py", a.helper.parent / "aimlayer_marks.py"),
+               (REPO / "src/aimlayer/cleanup.py", a.helper.parent / "aimlayer_cleanup.py"),
+               (REPO / "src/aimlayer/doit.py", a.helper.parent / "aimlayer_doit.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:

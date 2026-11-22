@@ -191,6 +191,16 @@ class A11yTest(unittest.TestCase):
         self.assertEqual(pressed, ["enter"])
         self.assertEqual(self.be.done, [("Add attachment", "SetFocus")])
 
+    def test_press_on_text_field_is_refused(self):
+        """Enter in a chat field sends the message (Telegram, 2026-11-22)."""
+        pressed = []
+        self.win.children.append(N("text", "Write a message...", actions=["SetFocus"], states={"editable"}))
+        route = A11yRoute(self.be, clock=self.clock.now, sleep=self.clock.sleep,
+                          keys={"enter": lambda: pressed.append("enter")})
+        r = route.act({"name": "Write a message..."})
+        self.assertEqual(r["reason"], "text_field")
+        self.assertEqual((pressed, self.be.done), ([], []))
+
     def test_expect_window_title_sees_a_dialog_of_another_app(self):
         dialog = N("frame", "Choose Files", states={"active"})
         btn = N("push button", "Open", actions=["click"])

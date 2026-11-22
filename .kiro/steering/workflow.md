@@ -15,6 +15,8 @@ inclusion: always
 - Real-desktop runs are automated on this machine's desktop session (local screenshot + ydotool + AT-SPI), see docs/00-当前方向与进度.md. Muse runs through the gateway once a feature works locally.
 - Commit messages are short and in English.
 - Never add .kiro/ to .gitignore. The Kiroween rules need it tracked at repo root.
+- Live helper changes: back up, then patch the live helper directly and test in the real
+  environment. No dry runs on copies (owner 2026-11-22: they waste time and tokens).
 - Agent hooks stay off unless the owner asks, because each trigger spends credits.
 
 ## Division of labour (owner decision 2026-11-14)

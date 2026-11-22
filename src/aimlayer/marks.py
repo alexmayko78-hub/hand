@@ -82,6 +82,14 @@ def _merge(boxes, grow=GROW):
     return boxes
 
 
+LINE_THIN, LINE_LONG = 3, 40
+
+
+def _line_or_panel(b):
+    bw, bh = b[2] - b[0] + 1, b[3] - b[1] + 1
+    return (min(bw, bh) <= LINE_THIN and max(bw, bh) > LINE_LONG) or bw > MAX_SIDE or bh > MAX_SIDE
+
+
 def find_marks(png, aim=None, limit=MAX_MARKS):
     """[{"n", "x", "y", "w", "h", "cx", "cy"}] in image pixels, nearest to `aim` (default: centre)
     first. Text lines and icons come out as one box each; the whole background does not."""
@@ -98,7 +106,11 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
         for x in range(1, w - 1):
             if data[x, y] > EDGE_LEVEL:
                 mask[row + x] = 1
-    boxes = _merge(_components(mask, w, h))
+    # Window borders and separators are long thin lines; merged with their neighbours they
+    # swallow every button they touch into one box that is then dropped as too big (Calculator
+    # keypad, 2026-11-22: no marks at all). Drop them, and anything already too big, first.
+    comps = [b for b in _components(mask, w, h) if not _line_or_panel(b)]
+    boxes = _merge(comps)
     cands = []
     for x0, y0, x1, y1 in boxes:
         bw, bh = x1 - x0 + 1, y1 - y0 + 1

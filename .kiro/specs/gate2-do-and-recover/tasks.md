@@ -22,7 +22,22 @@
   else stop). An element pressed once with no effect is never pressed again for that target; a
   later call with `near` goes straight to the screenshot route. a11y_act now returns a tree diff
   when expect is not met, and A11yRoute.check_expect checks an expect after a screenshot click. [R1]
-- [ ] 5. Helper patch v10 (`do`, cleanup after zoom clicks); dry-run on a baseline copy, deploy,
-  recheck old actions; real test on Calculator, Telegram, Files (one target per route). [R1, R2]
+- [x] 5. Helper patch v10 (`do`) deployed straight to the live helper after a backup
+  (backup-20261122-182912; owner 2026-11-22: no dry runs on copies). Old actions rechecked
+  (screenshot, key, zoom, observe). Real tests:
+  - Calculator "7" by name: route atspi, verified.
+  - Calculator "8" by point only: first no marks at all (a window border line merged every button
+    into one box that was then dropped); marks.py now drops long thin lines first; then route
+    screenshot, mark 1 = the button, display read back "78".
+  - Calculator main menu by point with a wrong expect: menu opened, Esc closed it, cleanup done,
+    logged in mistakes.jsonl.
+  - Telegram Saved Messages by name: route atspi, verified selected.
+  - Telegram "Add attachment" (focus only): route focus_key. Telegram now opens an attach-type menu
+    (Photo or video, Document, ...) instead of the file chooser; `do` stopped (changed, expect not
+    met) and the cleanup reported incomplete: Esc does not close this menu. Moving focus to the
+    message field closed it; no message was sent.
+  Fixed on the way: point-only targets now count attempts per spot (they shared one counter per
+  app); a11y press on an editable text field is refused (focus + Enter would send a chat message).
+  Not done: cleanup after a raw click_in_zoom (only `do` cleans up); Files not tested. [R1, R2]
 - [ ] 6. Gate 2 task set (15 targets, 6 provoked mistakes) with automatic checks; Kiro dry run. [R3]
 - [ ] 7. Muse usage notes (docs/15) and Muse prompt; Muse run; results through tools. [R3.4]

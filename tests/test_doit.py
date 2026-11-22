@@ -43,7 +43,7 @@ class Rig:
         self.states = list(states or [st()])
         self.logged, self.cleaned, self.focused = [], [], []
         self.r = DoRoute(a11y, zoom or FakeZoom([]), self.snap, plan_cleanup, self.run_cleanup,
-                         lambda before: {}, self.focus, log=self.logged.append, clock=lambda: 0.0)
+                         lambda before, req: {}, self.focus, log=self.logged.append, clock=lambda: 0.0)
         self.focus_ok = focus_ok
 
     def snap(self):
@@ -172,6 +172,15 @@ class TestDo(unittest.TestCase):
                        "diff": {"added": ["x"], "removed": [], "window_changed": False}}])
         r = Rig(a).r.do({"app": "calc", "name": "7"})
         self.assertEqual((r["result"], r["verified"]), ("not_verified", "none"))
+
+    def test_point_only_targets_count_separately(self):
+        r = Rig(FakeA11y([])).r
+        k = r._key
+        here = {"app": "calc", "near": NEAR}
+        r._entry(k(here))                                       # the first attempt registers the spot
+        self.assertEqual(k(here), k({"app": "calc", "near": dict(NEAR, x=NEAR["x"] + 5)}))   # same spot
+        self.assertNotEqual(k(here), k({"app": "calc", "near": dict(NEAR, x=NEAR["x"] + 200)}))
+        self.assertNotEqual(k(here), k({"app": "calc", "name": "7", "near": NEAR}))
 
     def test_bad_requests(self):
         rig = Rig(FakeA11y([]))

@@ -37,3 +37,21 @@ class MarksTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLines(unittest.TestCase):
+    def test_border_line_does_not_swallow_buttons(self):
+        """Calculator keypad, 2026-11-22: a window border touching the buttons merged them all."""
+        import io
+        from PIL import Image, ImageDraw
+        from aimlayer.marks import find_marks
+        im = Image.new("RGB", (320, 220), (40, 40, 40))
+        d = ImageDraw.Draw(im)
+        d.line((0, 29, 319, 29), fill=(200, 200, 200))           # window top border
+        d.line((49, 0, 49, 219), fill=(200, 200, 200))           # window side border
+        for x in (61, 129, 197):
+            d.rectangle((x, 31, x + 63, 74), fill=(110, 110, 110))   # buttons touching the border
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        m = find_marks(buf.getvalue(), aim=(161, 52))
+        self.assertEqual((m[0]["cx"], m[0]["w"]), (161, 64))
