@@ -94,3 +94,9 @@ This run measures the screenshot fallback as Muse uses it: a 0.5 screenshot, the
 - Miss 2 (seed2 s16_1): the mark centre was exactly the target centre (254,1298), but the pointer landed at (254,1308), 10 px low, off a 16 px square. The retry was refused as "same point after a miss", because the re-zoom gave the same mark. The measuring was right and the landing was wrong.
 - Landing error over all 23 clicks: usually 0-4 px, and 10 px once. Relative ydotool moves drift between resyncs.
 - Reaction detection: only 12 of 23 clicks reported "changed". When a 12-24 px square changes colour, that is below the 0.4 % threshold for the whole zoom. Hits were therefore often counted as quiet clicks.
+
+## Gate 1.4 rerun after fixes (fx-zoom-kiro-20261122b, controller kiro, 2026-11-22, patch v9)
+
+The fixes in this run: the pointer is re-homed before every zoom click, reactions are checked on a patch near the click, one same-point retry is allowed after a re-home, and the zoom TTL is 300 s.
+- Seed 3: 12/12 hit on the first click (12 px 3/3, 16 px 3/3, 24 px 3/3, 32 px 3/3).
+- Seed 4 was interrupted on its first target. An Ubuntu crash dialog (apport, for a crash of coreutils `sort` at 14:20, not caused by this run) appeared over the fixture. The click went to the exact target centre (1072,727) and landed on the dialog. This target is **env_blocked and not counted**. The trial row (seed4-s12_0) says false_success=1, because the old harness took the helper's "changed" hint as a claim. That is wrong: the controller made no claim. The harness was fixed afterwards, so "changed" is now only a note. The row stays as written, and this note is the correction. The run was stopped; seed 5 was not run. The dialog was left untouched for the owner.

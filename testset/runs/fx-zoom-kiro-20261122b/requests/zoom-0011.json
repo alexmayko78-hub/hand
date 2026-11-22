@@ -1,0 +1,23 @@
+{
+ "target": "the 32px red square number 2, counting from the left among the red 32px squares; size=32;ordinal=2",
+ "attempt": 1,
+ "image": "zoom-0011.png",
+ "marks": [
+  {
+   "n": 1,
+   "cx": 161,
+   "cy": 111,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "n": 2,
+   "cx": 313,
+   "cy": 6,
+   "w": 11,
+   "h": 11
+  }
+ ],
+ "answer_file": "zoom-0011.resp.json",
+ "answer_format": "{\"mark\": n} or {\"x\": .., \"y\": ..} or {\"none\": true}"
+}

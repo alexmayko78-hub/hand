@@ -80,8 +80,10 @@ def record(seed, t, run_id, controller, attempts, truth, results, evidence):
     hit = bool(truth) and truth[-1] == t["id"]
     first_hit = bool(truth) and truth[0] == t["id"] and len(truth) >= 1 and attempts >= 1 and \
         results[0].get("acted") and truth[:1] == [t["id"]]
-    claimed = bool(results) and results[-1].get("acted") and results[-1].get("changed") and \
-        not results[-1].get("counted_as_miss")
+    # The controller makes no success claim in this harness; "changed" is only the helper's reaction
+    # hint (a crash dialog over the target also "changes"), so it is kept as a note, not a claim.
+    claimed = False
+    reacted = bool(results) and bool(results[-1].get("changed"))
     outcome = "hit" if hit else ("failed" if attempts else "unverified")
     return {"datetime": time.strftime("%Y-%m-%dT%H:%M:%S"), "method": METHOD,
             "target_id": "seed%d-%s" % (seed, t["id"]), "attempts": attempts, "hit": hit,
@@ -89,7 +91,7 @@ def record(seed, t, run_id, controller, attempts, truth, results, evidence):
             "verified_by_screenshot": False, "controller": controller, "run_id": run_id, "seed": seed,
             "size": t["size"], "outcome": outcome, "claimed_success": bool(claimed),
             "verdict_mismatch": bool(claimed) != hit, "evidence": evidence,
-            "notes": "truth=%s; marks=%s; refused=%s" % (
+            "notes": "reacted=%d; truth=%s; marks=%s; refused=%s" % (int(reacted),
                 ",".join(x or "none" for x in truth) or "no click",
                 ",".join(str(r.get("mark")) for r in results if r.get("acted")) or "-",
                 ",".join(r.get("reason", "") for r in results if r.get("route") == "refused") or "-")}
