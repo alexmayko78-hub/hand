@@ -1,5 +1,7 @@
 # Wayland Aim Layer (working title)
 
+> **Out of date (2026-11-21).** This README still describes only the first part (the screenshot aim loop). The project now also drives apps through AT-SPI, with zoom + click_in_zoom as the screenshot fallback. For the current direction and status, read docs/00-当前方向与进度.md. A new English README is part of the submission work.
+
 An aim-and-verify layer for screenshot-based mouse control on GNOME Wayland desktops.
 
 When an AI agent can only see a desktop through screenshots and click through a virtual mouse, small targets get missed by a few pixels, and the agent often cannot tell it missed. This project packages a field-tested aiming method into a reusable layer:
@@ -28,7 +30,7 @@ PYTHONPATH=src python3 -m aimlayer.harness --controller template --seeds 1,2,3 -
 ```
 Running with `--go` moves the real pointer and clicks. Leave the mouse alone while it runs.
 
-For an outside controller (Muse through its gateway) on real apps, `aimlayer.harness.muse_rig` covers the screen with a backdrop, opens fresh Calculator and Text Editor windows, takes the controller's claim from a button, and checks click counts and the screenshots used against the gateway's audit log. See docs/08.
+For an outside controller (Muse through its gateway) on real apps, `aimlayer.harness.muse_rig` covers the screen with a backdrop, opens fresh Calculator and Text Editor windows, takes the controller's claim from a button, and checks click counts and the screenshots used against the gateway's audit log. See docs/runs/08.
 
 ## How it was built
 Specs, steering and the core implementation were written with Kiro (`.kiro/`). Side tasks (the fixture window, the summary script) were implemented by Grok CLI through a bounded task loop, with Kiro writing the task and acceptance criteria and accepting the result; the task files are in `tasks-grok/`.
@@ -40,7 +42,7 @@ This project optimises and builds upon the owner own pre-existing gateway helper
 New work in this repository (specs, the layer in src/, the test set) is created during the Kiroween 2026 submission window with Kiro, with Grok CLI assisting on side tasks.
 
 ## Layout
-- docs/ - direction, baseline plan, credit/model policy, submission checklist, research notes
+- docs/ - current direction and status (00), credit/model policy, submission checklist, research notes, AT-SPI probe, Muse usage; old run prompts in docs/runs/
 - base/ - pre-existing code copies (reference; do not edit the originals)
 - src/ - the v1 layer (lands during main development)
 - testset/ - fixed target set + measurement records
