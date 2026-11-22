@@ -151,3 +151,9 @@ script found the Aim Board buttons by colour matching and used names for the AT-
   - no raw clicks, no click_in_zoom, no raw keys besides 184, 0 exec calls; 10 minutes in total.
 - Muse's report matches the audit on results, routes, attempts and cleanups.
 - Fix: a task now begins at the previous claim (186 optional); covers open at that moment.
+- Correction after the gateway request log (owner, sudo, 2026-11-22): Muse's first requests came at
+  20:55:02, before the harness started (20:55:40) and while Kiro restarted the helper (20:55:34).
+  Its only start key 186 was at 20:55:27, before the harness began reading. The 503 on the screenshot
+  at 20:55:34 was that helper restart. Tasks 2-15 have no start key in the gateway log either (each
+  has only its do / focus_app / 184 requests), so Muse pressed 186 once, not before every task as
+  its report says. Next run: the harness starts first, and the prompt is sent only after Kiro says so.
