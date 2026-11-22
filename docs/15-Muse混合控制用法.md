@@ -99,6 +99,25 @@
 - `expect` 里的 `window_title_contains` 现在看的是真正在前面的窗口，不管属于哪个软件。
 - 判断“当前窗口”时，看的是正在显示的那个：Chrome 会在已经不在前面的窗口上留下 active 标记，以前会骗过键盘保护。现在如果有两个显示中的窗口都说自己是 active，键盘保护会拒绝。
 
+## 1.11、总动作 do（第二关，2026-11-22，helper 补丁 v10）
+一个动作代替"读控件 → 按 → 不行再截图点"。你说清楚三件事：哪个软件、哪个控件（或者截图上的位置）、成功后应该看到什么。程序自己选办法，每步核对，点错了自己收拾。
+- 格式：`{"type":"do","app":"calculator","search":"Calculator","name":"9","expect":{"role":"text","text":"9"}}`
+  - `app`、`search`：同 focus_app。目标软件不在最前面时，程序先用 search 把它切回来（没给 search 就停下）。
+  - 控件：`name`、`name_contains`、`role`，同 a11y_act。
+  - `near`（可选）：`{"x":..,"y":..,"shot_width":1280,"shot_height":720}`，你在截图上看到的位置。读不到控件的东西（画出来的按钮、没名字的小图标）只给 near，不给 name。
+  - `expect`：成功后应该看到什么，写法同 a11y_act。不给 expect 就永远是"没验证"。
+- 程序按顺序试：控件动作 → 聚焦加回车 → 截图点 near 处的 1 号框（near 正好落在 1 号框里才自己点）。前一种完全没反应才换下一种；有反应但结果不对，会先收拾再停下。
+- 返回里的 `result`：
+  - `done`：expect 已读回确认，算成功。`route` 写明走的是 atspi、focus_key 还是 screenshot。
+  - `missed`：点了，但结果不对。弹出来的东西程序已经收拾（看 `cleanup`）。要再试，先重新截图、重新量，再调用一次 do。
+  - `needs_near`：控件读不到。截一张图，带上 near 再调用一次。
+  - `needs_choice`：near 不在 1 号框里。返回里有放大图和 `marks`，你自己选编号，用 `{"type":"click_in_zoom","zoom":"..","mark":n}` 点。这一下也算这个目标的一次尝试；点完要自己确认结果。
+  - `stopped`：程序认为再试是瞎猜（找到多个同名控件、控件是灰的、输入框里有字、点了有反应但不对），原因在 `reason`。
+  - `refused`：这个目标已经试过两次（`two_attempts_used`），如实报告失败。
+  - `not_verified`：没给 expect，做了但没确认。
+- `cleanup`：点错后程序收拾的结果。`done` 是已复原；`incomplete` 是没收拾完，`left` 里写着剩下什么。
+- 每个目标最多两次尝试，程序会数。
+
 ## 二、怎么判断成功
 - `"verified":"atspi_state"`：读回的状态证明了结果，算成功。
 - `"verified":"none"`：只说明“做了”，没证明结果，**不算成功**。这时用截图确认。
