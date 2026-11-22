@@ -389,6 +389,15 @@ ROUTE8_NEW = '''    "enter": lambda: ydotool(["key", "28:1", "28:0"]),
     "space": lambda: ydotool(["key", "57:1", "57:0"]),
     "clear": '''
 
+# v9 (2026-11-22): before every zoom click the pointer is re-homed to the corner and moved in one
+# relative step (smooth moves of many small steps drifted up to 10 px in fx-zoom-kiro-20261122a).
+ZCLICK_OLD = '''    ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=True)'''
+ZCLICK_NEW = '''    ensure_pointer_synced(True)
+    ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=False)'''
+ZROUTE_OLD = '''_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature)'''
+ZROUTE_NEW = '''_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True)'''
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -416,6 +425,8 @@ EDITS = [
     ("read-back lengths (v6)", OBS_OLD, OBS_NEW),
     ("signature toplevels (v7)", SIG7_OLD, SIG7_NEW),
     ("space key (v8)", ROUTE8_OLD, ROUTE8_NEW),
+    ("zoom click resync (v9)", ZCLICK_OLD, ZCLICK_NEW),
+    ("zoom route resyncs (v9)", ZROUTE_OLD, ZROUTE_NEW),
 ]
 
 

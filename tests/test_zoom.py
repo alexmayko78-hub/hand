@@ -93,6 +93,35 @@ class ZoomTest(unittest.TestCase):
         self.assertEqual(results[1]["reason"], "same_point_after_miss")
         self.assertEqual(len(s.clicks), 1)                 # was 5 in run G
 
+    def test_with_pointer_resync_one_same_point_retry_is_allowed(self):
+        s = Screen(reacts=False)
+        self.t = 0.0
+        r = ZoomRoute(s.capture, s.click, s.signature, clock=lambda: self.t, sleep=lambda x: None,
+                      resyncs=True)
+        for _ in range(2):
+            z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+            self.assertTrue(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})["acted"])
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})["route"], "refused")
+        self.assertEqual(len(s.clicks), 2)
+
+    def test_small_target_colour_change_counts_as_reaction(self):
+        s = Screen(reacts=False)
+        state = {"green": False}
+        def click(x, y, button):
+            s.clicks.append((x, y, button)); state["green"] = True
+        s.click = click
+        def cap():
+            im = Image.new("RGB", (2560, 1440), "grey")
+            ImageDraw.Draw(im).rectangle((1444, 824, 1455, 835), fill="green" if state["green"] else "red")
+            b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+        s.capture = cap
+        r = self.route(s, signature=False)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertLess(c["pixels_changed"], 0.004)          # whole zoom: too small to see
+        self.assertTrue(c["changed"])                        # the patch near the click sees it
+
     def test_second_try_must_be_a_new_point(self):
         s = Screen(reacts=False)
         r = self.route(s)
@@ -140,7 +169,7 @@ class ZoomTest(unittest.TestCase):
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 400, "y": 10})["reason"], "outside_zoom")
         self.assertEqual(r.click_in_zoom({"zoom": "z99", "x": 1, "y": 1})["reason"], "unknown_zoom")
-        self.t = 500.0
+        self.t = 1000.0
         self.assertEqual(r.click_in_zoom({"zoom": z["zoom"], "x": 1, "y": 1})["reason"], "zoom_stale")
         self.assertEqual(s.clicks, [])
 

@@ -27,13 +27,15 @@ import time
 
 ZOOM_W, ZOOM_H = 320, 220
 MIN_SIDE, MAX_SIDE = 80, 800
-ZOOM_TTL_S = 120.0
+ZOOM_TTL_S = 300.0        # 120 s expired a zoom before a careful controller answered (2026-11-22)
 KEEP_ZOOMS = 4
 SPOT_PX = 15
 SAME_PX = 3
 MAX_QUIET_CLICKS = 2
 SETTLE_S = 0.5
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
+PATCH = 48                 # side of the square around the click point that is compared on its own
+PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
 SCREEN_CHANGE = 0.002      # same, for the whole screen at 1/8 size
 TOP_BAR_PX = 40            # GNOME top bar (clock) is ignored in the whole-screen comparison
 SMALL = 8
@@ -71,6 +73,10 @@ def pixel_change(png_a, png_b, threshold=24):
     hist = diff.histogram()
     changed = sum(hist[threshold + 1:])
     return changed / float(a.size[0] * a.size[1])
+
+
+def _crop_png(png, box):
+    return _image_to_png(_png_to_image(png).crop(box))
 
 
 def screen_small(png):
@@ -116,7 +122,11 @@ def _content(signature):
 
 class ZoomRoute:
     def __init__(self, capture, click, signature=None, clock=time.monotonic, sleep=time.sleep,
-                 change=pixel_change):
+                 change=pixel_change, resyncs=False):
+        """resyncs: the click function re-homes the pointer before every click, so a miss at a
+        correctly measured point can be landing noise; one retry at the same point is then
+        allowed (the two-misses-per-spot cap still holds)."""
+        self._resyncs = resyncs
         self._capture = capture
         self._click = click
         self._signature = signature or (lambda: None)
@@ -208,8 +218,9 @@ class ZoomRoute:
                 return self._refuse("two_quiet_clicks_here",
                                     "two clicks here missed (no reaction, or focus went to another "
                                     "app); stop and report, or try another way", clicked=None, at=[px, py])
-            if spot is not None and any(abs(m[0] - px) <= SAME_PX and abs(m[1] - py) <= SAME_PX
-                                        for m in spot[3]):
+            same = 0 if spot is None else sum(1 for m in spot[3]
+                                              if abs(m[0] - px) <= SAME_PX and abs(m[1] - py) <= SAME_PX)
+            if same >= (2 if self._resyncs else 1):
                 return self._refuse("same_point_after_miss",
                                     "this exact point already missed; measure the target again in "
                                     "the zoom image and click the new point", clicked=None, at=[px, py])
@@ -227,7 +238,11 @@ class ZoomRoute:
                 seen.append("atspi")
                 tree_diff = {"added": sorted(ca - cb)[:10], "removed": sorted(cb - ca)[:10]}
             share = self._change(z["png"], after_png)
-            if share > PIXEL_CHANGE:
+            lx, ly = px - x0, py - y0
+            box = (max(0, lx - PATCH // 2), max(0, ly - PATCH // 2),
+                   min(w, lx + PATCH // 2), min(h, ly + PATCH // 2))
+            near = self._change(_crop_png(z["png"], box), _crop_png(after_png, box))
+            if share > PIXEL_CHANGE or near > PATCH_CHANGE:
                 seen.append("pixels")
             elif self._change(z["screen"], screen_small(after_full)) > SCREEN_CHANGE:
                 seen.append("screen")          # something changed outside the zoom area
@@ -243,7 +258,8 @@ class ZoomRoute:
             n_quiet = self._record(px, py, hit_target)
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
                    "button": button, "clicked": [px, py], "mark": mark, "changed": changed, "change_seen_in": seen,
-                   "pixels_changed": round(share, 4), "quiet_clicks_here": n_quiet,
+                   "pixels_changed": round(share, 4), "pixels_changed_near_click": round(near, 4),
+                   "quiet_clicks_here": n_quiet,
                    "counted_as_miss": not hit_target,
                    "verified": "none",
                    "after": {"png_base64": base64.b64encode(after_png).decode("ascii"),
