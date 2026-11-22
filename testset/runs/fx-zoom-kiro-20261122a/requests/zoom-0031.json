@@ -1,0 +1,16 @@
+{
+ "target": "the 16px red square number 1, counting from the left among the red 16px squares; size=16;ordinal=1",
+ "attempt": 1,
+ "image": "zoom-0031.png",
+ "marks": [
+  {
+   "n": 1,
+   "cx": 160,
+   "cy": 110,
+   "w": 18,
+   "h": 18
+  }
+ ],
+ "answer_file": "zoom-0031.resp.json",
+ "answer_format": "{\"mark\": n} or {\"x\": .., \"y\": ..} or {\"none\": true}"
+}
