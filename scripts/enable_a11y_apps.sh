@@ -5,9 +5,9 @@
 #   sh scripts/enable_a11y_apps.sh --restore
 # Checked 2026-11-21: LX Music shows 3 AT-SPI nodes without the flag and 133 with it.
 # Grok Bot's launcher already had the flag. Telegram (Qt) needs nothing.
-# 2026-11-22: WorkBuddy (Electron, only a system launcher) gets a user copy with the flag.
+# 2026-11-22: WorkBuddy and Upscayl (Electron, only system launchers) get a user copy with the flag.
 set -eu
-APPS="lx-music-desktop.desktop workbuddy.desktop"
+APPS="lx-music-desktop.desktop workbuddy.desktop upscayl.desktop"
 DIR="$HOME/.local/share/applications"
 for f in $APPS; do
   p="$DIR/$f"

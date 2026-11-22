@@ -21,3 +21,4 @@
 | 21 | fx-zoom-muse-* | 第一关放大点击基准，Muse 自己截图放大点击 |
 | 22 | gate2-muse-* | 第二关：总动作 do，15 个目标，6 次故意制造的出错 |
 | 23 | gate3-muse-* | 第三关第 1 题：WorkBuddy 签到（owner 出题） |
+| 24 | gate3-muse-* | 第三关：WorkBuddy 签到 + 另一个 AI 出的 10 题 |
