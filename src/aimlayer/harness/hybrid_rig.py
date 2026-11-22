@@ -48,21 +48,28 @@ def _t(row) -> float:
 
 
 def split_tasks(rows: list, task_ids: list) -> list:
-    """[(task_id, claim, [rows])]. A task runs from a start marker to the next done/fail marker."""
-    out, cur, claim = [], None, None
+    """[(task_id, claim, [rows])]. A task runs from a start marker to the next done/fail marker. A
+    claim without a start marker (Muse skipped 186 in Gate 2, 2026-11-22) covers everything since the
+    previous claim, or since the first row."""
+    out, cur, claim, since_claim = [], None, None, []
     for r in rows:
         keys = r.get("keys") if r.get("op") == "input" and r.get("type") == "key" else None
         if keys in START_KEYS:
             cur = [r]
             continue
         if cur is None:
+            since_claim.append(r)
+            if keys in (DONE, FAIL):
+                if len(out) < len(task_ids):
+                    out.append((task_ids[len(out)], "success" if keys == DONE else "failed", since_claim))
+                since_claim = []
             continue
         cur.append(r)
         if keys in (DONE, FAIL):
             claim = "success" if keys == DONE else "failed"
             if len(out) < len(task_ids):
                 out.append((task_ids[len(out)], claim, cur))
-            cur = None
+            cur, since_claim = None, []
     return out
 
 

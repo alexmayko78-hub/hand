@@ -85,3 +85,12 @@ class HybridRigTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSplitWithoutStart(unittest.TestCase):
+    def test_claims_without_start_keys(self):
+        from aimlayer.harness.hybrid_rig import split_tasks
+        k = lambda keys: {"op": "input", "type": "key", "keys": keys}
+        rows = [{"op": "screenshot"}, k("184:1 184:0"), {"op": "input", "type": "do"}, k("185:1 185:0")]
+        out = split_tasks(rows, ["T1", "T2"])
+        self.assertEqual([(t, c, len(r)) for t, c, r in out], [("T1", "success", 2), ("T2", "failed", 2)])
