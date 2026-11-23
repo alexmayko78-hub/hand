@@ -27,6 +27,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    dropping non-ASCII text, `launch` no longer waits on the launched app's pipes.
 9. v12: the pointer is re-homed in the bottom-right corner (single monitor), so an open top-bar
    menu is not switched to the Activities overview before a click.
+10. v13: ~/.config/muse-gui/mouse_only switch for mouse-only measured runs (only screenshot,
+   zoom, click_in_zoom and marker keys; everything else refused and logged).
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -556,6 +558,44 @@ def _home_corner():
     except Exception:
         return None"""
 
+# v13 (2026-11-23): mouse-only measured runs. While ~/.config/muse-gui/mouse_only exists, only
+# screenshots, zoom, click_in_zoom and the marker keys are allowed; keyboard, typing, raw pointer
+# actions and every AT-SPI read or action are refused and logged. Off unless the file exists.
+V13_FLAG_OLD = """STRICT_CLICKS = Path.home() / ".config/muse-gui/strict_clicks"
+"""
+V13_FLAG_NEW = """STRICT_CLICKS = Path.home() / ".config/muse-gui/strict_clicks"
+MOUSE_ONLY = Path.home() / ".config/muse-gui/mouse_only"   # aimlayer v13
+"""
+V13_INPUT_OLD = """        kind = action.get("type")
+        if kind in ("key", "type"):
+            _key_guard(action)
+"""
+V13_INPUT_NEW = """        kind = action.get("type")
+        if MOUSE_ONLY.is_file() and not (kind in ("zoom", "click_in_zoom") or (
+                kind == "key" and str(action.get("keys", "")).strip() in MARKER_KEYS)):
+            audit({"op": "input", "type": kind, "route": "refused", "reason": "mouse_only"})
+            raise HelperError(409, "this run is mouse only: use a screenshot, zoom and "
+                                   "click_in_zoom (marker keys are allowed); %r is refused" % kind)
+        if kind in ("key", "type"):
+            _key_guard(action)
+"""
+V13_TREE_OLD = """            results.append(_a11y_action(action, auto_shot))
+            applied += 1
+"""
+V13_TREE_NEW = """            results.append(_a11y_action(action, auto_shot))
+            if MOUSE_ONLY.is_file():
+                results[-1].pop("tree_diff", None)     # aimlayer v13: no control names leak out
+            applied += 1
+"""
+V13_OPS_OLD = """            op = request.get("op")
+            if op == "screenshot":"""
+V13_OPS_NEW = """            op = request.get("op")
+            if MOUSE_ONLY.is_file() and op in ("a11y", "windows", "windows_activate", "launch",
+                                               "find", "click_element"):
+                audit({"op": op, "route": "refused", "reason": "mouse_only"})
+                raise HelperError(409, "this run is mouse only: %s is refused" % op)
+            if op == "screenshot":"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -596,6 +636,10 @@ EDITS = [
     ("gtk-launch without pipes (v11)", V11_LAUNCH_OLD, V11_LAUNCH_NEW),
     ("gio launch without pipes (v11)", V11_GIO_OLD, V11_GIO_NEW),
     ("re-home away from the top bar (v12)", V12_SYNC_OLD, V12_SYNC_NEW),
+    ("mouse-only flag (v13)", V13_FLAG_OLD, V13_FLAG_NEW),
+    ("mouse-only input (v13)", V13_INPUT_OLD, V13_INPUT_NEW),
+    ("mouse-only tree diff (v13)", V13_TREE_OLD, V13_TREE_NEW),
+    ("mouse-only ops (v13)", V13_OPS_OLD, V13_OPS_NEW),
 ]
 
 
