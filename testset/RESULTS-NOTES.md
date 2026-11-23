@@ -245,3 +245,30 @@ The Gate 3 score (7) belongs to the version before these fixes.
   control was not checked.
 - Side effect of these checks: Kiro overwrote the owner's clipboard twice (a wl-copy test with
   "test123", then "x" from a paste test). The earlier clipboard content cannot be restored.
+
+## Gate 4 set O: owner's system-menu tasks, mouse only (gate4-muse-20261123a, 2026-11-23 18:05-18:39)
+Controller: muse, through the gateway, helper v13 (commit 609a775) with mouse_only on (only screenshot,
+zoom, click_in_zoom, marker keys). One machine, 5 tasks, owner present. Checks read the system state.
+- **4 of 5 done with evidence** (O1 Bluetooth on, O3 output to the monitor's HDMI, O4 English (US),
+  O5 a one-off 08:45 alarm for 2026-11-24). O2 failed and Muse reported it as failed: brightness 25 -> 20
+  correct, contrast ended at 36 instead of 17. No false success.
+- O2 colour temperature: the menu showed 37 (the target), but the monitor never took it: `ddcutil
+  setvcp 0C` fails verification on this AOC Q27G2G4 while colour preset 4000 K is selected (checked
+  afterwards). The value on the monitor stayed raw 20 (shown 32). Environment problem; Muse could
+  only see the menu, and the menu was wrong.
+- Gateway audit for the run: 59 zoom, 49 click_in_zoom done, 7 click_in_zoom refused
+  (two_quiet_clicks_here), 5 marker keys, nothing else; no exec. Wi-Fi stayed connected.
+- Weak spots found (the helper was not changed; set M still runs on v13):
+  1. Small slider steps look like "no reaction". A 1-2 px handle move changes too few pixels for the
+     48 px patch (5 %) and the whole zoom (0.4 %), so correct fine-tuning clicks were counted as
+     misses, and after two the whole spot (15 px) was locked for the rest of the run. Contrast could
+     not be finished. Muse then moved the slider far away to get out of the lock; that made it worse
+     and is against the spirit of the two-attempt rule (Muse said so itself).
+  2. DDC values change seconds after the click (ddcutil is slow), later than the 2 s look.
+  3. A click while another top-bar menu is open only closes that menu (3 times). The helper counts
+     that as a reaction; the controller has to notice it did not reach the target.
+  4. Mark numbers are hard to read: one Add click went to a different mark, about 200 px from the
+     button (Muse then measured x, y and hit it).
+  5. O2 also went over its 10-minute limit.
+- Restored afterwards (gate4 restore): Bluetooth off, monitor 25/22/raw 20, Speaker output, Rime,
+  alarms empty, clipboard. The extension's menu may show the old numbers until it reloads.

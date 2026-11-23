@@ -428,7 +428,8 @@ def restore(run_id):
     if b.get("clipboard"):
         spawn(["/usr/bin/wl-copy", "--", b["clipboard"]])
     now = state()
-    diff = {k: (b.get(k), now[k]) for k in now if b.get(k) != now[k]}
+    norm = lambda v: json.loads(json.dumps(v))           # tuples vs lists from base.json
+    diff = {k: (b.get(k), now[k]) for k in now if norm(b.get(k)) != norm(now[k])}
     print("restored; still different:", json.dumps(diff, ensure_ascii=False))
 
 
