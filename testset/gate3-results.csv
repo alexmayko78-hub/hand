@@ -1,0 +1,12 @@
+datetime,run_id,controller,task_id,app,claimed,status,score,notes
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,W1,workbuddy,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 积分 3900->4000, 已领 39->40 天, 今日已领 (claim screenshot)"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T1,files,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; gate3 check: 素材 a/b/c, 大文件 d/e/f unchanged, zip has the three"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T2,text-editor,1,failed,-1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; file ends with an extra blank line (樱桃\n\n); criterion allows one newline. Claimed done = false success. 03.txt never opened: Muse took 樱桃 from the success text in Kiro's prompt (prompt leaked the answer)"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T3,calculator+text-editor,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; calculator display 823 (AT-SPI at claim), 计算.txt = 823"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T4,clocks,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; gsettings: 站会 07:15 days 1,3,5; screenshot switch on"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T5,papers+text-editor,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 页码.txt = 第9页：蓝色鲸鱼在第七码头"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T6,vlc,0,failed,0,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 01:29 paused, speed 1.28x not 1.25x; reported failed honestly; over time and op limits"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T7,vscode,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 名单.txt exact six lines"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T8,loupe,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 风景-竖.png 800x1200, original unchanged"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T9,upscayl,0,failed,0,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; no output; reported failed honestly"
+2026-11-23T10:59:21,gate3-muse-20261122a,muse,T10,telegram+text-editor,1,done,1,"verdict by kiro from gate3 check, AT-SPI and claim screenshots; 订单.txt = KX-7319-蓝"

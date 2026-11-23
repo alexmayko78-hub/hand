@@ -1,0 +1,751 @@
+{"time": "2026-11-22T15:37:07.151528+00:00", "op": "input", "type": "key", "keys": "186:1 186:0"}
+{"time": "2026-11-22T15:37:24.902652+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "workbuddy", "window": "WorkBuddy", "waited_ms": 2575}
+{"time": "2026-11-22T15:37:31.024649+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 898468, "attempt": 1}
+{"time": "2026-11-22T15:37:52.283494+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "workbuddy", "window": "WorkBuddy", "count": 110}
+{"time": "2026-11-22T15:38:01.373599+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e44 button \"展开 Buddy 加油站详情\" actions=press,menu", "app": "workbuddy"}
+{"time": "2026-11-22T15:38:01.373691+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:38:07.278045+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 907274, "attempt": 1}
+{"time": "2026-11-22T15:38:30.260546+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e56 button \"立即领取\" actions=press,menu", "app": "workbuddy"}
+{"time": "2026-11-22T15:38:30.260638+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:38:35.779421+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 909433, "attempt": 1}
+{"time": "2026-11-22T15:38:55.417898+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T15:39:10.875413+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "nautilus", "window": "aimlayer-test", "waited_ms": 352}
+{"time": "2026-11-22T15:39:16.266979+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 775721, "attempt": 1}
+{"time": "2026-11-22T15:39:37.987230+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 69}
+{"time": "2026-11-22T15:39:46.674942+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z11", "region": {"x": 1080, "y": 360, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:40:01.396241+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z11", "clicked": [1228, 420], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:40:06.807628+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 762093, "attempt": 1}
+{"time": "2026-11-22T15:40:27.479983+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 64}
+{"time": "2026-11-22T15:40:35.489241+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "press", "app": "nautilus"}
+{"time": "2026-11-22T15:40:35.489349+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:40:41.071806+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 762093, "attempt": 1}
+{"time": "2026-11-22T15:40:57.744218+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:40:57.795433+00:00", "op": "input", "type": "key", "keys": "ctrl+2"}
+{"time": "2026-11-22T15:41:03.402112+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 762063, "attempt": 1}
+{"time": "2026-11-22T15:41:34.381474+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e15 button \"aimlayer-test\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:41:34.381624+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:41:39.076893+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 71}
+{"time": "2026-11-22T15:41:45.293760+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:41:45.368482+00:00", "op": "input", "type": "key", "keys": "ctrl+shift+n"}
+{"time": "2026-11-22T15:41:50.962590+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 769730, "attempt": 1}
+{"time": "2026-11-22T15:42:12.774679+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:42:14.978233+00:00", "op": "input", "type": "type", "text_len": 3, "method": "keys(fallback:HelperError)"}
+{"time": "2026-11-22T15:42:20.270881+00:00", "op": "input", "type": "do", "route": "none", "reason": "not_enabled", "verified": "none", "action": "press", "app": "nautilus"}
+{"time": "2026-11-22T15:42:20.271030+00:00", "op": "input", "type": "do_detail", "result": "stopped", "route": "none", "reason": "not_enabled", "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:42:25.137638+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 79}
+{"time": "2026-11-22T15:42:34.914620+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e76 text \"Folder Name\" text=\"\" actions=menu [focused,editable]", "app": "nautilus", "window": "aimlayer-test", "waited_ms": 1, "expect_met": true, "expected_len": 3, "observed_len": 3}
+{"time": "2026-11-22T15:42:39.783703+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 79}
+{"time": "2026-11-22T15:42:48.301119+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "press", "element": "e77 button \"Create\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:42:48.301229+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:42:53.324251+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 72}
+{"time": "2026-11-22T15:43:06.323961+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z12", "region": {"x": 1080, "y": 360, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:43:16.320048+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z12", "clicked": [1228, 420], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:43:20.967135+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "放大", "count": 60}
+{"time": "2026-11-22T15:43:30.361639+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e11 button \"aimlayer-test\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:43:30.361728+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 2, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:43:35.677538+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 783666, "attempt": 1}
+{"time": "2026-11-22T15:44:04.666387+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z13", "region": {"x": 1186, "y": 314, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:44:14.655943+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z13", "clicked": [1346, 420], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:44:20.289589+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 64}
+{"time": "2026-11-22T15:44:34.477409+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 64}
+{"time": "2026-11-22T15:44:42.178668+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 764413, "attempt": 1}
+{"time": "2026-11-22T15:45:08.908435+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z14", "region": {"x": 1302, "y": 312, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:45:18.274321+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z14", "clicked": [1464, 420], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:45:24.005560+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 66}
+{"time": "2026-11-22T15:45:30.440924+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:45:30.491908+00:00", "op": "input", "type": "key", "keys": "shift+Right"}
+{"time": "2026-11-22T15:45:30.524987+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:45:30.576239+00:00", "op": "input", "type": "key", "keys": "shift+Right"}
+{"time": "2026-11-22T15:45:35.334850+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 66}
+{"time": "2026-11-22T15:45:42.044579+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:45:42.094516+00:00", "op": "input", "type": "key", "keys": "ctrl+x"}
+{"time": "2026-11-22T15:45:46.538978+00:00", "op": "input", "type": "do", "route": "none", "reason": "two_attempts_used", "verified": "none", "action": "press", "app": "nautilus"}
+{"time": "2026-11-22T15:45:46.539140+00:00", "op": "input", "type": "do_detail", "result": "refused", "route": "none", "reason": "two_attempts_used", "routes": [], "attempts_used": 2, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:45:51.783149+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 66}
+{"time": "2026-11-22T15:45:59.371685+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:45:59.422413+00:00", "op": "input", "type": "key", "keys": "alt+Up"}
+{"time": "2026-11-22T15:46:04.083438+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 72}
+{"time": "2026-11-22T15:46:11.819891+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:11.846500+00:00", "op": "input", "type": "key", "keys": "Left"}
+{"time": "2026-11-22T15:46:11.891424+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:11.918104+00:00", "op": "input", "type": "key", "keys": "Left"}
+{"time": "2026-11-22T15:46:16.607639+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 72}
+{"time": "2026-11-22T15:46:23.220580+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:23.247103+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T15:46:28.417989+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "大文件", "count": 60}
+{"time": "2026-11-22T15:46:35.851023+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "大文件"}
+{"time": "2026-11-22T15:46:35.901669+00:00", "op": "input", "type": "key", "keys": "ctrl+v"}
+{"time": "2026-11-22T15:46:40.648124+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "大文件", "count": 63}
+{"time": "2026-11-22T15:46:48.423482+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "大文件"}
+{"time": "2026-11-22T15:46:48.474393+00:00", "op": "input", "type": "key", "keys": "alt+Up"}
+{"time": "2026-11-22T15:46:53.015347+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:53.041591+00:00", "op": "input", "type": "key", "keys": "Right"}
+{"time": "2026-11-22T15:46:53.070367+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:53.096797+00:00", "op": "input", "type": "key", "keys": "Right"}
+{"time": "2026-11-22T15:46:53.125211+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:46:53.151775+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T15:46:58.470661+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "素材", "count": 61}
+{"time": "2026-11-22T15:47:06.608522+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "素材"}
+{"time": "2026-11-22T15:47:06.659479+00:00", "op": "input", "type": "key", "keys": "alt+Up"}
+{"time": "2026-11-22T15:47:11.494659+00:00", "op": "input", "type": "a11y_act", "route": "fallback", "reason": "no_menu_action", "app": "nautilus"}
+{"time": "2026-11-22T15:47:12.534332+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 782989, "attempt": 1}
+{"time": "2026-11-22T15:47:28.377655+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 782989, "attempt": 1}
+{"time": "2026-11-22T15:47:49.872254+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:47:49.898296+00:00", "op": "input", "type": "key", "keys": "Left"}
+{"time": "2026-11-22T15:47:49.928738+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "aimlayer-test"}
+{"time": "2026-11-22T15:47:49.955651+00:00", "op": "input", "type": "key", "keys": "Left"}
+{"time": "2026-11-22T15:47:54.676655+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 72}
+{"time": "2026-11-22T15:48:02.065698+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "menu", "app": "nautilus"}
+{"time": "2026-11-22T15:48:02.065805+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:48:07.532000+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 783385, "attempt": 1}
+{"time": "2026-11-22T15:48:28.445261+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "menu", "app": "nautilus", "clicked": [1110, 420]}
+{"time": "2026-11-22T15:48:28.445334+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "screenshot", "reason": null, "routes": ["screenshot:not_verified"], "attempts_used": 1, "clicked": [1110, 420], "cleanup": "done", "refocused_first": false}
+{"time": "2026-11-22T15:48:34.446619+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 782496, "attempt": 1}
+{"time": "2026-11-22T15:48:53.873934+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z16", "region": {"x": 948, "y": 312, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:49:02.536637+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z16", "clicked": [1110, 434], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:49:09.077411+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 785247, "attempt": 1}
+{"time": "2026-11-22T15:49:35.290550+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "press", "app": "nautilus"}
+{"time": "2026-11-22T15:49:35.290636+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:49:40.591074+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 785247, "attempt": 1}
+{"time": "2026-11-22T15:49:57.694282+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 82}
+{"time": "2026-11-22T15:50:06.066719+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z17", "region": {"x": 1000, "y": 560, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:50:16.162275+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z17", "clicked": [1160, 670], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": false}
+{"time": "2026-11-22T15:50:22.455314+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 783263, "attempt": 1}
+{"time": "2026-11-22T15:50:41.802912+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "press", "element": "e96 button \"Compress\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:50:41.803011+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:50:46.355495+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "aimlayer-test", "count": 73}
+{"time": "2026-11-22T15:50:51.183703+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T15:51:10.207405+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "notes.txt (~/aimlayer-test) - Text Editor", "waited_ms": 490}
+{"time": "2026-11-22T15:51:15.128787+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 47249, "attempt": 1}
+{"time": "2026-11-22T15:51:29.032269+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "notes.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T15:51:29.081951+00:00", "op": "input", "type": "key", "keys": "ctrl+o"}
+{"time": "2026-11-22T15:51:34.095776+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 81580, "attempt": 1}
+{"time": "2026-11-22T15:51:47.753703+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z18", "region": {"x": 1296, "y": 460, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:51:56.339735+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z18", "clicked": [1458, 555], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "gnome-text-editor", "focus_moved": true}
+{"time": "2026-11-22T15:52:01.324934+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 46274, "attempt": 1}
+{"time": "2026-11-22T15:52:12.432849+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "01.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T15:52:12.482843+00:00", "op": "input", "type": "key", "keys": "ctrl+o"}
+{"time": "2026-11-22T15:52:17.451200+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 81003, "attempt": 1}
+{"time": "2026-11-22T15:52:27.879085+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z19", "region": {"x": 1410, "y": 460, "w": 320, "h": 220}}
+{"time": "2026-11-22T15:52:36.949001+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z19", "clicked": [1571, 555], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "gnome-text-editor", "focus_moved": true}
+{"time": "2026-11-22T15:52:42.312564+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 46861, "attempt": 1}
+{"time": "2026-11-22T15:52:56.428204+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "02.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T15:52:56.477903+00:00", "op": "input", "type": "key", "keys": "ctrl+n"}
+{"time": "2026-11-22T15:53:01.528905+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 50168, "attempt": 1}
+{"time": "2026-11-22T15:53:13.247538+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 11}
+{"time": "2026-11-22T15:53:20.798804+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": "New Document", "active_app": "gnome-text-editor", "active_window": "New Document (Draft) - Text Editor"}
+{"time": "2026-11-22T15:53:24.887752+00:00", "op": "input", "type": "type", "text_len": 54, "method": "keys(fallback:HelperError)"}
+{"time": "2026-11-22T15:53:30.612921+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "01 txt (Draft) - Text Editor", "count": 13}
+{"time": "2026-11-22T15:53:41.307201+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": "01 txt", "active_app": "gnome-text-editor", "active_window": "01 txt (Draft) - Text Editor"}
+{"time": "2026-11-22T15:53:41.358095+00:00", "op": "input", "type": "key", "keys": "ctrl+a"}
+{"time": "2026-11-22T15:53:41.388343+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": "01 txt", "active_app": "gnome-text-editor", "active_window": "01 txt (Draft) - Text Editor"}
+{"time": "2026-11-22T15:53:41.414591+00:00", "op": "input", "type": "key", "keys": "Delete"}
+{"time": "2026-11-22T15:53:46.040291+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 13}
+{"time": "2026-11-22T15:53:57.881906+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 13}
+{"time": "2026-11-22T15:54:06.821452+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e2 text \"\" text=\"\" actions=menu [focused,editable]", "app": "text-editor", "expected_len": 54, "observed_len": 54}
+{"time": "2026-11-22T15:54:06.821693+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:54:11.437002+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "01 txt 苹果 02 txt 香蕉 03 (Draft) - Text Editor", "count": 13}
+{"time": "2026-11-22T15:54:19.280232+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "01 txt 苹果 02 txt 香蕉 03 (Draft) - Text Editor"}
+{"time": "2026-11-22T15:54:19.355750+00:00", "op": "input", "type": "key", "keys": "ctrl+shift+s"}
+{"time": "2026-11-22T15:54:24.920956+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93022, "attempt": 1}
+{"time": "2026-11-22T15:54:35.337131+00:00", "op": "input", "type": "a11y_observe", "route": "fallback", "reason": "no_active_window", "app": "text-editor"}
+{"time": "2026-11-22T15:54:35.986819+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93022, "attempt": 1}
+{"time": "2026-11-22T15:54:47.035380+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "text-editor", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "Save a File"}
+{"time": "2026-11-22T15:54:50.525482+00:00", "op": "input", "type": "a11y_act", "route": "fallback", "reason": "no_active_window", "app": "text-editor", "expected_len": 6}
+{"time": "2026-11-22T15:54:51.189824+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93022, "attempt": 1}
+{"time": "2026-11-22T15:54:58.623550+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93022, "attempt": 1}
+{"time": "2026-11-22T15:55:09.973594+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Save a File", "active_app": "org.gnome.Nautilus", "active_window": "Save a File"}
+{"time": "2026-11-22T15:55:10.024107+00:00", "op": "input", "type": "key", "keys": "ctrl+a"}
+{"time": "2026-11-22T15:55:18.879840+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 92984, "attempt": 1}
+{"time": "2026-11-22T15:55:28.341587+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 68}
+{"time": "2026-11-22T15:55:35.841871+00:00", "op": "input", "type": "a11y_act", "route": "fallback", "reason": "field_not_empty", "element": "e33 text \"File Name\" text=\"01 txt 苹果 02 txt 香蕉 03.txt\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 6}
+{"time": "2026-11-22T15:55:36.500946+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 92984, "attempt": 1}
+{"time": "2026-11-22T15:55:44.310084+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 68}
+{"time": "2026-11-22T15:55:54.645690+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e33 text \"File Name\" text=\"01 txt 苹果 02 txt 香蕉 03.txt\" actions=activate [focused,editable]", "app": "nautilus", "window": "Save a File", "waited_ms": 27, "expect_met": true, "expected_len": 6, "observed_len": 6}
+{"time": "2026-11-22T15:55:59.479087+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 68}
+{"time": "2026-11-22T15:56:14.870219+00:00", "op": "input", "type": "do", "route": "atspi", "reason": "changed_not_verified", "verified": "none", "action": "press", "element": "e35 button \"Save\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:56:14.870380+00:00", "op": "input", "type": "do_detail", "result": "stopped", "route": "atspi", "reason": "changed_not_verified", "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": "incomplete", "refocused_first": false}
+{"time": "2026-11-22T15:56:19.309974+00:00", "op": "input", "type": "a11y_observe", "route": "fallback", "reason": "no_active_window", "app": "text-editor"}
+{"time": "2026-11-22T15:56:19.985585+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90574, "attempt": 1}
+{"time": "2026-11-22T15:56:31.073574+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "汇总.txt (~/aimlayer-test) - Text Editor", "waited_ms": 339}
+{"time": "2026-11-22T15:56:35.501000+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "汇总.txt (~/aimlayer-test) - Text Editor", "count": 12}
+{"time": "2026-11-22T15:56:38.952058+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T15:56:51.113834+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "calculator", "window": "Calculator", "waited_ms": 361}
+{"time": "2026-11-22T15:56:56.011748+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "calculator", "window": "Calculator", "count": 36}
+{"time": "2026-11-22T15:57:15.881340+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e1 text \"\" text=\"\" actions=menu [focused,editable]", "app": "calculator", "expected_len": 17, "observed_len": 17}
+{"time": "2026-11-22T15:57:15.881434+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:57:20.752552+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "calculator", "window": "Calculator", "count": 36}
+{"time": "2026-11-22T15:57:29.036762+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "calculator", "want_window": null, "active_app": "gnome-calculator", "active_window": "Calculator"}
+{"time": "2026-11-22T15:57:29.063736+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T15:57:33.726086+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "calculator", "window": "Calculator", "count": 39}
+{"time": "2026-11-22T15:57:44.510261+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "汇总.txt (~/aimlayer-test) - Text Editor", "waited_ms": 376}
+{"time": "2026-11-22T15:57:49.137241+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "汇总.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T15:57:49.188525+00:00", "op": "input", "type": "key", "keys": "ctrl+n"}
+{"time": "2026-11-22T15:57:53.812636+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 12}
+{"time": "2026-11-22T15:58:01.422291+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e2 text \"\" text=\"\" actions=menu [focused,editable]", "app": "text-editor", "expected_len": 3, "observed_len": 3}
+{"time": "2026-11-22T15:58:01.422440+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:58:05.836515+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "text-editor", "want_window": "New Document", "active_app": "gnome-text-editor", "active_window": "823 (Draft) - Text Editor"}
+{"time": "2026-11-22T15:58:10.597909+00:00", "op": "input", "type": "a11y_observe", "route": "fallback", "reason": "no_active_window", "app": "nautilus"}
+{"time": "2026-11-22T15:58:11.269663+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 59975, "attempt": 1}
+{"time": "2026-11-22T15:58:14.777137+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 58503, "attempt": 1}
+{"time": "2026-11-22T15:58:24.190456+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "823 (Draft) - Text Editor"}
+{"time": "2026-11-22T15:58:24.265914+00:00", "op": "input", "type": "key", "keys": "ctrl+shift+s"}
+{"time": "2026-11-22T15:58:28.940126+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 69}
+{"time": "2026-11-22T15:58:36.708974+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e34 text \"File Name\" text=\"823.txt\" actions=activate [focused,editable]", "app": "nautilus", "window": "Save a File", "waited_ms": 3, "expect_met": true, "expected_len": 6, "observed_len": 6}
+{"time": "2026-11-22T15:58:41.476149+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 69}
+{"time": "2026-11-22T15:58:49.408582+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e36 button \"Save\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T15:58:49.408734+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 2, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:58:53.917077+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "计算.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T15:58:57.447709+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "计算.txt (~/aimlayer-test) - Text Editor", "count": 13}
+{"time": "2026-11-22T15:59:04.366280+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T15:59:21.836622+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "clocks", "window": "", "waited_ms": 372}
+{"time": "2026-11-22T15:59:26.753197+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 68564, "attempt": 1}
+{"time": "2026-11-22T15:59:40.137460+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e25 page tab \"Alarms\" actions=click", "app": "clocks"}
+{"time": "2026-11-22T15:59:40.137671+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T15:59:45.181836+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 61497, "attempt": 1}
+{"time": "2026-11-22T15:59:56.433139+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e4 button \"Add Alarm…\" actions=click [focused]", "app": "clocks"}
+{"time": "2026-11-22T15:59:56.433235+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:00:01.745804+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 70552, "attempt": 1}
+{"time": "2026-11-22T16:00:13.470692+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:00:24.268091+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e22 spin button \"Hours\" text=\"23\" [focused,editable]", "app": "clocks", "window": "", "waited_ms": 20, "expect_met": true, "expected_len": 1, "observed_len": 1}
+{"time": "2026-11-22T16:00:28.202496+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e23 spin button \"Minutes\" text=\"59\" [editable]", "app": "clocks", "window": "", "waited_ms": 0, "expect_met": true, "expected_len": 2, "observed_len": 2}
+{"time": "2026-11-22T16:00:32.908947+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:00:41.843647+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e25 toggle button \"Monday\" actions=click", "app": "clocks"}
+{"time": "2026-11-22T16:00:41.843764+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:00:46.367303+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:00:55.018456+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e27 toggle button \"Wednesday\" actions=click", "app": "clocks"}
+{"time": "2026-11-22T16:00:55.018600+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:01:00.762598+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e29 toggle button \"Friday\" actions=click", "app": "clocks"}
+{"time": "2026-11-22T16:01:00.762684+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:01:05.374166+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:01:12.814599+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:01:23.089418+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e31 text \"\" text=\"\" actions=menu [editable]", "app": "clocks", "expected_len": 2, "observed_len": 2}
+{"time": "2026-11-22T16:01:23.089558+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:01:27.670177+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 33}
+{"time": "2026-11-22T16:01:36.449195+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "press", "app": "clocks"}
+{"time": "2026-11-22T16:01:36.449346+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:01:42.266137+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 79465, "attempt": 1}
+{"time": "2026-11-22T16:01:59.590747+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "clocks", "clicked": [1536, 469]}
+{"time": "2026-11-22T16:01:59.590855+00:00", "op": "input", "type": "do_detail", "result": "missed", "route": "screenshot", "reason": null, "routes": ["screenshot:missed"], "attempts_used": 1, "clicked": [1536, 469], "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:02:04.790576+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 59696, "attempt": 1}
+{"time": "2026-11-22T16:02:22.220307+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 20}
+{"time": "2026-11-22T16:02:35.653163+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z21", "region": {"x": 1140, "y": 406, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:02:44.356081+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z21", "clicked": [1300, 516], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.clocks", "focus_moved": false}
+{"time": "2026-11-22T16:02:50.148596+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 72930, "attempt": 1}
+{"time": "2026-11-22T16:03:03.905952+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:03:11.049530+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:03:11.075649+00:00", "op": "input", "type": "key", "keys": "Tab"}
+{"time": "2026-11-22T16:03:14.700029+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:03:22.291304+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:03:22.342360+00:00", "op": "input", "type": "key", "keys": "ctrl+a"}
+{"time": "2026-11-22T16:03:25.806621+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:03:27.777747+00:00", "op": "input", "type": "type", "text_len": 2, "method": "keys(fallback:HelperError)"}
+{"time": "2026-11-22T16:03:31.540784+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:03:31.567545+00:00", "op": "input", "type": "key", "keys": "Tab"}
+{"time": "2026-11-22T16:03:36.299206+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:03:45.053642+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e24 spin button \"Minutes\" text=\"59\" [editable]", "app": "clocks", "window": "", "waited_ms": 1, "expect_met": true, "expected_len": 2, "observed_len": 2}
+{"time": "2026-11-22T16:03:48.656026+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:03:59.273766+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z22", "region": {"x": 1376, "y": 354, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:04:08.142581+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z22", "clicked": [1536, 464], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.clocks", "focus_moved": false}
+{"time": "2026-11-22T16:04:13.201765+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 59685, "attempt": 1}
+{"time": "2026-11-22T16:04:39.502919+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z23", "region": {"x": 1140, "y": 406, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:04:47.704409+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z23", "clicked": [1300, 516], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.clocks", "focus_moved": false}
+{"time": "2026-11-22T16:04:52.927883+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:05:02.079320+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:02.105987+00:00", "op": "input", "type": "key", "keys": "Tab"}
+{"time": "2026-11-22T16:05:05.625501+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.652195+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:05.695611+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.722342+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:05.761294+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.788094+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:05.817692+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.843916+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:05.885489+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.912144+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:05.951976+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:05.978858+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.023580+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.050316+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.081994+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.108574+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.143877+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.170323+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.205414+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.232127+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.263186+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.289688+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.324717+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.351171+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.389820+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.415737+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.451710+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.478047+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.527260+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.553978+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:06.584812+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:06.611396+00:00", "op": "input", "type": "key", "keys": "Up"}
+{"time": "2026-11-22T16:05:11.759203+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "clocks", "window": "", "count": 34}
+{"time": "2026-11-22T16:05:20.503923+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "clocks", "want_window": null, "active_app": "org.gnome.clocks", "active_window": ""}
+{"time": "2026-11-22T16:05:20.530201+00:00", "op": "input", "type": "key", "keys": "Tab"}
+{"time": "2026-11-22T16:05:24.765272+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z24", "region": {"x": 1376, "y": 354, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:05:38.136926+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z24", "clicked": [1536, 464], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.clocks", "focus_moved": false}
+{"time": "2026-11-22T16:05:43.189180+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 59472, "attempt": 1}
+{"time": "2026-11-22T16:05:50.686773+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T16:06:02.713275+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "papers", "window": "", "waited_ms": 537}
+{"time": "2026-11-22T16:06:07.715611+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 67814, "attempt": 1}
+{"time": "2026-11-22T16:06:18.424136+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e4 button \"Open…\" actions=click [focused]", "app": "papers"}
+{"time": "2026-11-22T16:06:18.424256+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:06:24.073604+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 81991, "attempt": 1}
+{"time": "2026-11-22T16:06:35.449378+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "papers", "want_window": null, "active_app": "org.gnome.Nautilus", "active_window": "Pick Files"}
+{"time": "2026-11-22T16:06:39.302071+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Pick Files", "count": 54}
+{"time": "2026-11-22T16:06:46.717788+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Pick Files", "active_app": "org.gnome.Nautilus", "active_window": "Pick Files"}
+{"time": "2026-11-22T16:06:46.768358+00:00", "op": "input", "type": "key", "keys": "ctrl+l"}
+{"time": "2026-11-22T16:06:50.240031+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Pick Files", "active_app": "org.gnome.Nautilus", "active_window": "Pick Files"}
+{"time": "2026-11-22T16:06:53.267873+00:00", "op": "input", "type": "type", "text_len": 31, "method": "keys(fallback:HelperError)"}
+{"time": "2026-11-22T16:06:58.289626+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 83418, "attempt": 1}
+{"time": "2026-11-22T16:07:12.987355+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Pick Files", "count": 49}
+{"time": "2026-11-22T16:07:20.082651+00:00", "op": "input", "type": "do", "route": "none", "reason": "field_not_empty", "verified": "none", "action": "type", "app": "nautilus", "expected_len": 31}
+{"time": "2026-11-22T16:07:20.082785+00:00", "op": "input", "type": "do_detail", "result": "stopped", "route": "none", "reason": "field_not_empty", "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:07:24.844161+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Pick Files", "count": 49}
+{"time": "2026-11-22T16:07:33.158205+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e6 text \"\" text=\"/home/alex/aimlayer-test/.pdf\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 31, "observed_len": 31}
+{"time": "2026-11-22T16:07:33.158303+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:07:37.734982+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Pick Files", "count": 49}
+{"time": "2026-11-22T16:07:44.651001+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Pick Files", "active_app": "org.gnome.Nautilus", "active_window": "Pick Files"}
+{"time": "2026-11-22T16:07:44.677069+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T16:07:49.790400+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 89121, "attempt": 1}
+{"time": "2026-11-22T16:08:06.005236+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e26 button \"Open\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T16:08:06.005382+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:08:11.097020+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 159446, "attempt": 1}
+{"time": "2026-11-22T16:08:23.089756+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "papers", "want_window": null, "active_app": "papers", "active_window": "手册.pdf"}
+{"time": "2026-11-22T16:08:23.140770+00:00", "op": "input", "type": "key", "keys": "ctrl+f"}
+{"time": "2026-11-22T16:08:28.101387+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 148998, "attempt": 1}
+{"time": "2026-11-22T16:08:39.212336+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "papers", "window": "手册.pdf", "count": 21}
+{"time": "2026-11-22T16:08:48.020415+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e14 entry \"Search in document\" text=\"\" actions=activate [focused,editable]", "app": "papers", "window": "手册.pdf", "waited_ms": 23, "expect_met": true, "expected_len": 9, "observed_len": 9}
+{"time": "2026-11-22T16:08:52.544934+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "papers", "want_window": null, "active_app": "papers", "active_window": "手册.pdf"}
+{"time": "2026-11-22T16:08:52.572084+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T16:08:57.780877+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 115384, "attempt": 1}
+{"time": "2026-11-22T16:09:13.049795+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "计算.txt (~/aimlayer-test) - Text Editor", "waited_ms": 383}
+{"time": "2026-11-22T16:09:17.787793+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "计算.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T16:09:17.838311+00:00", "op": "input", "type": "key", "keys": "ctrl+n"}
+{"time": "2026-11-22T16:09:22.542204+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 11}
+{"time": "2026-11-22T16:09:29.654374+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e2 text \"\" text=\"\" actions=menu [focused,editable]", "app": "text-editor", "expected_len": 13, "observed_len": 13}
+{"time": "2026-11-22T16:09:29.654454+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:09:34.447850+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "第9页 蓝色鲸鱼在第七码头 (Draft) - Text Editor"}
+{"time": "2026-11-22T16:09:34.522793+00:00", "op": "input", "type": "key", "keys": "ctrl+shift+s"}
+{"time": "2026-11-22T16:09:39.225678+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 70}
+{"time": "2026-11-22T16:09:47.118623+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "atspi_state", "action": "set_text", "element": "e35 text \"File Name\" text=\"第9页 蓝色鲸鱼在第七码头.txt\" actions=activate [focused,editable]", "app": "nautilus", "window": "Save a File", "waited_ms": 1, "expect_met": true, "expected_len": 6, "observed_len": 6}
+{"time": "2026-11-22T16:09:52.456700+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e37 button \"Save\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T16:09:52.456784+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:09:56.899227+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "页码.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T16:10:00.657538+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "页码.txt (~/aimlayer-test) - Text Editor", "count": 12}
+{"time": "2026-11-22T16:10:03.948273+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T16:10:15.298544+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "vlc", "window": "VLC media player", "waited_ms": 551}
+{"time": "2026-11-22T16:10:20.834385+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 58723, "attempt": 1}
+{"time": "2026-11-22T16:10:30.475173+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "vlc", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "VLC media player"}
+{"time": "2026-11-22T16:10:35.977845+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 58723, "attempt": 1}
+{"time": "2026-11-22T16:10:45.234525+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "mutter-x11-frames", "want_window": "VLC media player", "active_app": "mutter-x11-frames", "active_window": "VLC media player"}
+{"time": "2026-11-22T16:10:50.646617+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 58723, "attempt": 1}
+{"time": "2026-11-22T16:10:59.030029+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "mutter", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "VLC media player"}
+{"time": "2026-11-22T16:11:02.566194+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "VLC media player", "count": 18}
+{"time": "2026-11-22T16:11:10.724195+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "menu", "app": "vlc"}
+{"time": "2026-11-22T16:11:10.724337+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T16:11:15.709577+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 58740, "attempt": 1}
+{"time": "2026-11-22T16:11:27.358105+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z25", "region": {"x": 0, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:11:36.447081+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z25", "clicked": [96, 80], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:11:42.053929+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 89903, "attempt": 1}
+{"time": "2026-11-22T16:11:53.214288+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z26", "region": {"x": 0, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:12:01.657416+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z26", "clicked": [140, 110], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": false}
+{"time": "2026-11-22T16:12:07.153357+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 114250, "attempt": 1}
+{"time": "2026-11-22T16:12:18.964841+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z27", "region": {"x": 790, "y": 304, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:12:27.401190+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z27", "clicked": [950, 414], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": false}
+{"time": "2026-11-22T16:12:32.940800+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 92460, "attempt": 1}
+{"time": "2026-11-22T16:12:47.883969+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z28", "region": {"x": 780, "y": 400, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:12:56.640836+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z28", "clicked": [940, 510], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "mutter-x11-frames", "focus_moved": true}
+{"time": "2026-11-22T16:13:01.670691+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 85913, "attempt": 1}
+{"time": "2026-11-22T16:13:20.467110+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z29", "region": {"x": 0, "y": 370, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:13:30.049188+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z29", "clicked": [84, 480], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:13:35.521087+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 86095, "attempt": 1}
+{"time": "2026-11-22T16:13:49.748441+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z30", "region": {"x": 4, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:13:58.665521+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z30", "clicked": [164, 80], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:14:04.499633+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 99714, "attempt": 1}
+{"time": "2026-11-22T16:14:17.797877+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z31", "region": {"x": 70, "y": 216, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:14:29.113921+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z31", "clicked": [230, 326], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "mutter-x11-frames", "focus_moved": true}
+{"time": "2026-11-22T16:14:34.171653+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93310, "attempt": 1}
+{"time": "2026-11-22T16:14:46.780376+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "Go to Time", "count": 5}
+{"time": "2026-11-22T16:14:54.449354+00:00", "op": "input", "type": "a11y_act", "route": "fallback", "reason": "not_editable", "app": "vlc", "expected_len": 8}
+{"time": "2026-11-22T16:14:55.126373+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93310, "attempt": 1}
+{"time": "2026-11-22T16:15:02.637138+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93327, "attempt": 1}
+{"time": "2026-11-22T16:15:13.531219+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "vlc", "want_window": "Go to Time", "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:17.457394+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "vlc", "want_window": "Go to Time", "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:25.792415+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "mutter-x11-frames", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:30.392053+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93327, "attempt": 1}
+{"time": "2026-11-22T16:15:41.811200+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "VLC", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:46.460844+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "org.videolan.vlc", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:51.308539+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "VLC media player", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:15:55.809164+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "Go to Time", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Go to Time"}
+{"time": "2026-11-22T16:16:03.329161+00:00", "op": "input", "type": "do", "route": "none", "reason": "not_editable", "verified": "none", "action": "type", "app": "vlc", "expected_len": 8}
+{"time": "2026-11-22T16:16:03.329250+00:00", "op": "input", "type": "do_detail", "result": "stopped", "route": "none", "reason": "not_editable", "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T16:16:08.313882+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 93347, "attempt": 1}
+{"time": "2026-11-22T16:16:21.261691+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z32", "region": {"x": 1276, "y": 684, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:16:31.269244+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z32", "clicked": [1436, 794], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:16:36.464069+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 86174, "attempt": 1}
+{"time": "2026-11-22T16:16:49.549644+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z33", "region": {"x": 4, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:16:53.932986+00:00", "op": "input", "type": "click_in_zoom", "route": "refused", "reason": "unknown_zoom"}
+{"time": "2026-11-22T16:17:01.767026+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z33", "clicked": [164, 80], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:17:07.388361+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 99733, "attempt": 1}
+{"time": "2026-11-22T16:17:16.520155+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z34", "region": {"x": 20, "y": 126, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:17:25.628284+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z34", "clicked": [180, 236], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": false}
+{"time": "2026-11-22T16:17:31.426417+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 105812, "attempt": 1}
+{"time": "2026-11-22T16:17:49.359179+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z35", "region": {"x": 356, "y": 154, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:17:58.996885+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z35", "clicked": [516, 264], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "mutter-x11-frames", "focus_moved": true}
+{"time": "2026-11-22T16:18:03.907165+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 86161, "attempt": 1}
+{"time": "2026-11-22T16:18:19.171322+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 19}
+{"time": "2026-11-22T16:18:29.617648+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z36", "region": {"x": 290, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:18:42.436153+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z36", "clicked": [450, 80], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:18:47.899952+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 100756, "attempt": 1}
+{"time": "2026-11-22T16:19:03.758050+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z37", "region": {"x": 336, "y": 156, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:20:13.796971+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z37", "clicked": [496, 266], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "mutter-x11-frames", "focus_moved": true}
+{"time": "2026-11-22T16:20:18.787041+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90503, "attempt": 1}
+{"time": "2026-11-22T16:20:31.430899+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z38", "region": {"x": 404, "y": 380, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:20:40.196718+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z38", "clicked": [564, 490], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:20:45.804022+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 91792, "attempt": 1}
+{"time": "2026-11-22T16:20:58.187743+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z39", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:21:13.231296+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:21:30.272020+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 91750, "attempt": 1}
+{"time": "2026-11-22T16:21:59.930894+00:00", "op": "input", "type": "drag", "x1": 464, "y1": 470, "x2": 484, "y2": 470}
+{"time": "2026-11-22T16:22:04.418842+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:22:14.308440+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90474, "attempt": 1}
+{"time": "2026-11-22T16:23:46.806403+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z40", "region": {"x": 400, "y": 382, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:23:56.030685+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z40", "clicked": [560, 492], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "vlc", "focus_moved": true}
+{"time": "2026-11-22T16:24:00.967162+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 91810, "attempt": 1}
+{"time": "2026-11-22T16:24:15.813546+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z41", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:24:25.764794+00:00", "op": "input", "type": "drag", "x1": 561, "y1": 509, "x2": 572, "y2": 509}
+{"time": "2026-11-22T16:24:30.132031+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:24:44.929865+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z42", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:25:00.530115+00:00", "op": "input", "type": "drag", "x1": 570, "y1": 509, "x2": 567, "y2": 509}
+{"time": "2026-11-22T16:25:05.064046+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:25:20.249679+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z43", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:25:37.543362+00:00", "op": "input", "type": "drag", "x1": 567, "y1": 509, "x2": 568, "y2": 509}
+{"time": "2026-11-22T16:25:41.983374+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:25:54.779291+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z44", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:26:06.488609+00:00", "op": "input", "type": "drag", "x1": 569, "y1": 509, "x2": 567, "y2": 509}
+{"time": "2026-11-22T16:26:10.939320+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:26:28.666186+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "mutter-x11-frames", "want_window": null, "active_app": "vlc", "active_window": "样品.mp4 - VLC media player"}
+{"time": "2026-11-22T16:26:32.244341+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:26:43.701007+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z45", "region": {"x": 400, "y": 382, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:26:50.059669+00:00", "op": "input", "type": "click_in_zoom", "route": "refused", "reason": "two_quiet_clicks_here"}
+{"time": "2026-11-22T16:26:54.966831+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "vlc", "want_window": null, "active_app": "vlc", "active_window": "样品.mp4 - VLC media player"}
+{"time": "2026-11-22T16:26:54.993311+00:00", "op": "input", "type": "key", "keys": "Right"}
+{"time": "2026-11-22T16:26:58.762449+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:27:39.400031+00:00", "op": "input", "type": "drag", "x1": 569, "y1": 509, "x2": 568, "y2": 509}
+{"time": "2026-11-22T16:27:44.128671+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:27:52.629972+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z46", "region": {"x": 396, "y": 414, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:28:25.649897+00:00", "op": "input", "type": "drag", "x1": 569, "y1": 509, "x2": 566, "y2": 509}
+{"time": "2026-11-22T16:28:30.142677+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:28:39.932108+00:00", "op": "input", "type": "drag", "x1": 567, "y1": 509, "x2": 568, "y2": 509}
+{"time": "2026-11-22T16:28:44.845727+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:28:55.924171+00:00", "op": "input", "type": "drag", "x1": 569, "y1": 509, "x2": 568, "y2": 509}
+{"time": "2026-11-22T16:29:00.389508+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:29:29.093825+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z47", "region": {"x": 4, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:29:37.337473+00:00", "op": "input", "type": "click_in_zoom", "route": "refused", "reason": "two_quiet_clicks_here"}
+{"time": "2026-11-22T16:29:42.349398+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 91745, "attempt": 1}
+{"time": "2026-11-22T16:30:25.834827+00:00", "op": "input", "type": "drag", "x1": 569, "y1": 509, "x2": 568, "y2": 509}
+{"time": "2026-11-22T16:30:30.702084+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:30:38.370910+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "vlc", "want_window": null, "active_app": "vlc", "active_window": "样品.mp4 - VLC media player"}
+{"time": "2026-11-22T16:30:38.396721+00:00", "op": "input", "type": "key", "keys": "Escape"}
+{"time": "2026-11-22T16:30:41.830061+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "vlc", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "样品.mp4 - VLC media player"}
+{"time": "2026-11-22T16:30:47.373390+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90559, "attempt": 1}
+{"time": "2026-11-22T16:31:00.291168+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "mutter-x11-frames", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "样品.mp4 - VLC media player"}
+{"time": "2026-11-22T16:31:05.212398+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90538, "attempt": 1}
+{"time": "2026-11-22T16:31:21.372768+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:31:27.577824+00:00", "op": "input", "type": "a11y_act", "route": "fallback", "reason": "no_press_action", "app": "vlc"}
+{"time": "2026-11-22T16:31:28.297298+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90538, "attempt": 1}
+{"time": "2026-11-22T16:31:35.126093+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90538, "attempt": 1}
+{"time": "2026-11-22T16:31:55.322646+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z48", "region": {"x": 220, "y": 346, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:32:11.053553+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90555, "attempt": 1}
+{"time": "2026-11-22T16:33:09.455845+00:00", "op": "input", "type": "drag", "x1": 226, "y1": 432, "x2": 388, "y2": 432}
+{"time": "2026-11-22T16:33:13.826860+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:33:24.305306+00:00", "op": "input", "type": "do", "route": "screenshot", "reason": "two_quiet_clicks_here", "verified": "none", "action": "press", "app": "vlc"}
+{"time": "2026-11-22T16:33:24.305400+00:00", "op": "input", "type": "do_detail", "result": "refused", "route": "screenshot", "reason": "two_quiet_clicks_here", "routes": ["screenshot:refused"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T16:33:28.704641+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "vlc", "window": "样品.mp4 - VLC media player", "count": 22}
+{"time": "2026-11-22T16:33:43.136256+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 90841, "attempt": 1}
+{"time": "2026-11-22T16:33:48.805781+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}
+{"time": "2026-11-22T16:34:07.676578+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "code", "window": "Visual Studio Code", "waited_ms": 1063}
+{"time": "2026-11-22T16:34:12.579645+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 116318, "attempt": 1}
+{"time": "2026-11-22T16:34:35.205552+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z50", "region": {"x": 606, "y": 264, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:34:46.870991+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z50", "clicked": [766, 374], "changed": true, "change_seen_in": ["atspi"], "window_after": "code", "focus_moved": false}
+{"time": "2026-11-22T16:34:52.364028+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 115852, "attempt": 1}
+{"time": "2026-11-22T16:35:06.588041+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "code", "window": "README.md - Visual Studio Code", "count": 136}
+{"time": "2026-11-22T16:35:13.794542+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "none", "action": "showContextMenu", "element": "e5 menu item \"File\" actions=menu", "app": "code", "window": "README.md - Visual Studio Code", "waited_ms": 414, "changed": true}
+{"time": "2026-11-22T16:35:18.992290+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 118903, "attempt": 1}
+{"time": "2026-11-22T16:35:36.418557+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z51", "region": {"x": 1240, "y": 250, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:35:45.367170+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z51", "clicked": [1400, 360], "changed": true, "change_seen_in": ["atspi"], "window_after": "code", "focus_moved": false}
+{"time": "2026-11-22T16:35:50.591847+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 117311, "attempt": 1}
+{"time": "2026-11-22T16:36:02.087129+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "code", "want_window": "README.md", "active_app": "code", "active_window": "README.md - Visual Studio Code"}
+{"time": "2026-11-22T16:36:02.137255+00:00", "op": "input", "type": "key", "keys": "ctrl+o"}
+{"time": "2026-11-22T16:36:07.062603+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 144301, "attempt": 1}
+{"time": "2026-11-22T16:36:20.421731+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Open File", "count": 65}
+{"time": "2026-11-22T16:36:27.998073+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Open File", "active_app": "org.gnome.Nautilus", "active_window": "Open File"}
+{"time": "2026-11-22T16:36:28.049558+00:00", "op": "input", "type": "key", "keys": "ctrl+l"}
+{"time": "2026-11-22T16:36:31.652296+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Open File", "count": 57}
+{"time": "2026-11-22T16:36:41.217642+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e16 text \"\" text=\"/home/alex/Desktop/wayland-aim-layer\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 31, "observed_len": 31}
+{"time": "2026-11-22T16:36:41.217788+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:36:44.683074+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Open File", "active_app": "org.gnome.Nautilus", "active_window": "Open File"}
+{"time": "2026-11-22T16:36:44.709334+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T16:36:49.652623+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 160564, "attempt": 1}
+{"time": "2026-11-22T16:37:03.825973+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e38 button \"Open\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T16:37:03.826062+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:37:08.754183+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 107618, "attempt": 1}
+{"time": "2026-11-22T16:37:21.162789+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "code", "window": "名单.txt - Visual Studio Code", "count": 119}
+{"time": "2026-11-22T16:37:30.189995+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "code", "window": "名单.txt - Visual Studio Code", "count": 119}
+{"time": "2026-11-22T16:37:41.528671+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e101 entry \"名单.txt\" text=\"delta alpha charlie  bravo alpha echo \" actions=activate,menu [focused,editable]", "app": "code", "expected_len": 35, "observed_len": 34}
+{"time": "2026-11-22T16:37:41.528766+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:37:46.013259+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "code", "window": "● 名单.txt - Visual Studio Code", "count": 118}
+{"time": "2026-11-22T16:37:59.681415+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "code", "want_window": "名单.txt", "active_app": "code", "active_window": "● 名单.txt - Visual Studio Code"}
+{"time": "2026-11-22T16:37:59.732669+00:00", "op": "input", "type": "key", "keys": "ctrl+End"}
+{"time": "2026-11-22T16:38:03.245066+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "code", "window": "● 名单.txt - Visual Studio Code", "count": 118}
+{"time": "2026-11-22T16:38:12.262168+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "code", "want_window": "名单.txt", "active_app": "code", "active_window": "● 名单.txt - Visual Studio Code"}
+{"time": "2026-11-22T16:38:12.288683+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T16:38:15.714625+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "code", "want_window": "名单.txt", "active_app": "code", "active_window": "● 名单.txt - Visual Studio Code"}
+{"time": "2026-11-22T16:38:15.764885+00:00", "op": "input", "type": "key", "keys": "ctrl+s"}
+{"time": "2026-11-22T16:38:20.941755+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 107103, "attempt": 1}
+{"time": "2026-11-22T16:38:33.269678+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T16:38:48.038833+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "loupe", "window": "Image Viewer", "waited_ms": 714}
+{"time": "2026-11-22T16:38:52.963589+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 123194, "attempt": 1}
+{"time": "2026-11-22T16:39:06.448674+00:00", "op": "input", "type": "do", "route": "none", "verified": "none", "action": "press", "app": "loupe"}
+{"time": "2026-11-22T16:39:06.448786+00:00", "op": "input", "type": "do_detail", "result": "needs_near", "route": "none", "reason": null, "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:39:11.485826+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 123210, "attempt": 1}
+{"time": "2026-11-22T16:39:27.920179+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "loupe", "clicked": [1313, 891]}
+{"time": "2026-11-22T16:39:27.920271+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "screenshot", "reason": null, "routes": ["screenshot:not_verified"], "attempts_used": 1, "clicked": [1313, 891], "cleanup": "done", "refocused_first": false}
+{"time": "2026-11-22T16:39:32.854347+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 121648, "attempt": 1}
+{"time": "2026-11-22T16:39:43.458190+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z53", "region": {"x": 1152, "y": 780, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:39:52.084140+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z53", "clicked": [1312, 890], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": true}
+{"time": "2026-11-22T16:39:57.029903+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 135701, "attempt": 1}
+{"time": "2026-11-22T16:40:10.397348+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Open Image", "active_app": "org.gnome.Nautilus", "active_window": "Open Image"}
+{"time": "2026-11-22T16:40:10.447376+00:00", "op": "input", "type": "key", "keys": "ctrl+l"}
+{"time": "2026-11-22T16:40:14.045037+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Open Image", "count": 52}
+{"time": "2026-11-22T16:40:21.263268+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e9 text \"\" text=\"/home/alex/Desktop/开机动画\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 31, "observed_len": 31}
+{"time": "2026-11-22T16:40:21.263474+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:40:24.752638+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "nautilus", "want_window": "Open Image", "active_app": "org.gnome.Nautilus", "active_window": "Open Image"}
+{"time": "2026-11-22T16:40:24.779422+00:00", "op": "input", "type": "key", "keys": "Return"}
+{"time": "2026-11-22T16:40:29.719749+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 136679, "attempt": 1}
+{"time": "2026-11-22T16:40:43.126114+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e26 button \"Open\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T16:40:43.126199+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 2, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:40:48.038385+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 110208, "attempt": 1}
+{"time": "2026-11-22T16:41:01.519476+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "loupe", "window": "风景.png", "count": 12}
+{"time": "2026-11-22T16:41:09.009198+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e7 button \"Edit Image\" actions=click", "app": "loupe"}
+{"time": "2026-11-22T16:41:09.009301+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:41:14.049740+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 122520, "attempt": 1}
+{"time": "2026-11-22T16:41:30.895157+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "loupe", "window": "风景.png", "count": 64}
+{"time": "2026-11-22T16:41:38.164067+00:00", "op": "input", "type": "do", "route": "none", "reason": "ambiguous", "verified": "none", "action": "press", "app": "loupe"}
+{"time": "2026-11-22T16:41:38.164209+00:00", "op": "input", "type": "do_detail", "result": "stopped", "route": "none", "reason": "ambiguous", "routes": ["atspi:fallback"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:41:43.596203+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 122520, "attempt": 1}
+{"time": "2026-11-22T16:42:03.313762+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 122564, "attempt": 1}
+{"time": "2026-11-22T16:42:15.316479+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "none", "action": "click", "element": "e23 button \"Rotate Clockwise\" actions=click", "app": "loupe", "window": "风景.png", "waited_ms": 322, "changed": true}
+{"time": "2026-11-22T16:42:20.423201+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 122674, "attempt": 1}
+{"time": "2026-11-22T16:42:38.375217+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z54", "region": {"x": 1416, "y": 444, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:42:54.581481+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z54", "clicked": [1568, 514], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "loupe", "focus_moved": false}
+{"time": "2026-11-22T16:43:00.164760+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 127333, "attempt": 1}
+{"time": "2026-11-22T16:43:13.772234+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z55", "region": {"x": 1330, "y": 456, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:43:26.049310+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z55", "clicked": [1490, 566], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "org.gnome.Nautilus", "focus_moved": true}
+{"time": "2026-11-22T16:43:31.841264+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 154635, "attempt": 1}
+{"time": "2026-11-22T16:43:47.625848+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 70}
+{"time": "2026-11-22T16:43:55.051581+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e36 text \"File Name\" text=\"风景 (Edited).png\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 8, "observed_len": 8}
+{"time": "2026-11-22T16:43:55.051669+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:44:00.043853+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e37 button \"Save\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T16:44:00.043949+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T16:44:05.059374+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 109988, "attempt": 1}
+{"time": "2026-11-22T16:44:20.674369+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "loupe", "window": "风景-竖.png", "count": 12}
+{"time": "2026-11-22T16:44:27.760880+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "none", "action": "click", "element": "e8 toggle button \"Image Properties\" actions=click", "app": "loupe", "window": "风景-竖.png", "waited_ms": 504, "changed": true}
+{"time": "2026-11-22T16:44:32.323407+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "loupe", "window": "风景-竖.png", "count": 31}
+{"time": "2026-11-22T16:44:41.366274+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "none", "action": "click", "element": "e1 button \"Previous Image\" actions=click", "app": "loupe", "window": "风景-竖.png", "waited_ms": 385, "changed": true}
+{"time": "2026-11-22T16:44:46.803003+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "loupe", "window": "风景.png", "count": 31}
+{"time": "2026-11-22T16:44:54.117358+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T16:45:08.650808+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "upscayl", "window": "Upscayl", "waited_ms": 867}
+{"time": "2026-11-22T16:45:15.631255+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 118555, "attempt": 1}
+{"time": "2026-11-22T16:45:31.465328+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z56", "region": {"x": 1152, "y": 770, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:45:41.669488+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z56", "clicked": [1312, 880], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:45:47.299264+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 128720, "attempt": 1}
+{"time": "2026-11-22T16:46:01.561128+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z57", "region": {"x": 1236, "y": 854, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:46:13.929880+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z57", "clicked": [1396, 964], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:46:18.922355+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 117784, "attempt": 1}
+{"time": "2026-11-22T16:46:31.867025+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z58", "region": {"x": 1236, "y": 988, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:46:40.109429+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z58", "clicked": [1396, 1098], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:46:45.114414+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 115056, "attempt": 1}
+{"time": "2026-11-22T16:46:56.775999+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z59", "region": {"x": 1236, "y": 710, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:47:04.870903+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z59", "clicked": [1396, 820], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:47:10.719426+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 131492, "attempt": 1}
+{"time": "2026-11-22T16:47:27.935051+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z60", "region": {"x": 586, "y": 468, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:47:38.491536+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z60", "clicked": [746, 578], "changed": true, "change_seen_in": ["pixels"], "focus_moved": false}
+{"time": "2026-11-22T16:47:45.217004+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 242490, "attempt": 1}
+{"time": "2026-11-22T16:47:58.554932+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "nautilus", "want_window": "Select Image", "active_app": null, "active_window": null}
+{"time": "2026-11-22T16:48:02.272495+00:00", "op": "input", "type": "a11y_observe", "route": "fallback", "reason": "no_active_window", "app": "nautilus"}
+{"time": "2026-11-22T16:48:02.922687+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 242490, "attempt": 1}
+{"time": "2026-11-22T16:48:14.539152+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 242490, "attempt": 1}
+{"time": "2026-11-22T16:48:29.959106+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z61", "region": {"x": 610, "y": 292, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:48:39.572695+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z61", "clicked": [770, 402], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:48:45.166972+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 149168, "attempt": 1}
+{"time": "2026-11-22T16:49:04.048823+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z62", "region": {"x": 604, "y": 258, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:49:12.161004+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z62", "clicked": [764, 368], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:49:18.788637+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 151281, "attempt": 1}
+{"time": "2026-11-22T16:49:33.513802+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z63", "region": {"x": 790, "y": 318, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:49:42.040664+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z63", "clicked": [950, 428], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:49:47.989707+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 129588, "attempt": 1}
+{"time": "2026-11-22T16:50:06.406302+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z64", "region": {"x": 780, "y": 364, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:50:17.516265+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z64", "clicked": [940, 474], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:50:23.433863+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 173018, "attempt": 1}
+{"time": "2026-11-22T16:50:38.657156+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z65", "region": {"x": 678, "y": 604, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:50:48.196841+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z65", "clicked": [838, 714], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:50:53.825966+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219149, "attempt": 1}
+{"time": "2026-11-22T16:51:08.637815+00:00", "op": "input", "type": "scroll", "dx": 0, "dy": -600, "method": "wheel"}
+{"time": "2026-11-22T16:51:13.671027+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219129, "attempt": 1}
+{"time": "2026-11-22T16:51:33.721159+00:00", "op": "input", "type": "drag", "x1": 1304, "y1": 1040, "x2": 1304, "y2": 600}
+{"time": "2026-11-22T16:51:38.993925+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219383, "attempt": 1}
+{"time": "2026-11-22T16:51:53.942473+00:00", "op": "input", "type": "scroll", "dx": 0, "dy": 600, "method": "wheel"}
+{"time": "2026-11-22T16:51:58.985477+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219383, "attempt": 1}
+{"time": "2026-11-22T16:52:10.819150+00:00", "op": "input", "type": "scroll", "dx": 0, "dy": 5, "method": "wheel"}
+{"time": "2026-11-22T16:52:15.853687+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219417, "attempt": 1}
+{"time": "2026-11-22T16:52:33.261531+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "upscayl", "window": "Upscayl", "count": 23}
+{"time": "2026-11-22T16:52:42.767820+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "upscayl", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Upscayl"}
+{"time": "2026-11-22T16:52:47.611854+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "upscayl", "window": "Upscayl", "count": 23}
+{"time": "2026-11-22T16:53:01.641389+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z66", "region": {"x": 1370, "y": 530, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:53:17.407006+00:00", "op": "input", "type": "drag", "x1": 1540, "y1": 590, "x2": 1540, "y2": 770}
+{"time": "2026-11-22T16:53:22.744244+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 206044, "attempt": 1}
+{"time": "2026-11-22T16:53:39.833902+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z67", "region": {"x": 1020, "y": 718, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:53:49.929968+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z67", "clicked": [1180, 828], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:53:54.931527+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 170129, "attempt": 1}
+{"time": "2026-11-22T16:54:10.354829+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z68", "region": {"x": 602, "y": 856, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:54:18.684121+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z68", "clicked": [762, 966], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:54:24.477856+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 251626, "attempt": 1}
+{"time": "2026-11-22T16:54:52.715882+00:00", "op": "input", "type": "drag", "x1": 2200, "y1": 266, "x2": 1440, "y2": 266}
+{"time": "2026-11-22T16:54:57.712108+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 295774, "attempt": 1}
+{"time": "2026-11-22T16:55:15.218797+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z69", "region": {"x": 1234, "y": 292, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:55:23.815566+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z69", "clicked": [1394, 402], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:55:29.627671+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 221957, "attempt": 1}
+{"time": "2026-11-22T16:55:45.730150+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z70", "region": {"x": 1410, "y": 276, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:55:54.903472+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z70", "clicked": [1570, 386], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:56:00.668928+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219068, "attempt": 1}
+{"time": "2026-11-22T16:56:18.127660+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z71", "region": {"x": 1260, "y": 310, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:56:32.443083+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z71", "clicked": [1352, 377], "changed": false, "change_seen_in": []}
+{"time": "2026-11-22T16:56:38.172625+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 219068, "attempt": 1}
+{"time": "2026-11-22T16:57:04.208476+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z72", "region": {"x": 1246, "y": 306, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:57:23.001204+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z72", "clicked": [1403, 372], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:57:28.929707+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 227573, "attempt": 1}
+{"time": "2026-11-22T16:57:44.835986+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z73", "region": {"x": 1434, "y": 364, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:57:53.707295+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z73", "clicked": [1594, 474], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:57:58.834031+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 166236, "attempt": 1}
+{"time": "2026-11-22T16:58:26.302005+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z74", "region": {"x": 1418, "y": 276, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:58:38.432934+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z74", "clicked": [1578, 386], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T16:58:44.060773+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 166001, "attempt": 1}
+{"time": "2026-11-22T16:59:10.568226+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z75", "region": {"x": 1280, "y": 320, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:59:34.345001+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z76", "region": {"x": 1246, "y": 190, "w": 320, "h": 220}}
+{"time": "2026-11-22T16:59:45.276123+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z76", "clicked": [1401, 288], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T16:59:50.499476+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 170020, "attempt": 1}
+{"time": "2026-11-22T17:00:18.530373+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z77", "region": {"x": 602, "y": 856, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:00:28.867875+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z77", "clicked": [767, 963], "changed": true, "change_seen_in": ["screen"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T17:00:34.605146+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 249052, "attempt": 1}
+{"time": "2026-11-22T17:00:51.399545+00:00", "op": "input", "type": "drag", "x1": 2200, "y1": 266, "x2": 1440, "y2": 266}
+{"time": "2026-11-22T17:00:56.432586+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 295860, "attempt": 1}
+{"time": "2026-11-22T17:01:11.989703+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z78", "region": {"x": 1430, "y": 284, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:01:24.087171+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z78", "clicked": [1570, 394], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T17:01:30.069918+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 168050, "attempt": 1}
+{"time": "2026-11-22T17:01:56.311366+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z79", "region": {"x": 1250, "y": 306, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:02:20.904149+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z80", "region": {"x": 1246, "y": 190, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:02:29.745098+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z80", "clicked": [1401, 288], "changed": true, "change_seen_in": ["pixels"], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T17:02:34.930678+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 170196, "attempt": 1}
+{"time": "2026-11-22T17:02:50.146352+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z81", "region": {"x": 576, "y": 998, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:03:06.113292+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z82", "region": {"x": 576, "y": 1030, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:03:21.120177+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z82", "clicked": [658, 1095], "changed": false, "change_seen_in": [], "window_after": "mutter-x11-frames", "focus_moved": false}
+{"time": "2026-11-22T17:03:28.930329+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 170200, "attempt": 1}
+{"time": "2026-11-22T17:03:51.168443+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 170200, "attempt": 1}
+{"time": "2026-11-22T17:04:09.554005+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z83", "region": {"x": 578, "y": 998, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:04:21.148139+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z83", "clicked": [648, 1091], "changed": true, "change_seen_in": ["atspi", "pixels"], "window_after": "gnome-text-editor", "focus_moved": true}
+{"time": "2026-11-22T17:04:29.083886+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 57267, "attempt": 1}
+{"time": "2026-11-22T17:04:48.875146+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "upscayl", "window": "Upscayl", "waited_ms": 17}
+{"time": "2026-11-22T17:04:53.892128+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152950, "attempt": 1}
+{"time": "2026-11-22T17:05:09.927455+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "upscayl", "window": "Upscayl", "count": 62}
+{"time": "2026-11-22T17:05:19.996518+00:00", "op": "input", "type": "a11y_act", "route": "atspi", "verified": "none", "action": "press", "element": "e51 button \"Upscayl 🚀\" actions=press,menu", "app": "upscayl", "window": "Upscayl", "waited_ms": 66, "changed": true}
+{"time": "2026-11-22T17:05:29.976919+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152975, "attempt": 1}
+{"time": "2026-11-22T17:06:01.874764+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "upscayl", "window": "Upscayl", "count": 62}
+{"time": "2026-11-22T17:06:05.882452+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152956, "attempt": 1}
+{"time": "2026-11-22T17:06:20.051391+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "upscayl", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Upscayl"}
+{"time": "2026-11-22T17:06:23.543567+00:00", "op": "input", "type": "key", "route": "refused", "reason": "wrong_window", "want_app": "Upscayl", "want_window": null, "active_app": "mutter-x11-frames", "active_window": "Upscayl"}
+{"time": "2026-11-22T17:06:28.529200+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152956, "attempt": 1}
+{"time": "2026-11-22T17:06:40.959920+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e51 button \"Upscayl 🚀\" actions=press,menu [focused]", "app": "upscayl"}
+{"time": "2026-11-22T17:06:40.960024+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T17:06:50.931829+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152956, "attempt": 1}
+{"time": "2026-11-22T17:07:07.146135+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "upscayl", "clicked": [739, 1102]}
+{"time": "2026-11-22T17:07:07.146340+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "screenshot", "reason": null, "routes": ["screenshot:not_verified"], "attempts_used": 1, "clicked": [739, 1102], "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T17:07:17.782306+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152957, "attempt": 1}
+{"time": "2026-11-22T17:07:36.352032+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "upscayl", "clicked": [739, 1102]}
+{"time": "2026-11-22T17:07:36.352214+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "screenshot", "reason": null, "routes": ["screenshot:not_verified"], "attempts_used": 2, "clicked": [739, 1102], "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T17:07:48.889193+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152957, "attempt": 1}
+{"time": "2026-11-22T17:08:02.674076+00:00", "op": "input", "type": "do", "route": "screenshot", "verified": "none", "action": "press", "app": "upscayl", "zoom": "z86"}
+{"time": "2026-11-22T17:08:02.674167+00:00", "op": "input", "type": "do_detail", "result": "needs_choice", "route": "screenshot", "reason": null, "routes": ["screenshot:needs_choice"], "attempts_used": 0, "clicked": null, "cleanup": null, "refocused_first": true}
+{"time": "2026-11-22T17:08:08.385658+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152955, "attempt": 1}
+{"time": "2026-11-22T17:08:37.591858+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z87", "region": {"x": 578, "y": 998, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:08:45.312877+00:00", "op": "input", "type": "click_in_zoom", "route": "refused", "reason": "two_quiet_clicks_here"}
+{"time": "2026-11-22T17:08:57.270022+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 152955, "attempt": 1}
+{"time": "2026-11-22T17:09:11.226090+00:00", "op": "input", "type": "key", "keys": "185:1 185:0"}
+{"time": "2026-11-22T17:09:28.334461+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "telegram", "window": "‎⁨Saved Messages⁩ – (265)", "waited_ms": 409}
+{"time": "2026-11-22T17:09:33.361500+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 255985, "attempt": 1}
+{"time": "2026-11-22T17:10:01.394047+00:00", "op": "input", "type": "scroll", "dx": 0, "dy": 600, "method": "wheel"}
+{"time": "2026-11-22T17:10:06.383512+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 255943, "attempt": 1}
+{"time": "2026-11-22T17:10:29.068895+00:00", "op": "input", "type": "focus_app", "route": "atspi", "verified": "atspi_state", "app": "text-editor", "window": "02.txt (~/aimlayer-test) - Text Editor", "waited_ms": 408}
+{"time": "2026-11-22T17:10:34.016906+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 57073, "attempt": 1}
+{"time": "2026-11-22T17:10:45.629727+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": "02.txt", "active_app": "gnome-text-editor", "active_window": "02.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T17:10:45.680446+00:00", "op": "input", "type": "key", "keys": "ctrl+n"}
+{"time": "2026-11-22T17:10:50.263150+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "New Document (Draft) - Text Editor", "count": 11}
+{"time": "2026-11-22T17:11:01.111801+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e2 text \"\" text=\"\" actions=menu [focused,editable]", "app": "text-editor", "expected_len": 9, "observed_len": 9}
+{"time": "2026-11-22T17:11:01.111924+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T17:11:04.774334+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "KX 7319 蓝 (Draft) - Text Editor", "count": 13}
+{"time": "2026-11-22T17:11:12.609561+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": "Draft", "active_app": "gnome-text-editor", "active_window": "KX 7319 蓝 (Draft) - Text Editor"}
+{"time": "2026-11-22T17:11:12.684806+00:00", "op": "input", "type": "key", "keys": "ctrl+shift+s"}
+{"time": "2026-11-22T17:11:17.459677+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "nautilus", "window": "Save a File", "count": 72}
+{"time": "2026-11-22T17:11:26.336105+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "atspi_state", "action": "type", "element": "e37 text \"File Name\" text=\"KX 7319 蓝.txt\" actions=activate [focused,editable]", "app": "nautilus", "expected_len": 6, "observed_len": 6}
+{"time": "2026-11-22T17:11:26.336243+00:00", "op": "input", "type": "do_detail", "result": "done", "route": "atspi", "reason": null, "routes": ["atspi:verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T17:11:30.318419+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 106552, "attempt": 1}
+{"time": "2026-11-22T17:11:47.620115+00:00", "op": "input", "type": "do", "route": "atspi", "verified": "none", "action": "press", "element": "e39 button \"Save\" actions=click", "app": "nautilus"}
+{"time": "2026-11-22T17:11:47.620226+00:00", "op": "input", "type": "do_detail", "result": "not_verified", "route": "atspi", "reason": null, "routes": ["atspi:changed_not_verified"], "attempts_used": 1, "clicked": null, "cleanup": null, "refocused_first": false}
+{"time": "2026-11-22T17:11:52.152901+00:00", "op": "input", "type": "a11y_observe", "route": "atspi", "app": "text-editor", "window": "订单.txt (~/aimlayer-test) - Text Editor", "count": 12}
+{"time": "2026-11-22T17:12:01.133022+00:00", "op": "input", "type": "key", "keys": "184:1 184:0"}
+{"time": "2026-11-22T17:17:16.444412+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 62109, "attempt": 1}
+{"time": "2026-11-22T17:17:41.168594+00:00", "op": "input", "type": "move", "x": 2480, "y": 18, "smooth": true, "shot_xy": [1240, 9]}
+{"time": "2026-11-22T17:17:41.168835+00:00", "op": "input", "type": "click", "route": "refused", "reason": "strict_clicks"}
+{"time": "2026-11-22T17:19:18.503298+00:00", "op": "input", "type": "move", "x": 2480, "y": 18, "smooth": true, "shot_xy": [1240, 9]}
+{"time": "2026-11-22T17:19:18.503549+00:00", "op": "input", "type": "click", "route": "refused", "reason": "strict_clicks"}
+{"time": "2026-11-22T17:19:22.491214+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 62388, "attempt": 1}
+{"time": "2026-11-22T17:22:42.005923+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 62403, "attempt": 1}
+{"time": "2026-11-22T17:23:01.015928+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z88", "region": {"x": 2240, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:23:10.119990+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z88", "clicked": [2476, 16], "changed": true, "change_seen_in": ["pixels"], "focus_moved": false}
+{"time": "2026-11-22T17:23:15.866860+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 82923, "attempt": 1}
+{"time": "2026-11-22T17:23:26.051702+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z89", "region": {"x": 2240, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:23:34.135245+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z89", "clicked": [2515, 75], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T17:23:39.189760+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 471120, "attempt": 1}
+{"time": "2026-11-22T17:24:11.495637+00:00", "op": "input", "type": "key", "route": "refused", "reason": "key_target_missing"}
+{"time": "2026-11-22T17:24:16.540547+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 470900, "attempt": 1}
+{"time": "2026-11-22T17:24:38.690542+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z90", "region": {"x": 1770, "y": 480, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:24:43.547616+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z90", "clicked": [1930, 590], "changed": true, "change_seen_in": ["screen"], "window_after": "gnome-text-editor", "focus_moved": false}
+{"time": "2026-11-22T17:24:48.557633+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 57224, "attempt": 1}
+{"time": "2026-11-22T17:25:01.621617+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z91", "region": {"x": 2240, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:25:06.789816+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z91", "clicked": [2476, 16], "changed": true, "change_seen_in": ["pixels"], "focus_moved": false}
+{"time": "2026-11-22T17:25:12.334805+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 77953, "attempt": 1}
+{"time": "2026-11-22T17:25:24.989361+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z92", "region": {"x": 2240, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:25:38.917623+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z92", "clicked": [2516, 75], "changed": true, "change_seen_in": ["pixels"]}
+{"time": "2026-11-22T17:25:44.033622+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 470653, "attempt": 1}
+{"time": "2026-11-22T17:26:22.739504+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z93", "region": {"x": 1770, "y": 480, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:26:28.167424+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z93", "clicked": [1930, 590], "changed": true, "change_seen_in": ["screen"], "window_after": "gnome-text-editor", "focus_moved": false}
+{"time": "2026-11-22T17:26:33.232404+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z94", "region": {"x": 2240, "y": 0, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:26:39.096739+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z94", "clicked": [2476, 16], "changed": true, "change_seen_in": ["pixels"], "focus_moved": false}
+{"time": "2026-11-22T17:26:46.306033+00:00", "op": "input", "type": "a11y_observe", "route": "fallback", "reason": "no_active_window", "app": "gnome-shell"}
+{"time": "2026-11-22T17:26:46.972883+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 77954, "attempt": 1}
+{"time": "2026-11-22T17:27:08.061993+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z95", "region": {"x": 1770, "y": 480, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:27:15.396366+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z95", "clicked": [1930, 590], "changed": true, "change_seen_in": ["screen"], "window_after": "gnome-text-editor", "focus_moved": false}
+{"time": "2026-11-22T17:27:20.367864+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 57235, "attempt": 1}
+{"time": "2026-11-22T17:27:28.554441+00:00", "op": "input", "type": "key_guard", "route": "ok", "want_app": "text-editor", "want_window": null, "active_app": "gnome-text-editor", "active_window": "02.txt (~/aimlayer-test) - Text Editor"}
+{"time": "2026-11-22T17:27:28.629878+00:00", "op": "input", "type": "key", "keys": "ctrl+alt+delete"}
+{"time": "2026-11-22T17:27:33.852804+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 237448, "attempt": 1}
+{"time": "2026-11-22T17:27:44.842589+00:00", "op": "input", "type": "zoom", "route": "screenshot", "zoom": "z96", "region": {"x": 1030, "y": 654, "w": 320, "h": 220}}
+{"time": "2026-11-22T17:27:52.609084+00:00", "op": "input", "type": "click_in_zoom", "route": "screenshot", "verified": "none", "zoom": "z96", "clicked": [1190, 764], "changed": true, "change_seen_in": ["pixels"], "window_after": "gnome-text-editor", "focus_moved": false}
+{"time": "2026-11-22T17:27:56.579846+00:00", "op": "screenshot", "method": "portal", "width": 1280, "height": 720, "physical_width": 2560, "physical_height": 1440, "bytes": 57273, "attempt": 1}
