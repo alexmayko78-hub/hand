@@ -313,7 +313,10 @@ def check(run_id, which):
         ct_raw, ct_max = s["colortemp"]
         ct_shown = int(ct_raw * 100.0 / ct_max + 0.5)
         ct_want = int(b["colortemp"][0] * 100.0 / b["colortemp"][1] + 0.5) + 5
-        out["O2"] = {"ok": (s["brightness"][0], s["contrast"][0]) == want and ct_shown == ct_want,
+        # From run b on, colour temperature is not scored: the monitor refuses it in its 4000 K preset
+        # (ddcutil setvcp 0C fails verification, 2026-11-23); it is still reported.
+        out["O2"] = {"ok": (s["brightness"][0], s["contrast"][0]) == want,
+                     "colortemp_ok": ct_shown == ct_want,
                      "brightness": [b["brightness"][0], s["brightness"][0], want[0]],
                      "contrast": [b["contrast"][0], s["contrast"][0], want[1]],
                      "colortemp_shown": [ct_want - 5, ct_shown, ct_want], "colortemp_raw": s["colortemp"],
