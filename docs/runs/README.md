@@ -22,3 +22,5 @@
 | 22 | gate2-muse-* | 第二关：总动作 do，15 个目标，6 次故意制造的出错 |
 | 23 | gate3-muse-* | 第三关第 1 题：WorkBuddy 签到（owner 出题） |
 | 24 | gate3-muse-* | 第三关：WorkBuddy 签到 + 另一个 AI 出的 10 题 |
+
+2026-11-23：08-11 用到的程序 muse_rig、backdrop、observer、web_rig 已删除（方向变了，不再使用），要看原样可以查 git 历史（提交 ab507fc 之前）。

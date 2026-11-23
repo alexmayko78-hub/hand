@@ -9,7 +9,7 @@ Owner: Kiro. Requirements in brackets.
 - [x] 5. Helper patch script; trial on a separate socket; live deploy; old operations rechecked (screenshot, key). [R4.1, R5.2, R6, R7]
 - [x] 6. LX Music launcher flag (reversible); search, row menu and add-to dialog reachable through AT-SPI. [R2]
 - [x] 7. Muse usage notes (docs/15). [R4]
-- [ ] 8. Muse runs a fixed task set (LX favorite, Telegram Saved Messages, Telegram group search) through the gateway; verdicts from the audit log and the final state.
+- [x] 8. (superseded by task sets C-G) Muse runs a fixed task set (LX favorite, Telegram Saved Messages, Telegram group search) through the gateway; verdicts from the audit log and the final state.
 - [x] 9. Results tooling counts AT-SPI actions, zoom clicks, refusals and gateway exec calls. (hybrid_rig)
 - [x] 10. Task set E with fixed start state and automatic checks (desk_tasks), run by Muse.
 - [x] 11. Screenshot fallback as zoom + click_in_zoom: helper converts coordinates, one click per zoom, two quiet clicks per spot, reaction check by AT-SPI tree, local pixels and whole screen; strict_clicks switch refuses raw clicks. Real test on Calculator. [R3.4, R4]
@@ -19,5 +19,5 @@ Owner: Kiro. Requirements in brackets.
 - [x] 16. Gate 1.2: Set-of-Mark candidates on zoom images (marks.py), click_in_zoom by mark. Real test: Telegram paperclip mark 1 hit and opened Choose Files.
 - [x] 17. Gate 1.3: focus-only (Qt) buttons pressed by AT-SPI focus plus Enter/Space; expect on window title checks the real foreground. Real test: 3 of 6 presses opened the chooser (first Enter after a closed chooser is swallowed); verified matched reality in 6 of 6.
 - [x] 18. Gate 1.4 (kiro): fixture one-shot hit rate with zoom + marks. Before fixes 22/24 (16 px 5/6); after patch v9 (pointer re-home, near-click reaction, retry rule) 36/36, landing 0 px. Acceptance met for kiro.
-- [ ] 19. Gate 1.4 (muse): same fixture run by Muse through the gateway.
+- [x] 19. Gate 1.4 (muse): same fixture run by Muse through the gateway (zoom_external): 36/36.
 - [ ] 13. README and write-up.

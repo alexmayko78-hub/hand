@@ -1,6 +1,6 @@
 # Wayland Aim Layer (working title)
 
-> **Out of date (2026-11-21).** This README still describes only the first part (the screenshot aim loop). The project now also drives apps through AT-SPI, with zoom + click_in_zoom as the screenshot fallback. For the current direction and status, read docs/00-当前方向与进度.md. A new English README is part of the submission work.
+> **Out of date (2026-11-23).** Gates 1-3 have been measured (see docs/00 and testset/RESULTS-NOTES.md). This README still describes only the first part (the screenshot aim loop). The project now also drives apps through AT-SPI, with zoom + click_in_zoom as the screenshot fallback. For the current direction and status, read docs/00-当前方向与进度.md. A new English README is part of the submission work.
 
 An aim-and-verify layer for screenshot-based mouse control on GNOME Wayland desktops.
 
@@ -30,7 +30,7 @@ PYTHONPATH=src python3 -m aimlayer.harness --controller template --seeds 1,2,3 -
 ```
 Running with `--go` moves the real pointer and clicks. Leave the mouse alone while it runs.
 
-For an outside controller (Muse through its gateway) on real apps, `aimlayer.harness.muse_rig` covers the screen with a backdrop, opens fresh Calculator and Text Editor windows, takes the controller's claim from a button, and checks click counts and the screenshots used against the gateway's audit log. See docs/runs/08.
+For an outside controller (Muse through its gateway) on real apps, `aimlayer.harness.muse_rig` (removed 2026-11-23; in git history) covers the screen with a backdrop, opens fresh Calculator and Text Editor windows, takes the controller's claim from a button, and checks click counts and the screenshots used against the gateway's audit log. See docs/runs/08.
 
 ## How it was built
 Specs, steering and the core implementation were written with Kiro (`.kiro/`). Side tasks (the fixture window, the summary script) were implemented by Grok CLI through a bounded task loop, with Kiro writing the task and acceptance criteria and accepting the result; the task files are in `tasks-grok/`.

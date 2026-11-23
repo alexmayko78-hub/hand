@@ -18,7 +18,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from .web_rig import HEADER
+HEADER = ["datetime", "session_method", "task_id", "site", "task_kind", "status", "completed", "claimed_success",
+          "false_success", "clicks", "typing_ops", "region_shots", "duration_s", "stopped_by", "notes"]
 
 PRIVATE_ROOT = Path.home() / ".local/share/aimlayer-private"
 AUDIT = Path.home() / ".local/state/muse-gui/audit.jsonl"
