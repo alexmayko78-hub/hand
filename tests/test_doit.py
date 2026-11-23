@@ -33,7 +33,8 @@ class FakeZoom:
         return {"zoom": "z1", "region": {"x": 100, "y": 100, "w": 320, "h": 220},
                 "physical_width": 2560, "physical_height": 1440, "marks": self.marks, "png_base64": "P"}
 
-    def click_in_zoom(self, req):
+    def click_in_zoom(self, req, confirmed=False):
+        self.confirmed = confirmed
         self.clicks.append(req)
         return self.click or {"acted": True, "clicked": [260, 210], "changed": True}
 

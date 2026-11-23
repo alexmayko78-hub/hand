@@ -149,6 +149,23 @@ def run_seed(seed, run_id, controller, out_root: Path, src_root: Path, desktop, 
                     act = {"type": "click_in_zoom", "zoom": z["zoom"]}
                     act.update({"mark": ans["mark"]} if "mark" in ans else {"x": ans["x"], "y": ans["y"]})
                     c = helper_one(act)
+                    for k in range(3):          # previews (v15): the controller sees the cross first
+                        if c.get("result") != "needs_confirm":
+                            break
+                        pstem = "%s-preview%d" % (stem, k + 1)
+                        (req / (pstem + ".png")).write_bytes(base64.b64decode(c["preview_png_base64"]))
+                        (req / (pstem + "-closeup.png")).write_bytes(base64.b64decode(c["closeup_png_base64"]))
+                        (req / (pstem + ".json")).write_text(json.dumps(
+                            {"target": desc, "reason": c["reason"], "image": pstem + ".png",
+                             "closeup": pstem + "-closeup.png", "answer_file": pstem + ".resp.json",
+                             "answer_format": '{"confirm": true} or {"mark": n} or {"x": .., "y": ..} or {"none": true}'},
+                            indent=1))
+                        ans2 = wait_answer(req / (pstem + ".resp.json"))
+                        if ans2.get("none"):
+                            break
+                        act2 = {"type": "click_in_zoom", "zoom": z["zoom"]}
+                        act2.update({k2: ans2[k2] for k2 in ("confirm", "mark", "x", "y") if k2 in ans2})
+                        c = helper_one(act2)
                     results.append(c)
                     if c.get("acted"):
                         attempts += 1

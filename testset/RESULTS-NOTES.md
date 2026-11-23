@@ -317,3 +317,12 @@ Gate 4's scores (set O 4/5, set M 3/8) belong to v13.
   output port is selected (still a "no reaction" click); the monitor ignores colour temperature in
   its 4000 K preset.
 - Prompt rule added (docs/25): no other drives.
+
+## Landing cross and confirm-before-click (2026-11-23 late, modules v15; checks by kiro)
+- The after image of click_in_zoom carries a red cross where the click landed (cross_at).
+- A preview is required before the click for small targets (mark box under 20 px both ways), points
+  outside every mark, and second attempts at a missed spot: result needs_confirm with the zoom and a
+  4x closeup, both with the cross; {"confirm": true} then clicks. do's own mark-1 click is exempt.
+- Live (VLC): a 24 px button mark clicked directly; an x, y point outside marks gave a preview, the
+  confirm clicked at the previewed pixel, shuffle toggled (screenshot), cross drawn on all three images.
+- Unit tests for each case; 248 tests pass. Not measured with a model controller yet.

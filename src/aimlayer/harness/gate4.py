@@ -405,6 +405,12 @@ def restore(run_id):
     for code, key in (("10", "brightness"), ("12", "contrast"), ("0C", "colortemp")):
         if b[key]:
             run(["ddcutil", "setvcp", code, str(b[key][0])], 30)
+    # The extension caches what it last wrote and showed the old numbers after a ddcutil restore,
+    # so run b's O2 started from stale values (2026-11-23). Reloading it makes it read the monitor.
+    ext = "monitor-control-ddcutil@rhjihan.github.com"
+    run(["gnome-extensions", "disable", ext])
+    time.sleep(1)
+    run(["gnome-extensions", "enable", ext])
     sid = sink_id(b["sink"])
     if sid:
         run(["wpctl", "set-default", sid])

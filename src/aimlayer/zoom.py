@@ -40,6 +40,10 @@ CROP_MIN_PX = 30           # ... this many anywhere in the zoom area: a slider h
                            # a selected GRC port or a new loop icon changed fewer pixels than the
                            # shares above and were called misses (Gate 4, 2026-11-23)
 HOVER_S = 0.15
+CONFIRM_PX = 20            # targets smaller than this (mark box) need a confirmed preview first,
+                           # as do points outside every mark and second attempts (Gate 4: misread
+                           # marks and points measured on the full screenshot, 2026-11-23)
+CLOSEUP_HALF, CLOSEUP_SCALE = 24, 4
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
 PATCH = 48                 # side of the square around the click point that is compared on its own
 PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
@@ -94,6 +98,34 @@ def screen_small(png):
     im = im.crop((0, TOP_BAR_PX, w, h)).resize((max(1, w // SMALL), max(1, (h - TOP_BAR_PX) // SMALL)),
                                                 Image.BILINEAR)
     return _image_to_png(im)
+
+
+def _draw_cross(d, x, y, r=7):
+    for c, wid in (((255, 255, 255), 3), ((230, 0, 0), 1)):
+        d.line((x - r, y, x - 2, y), fill=c, width=wid)
+        d.line((x + 2, y, x + r, y), fill=c, width=wid)
+        d.line((x, y - r, x, y - 2), fill=c, width=wid)
+        d.line((x, y + 2, x, y + r), fill=c, width=wid)
+
+
+def _crosshair(png, x, y):
+    """PNG with a red cross (white outline) around point x, y; the centre pixel stays visible."""
+    from PIL import ImageDraw
+    im = _png_to_image(png)
+    _draw_cross(ImageDraw.Draw(im), int(round(x)), int(round(y)))
+    return _image_to_png(im)
+
+
+def _closeup(png, x, y, half=CLOSEUP_HALF, scale=CLOSEUP_SCALE):
+    """A small square around x, y, enlarged, with the cross at the point."""
+    from PIL import Image, ImageDraw
+    im = _png_to_image(png)
+    x, y = int(round(x)), int(round(y))
+    box = (max(0, x - half), max(0, y - half), min(im.size[0], x + half), min(im.size[1], y + half))
+    c = im.crop(box).resize(((box[2] - box[0]) * scale, (box[3] - box[1]) * scale), Image.NEAREST)
+    cx, cy = (x - box[0]) * scale + scale // 2, (y - box[1]) * scale + scale // 2
+    _draw_cross(ImageDraw.Draw(c), cx, cy, r=14)
+    return _image_to_png(c)
 
 
 def clamp_region(cx, cy, w, h, pw, ph):
@@ -198,14 +230,27 @@ class ZoomRoute:
                             "measure the target centre in this image's pixels and call click_in_zoom"})
 
     # ---- click
-    def click_in_zoom(self, req):
+    def click_in_zoom(self, req, confirmed=False):
+        """confirmed: set by an internal caller that already checked the point (do: the
+        controller's own near point lies inside mark 1). Never taken from the request."""
         zid = req.get("zoom")
+        if req.get("confirm") is True and req.get("mark") is None and req.get("x") is None:
+            with self._lock:
+                z = self._zooms.get(zid)
+                pend = z.get("pending") if z else None
+            if not pend:
+                return self._refuse("nothing_to_confirm", "no preview is waiting for this zoom; "
+                                    "call click_in_zoom with mark or x, y first")
+            req = dict(req, x=pend["x"], y=pend["y"], button=pend["button"],
+                       app=req.get("app") or pend.get("app"), _mark=pend.get("mark"))
+            req.pop("mark", None)
+            confirmed = True
         button = req.get("button", "left")
         if button not in BUTTONS:
             raise ZoomError("button must be left|right|double")
         mark = req.get("mark")
         if mark is None and (type(req.get("x")) not in (int, float) or type(req.get("y")) not in (int, float)):
-            raise ZoomError("click_in_zoom needs mark, or x and y inside the zoom image")
+            raise ZoomError("click_in_zoom needs mark, or x and y inside the zoom image, or confirm")
         if mark is not None and type(mark) is not int:
             raise ZoomError("mark must be the integer shown on the zoom image")
         with self._lock:
@@ -236,6 +281,21 @@ class ZoomRoute:
                 return self._refuse("same_point_after_miss",
                                     "this exact point already missed; measure the target again in "
                                     "the zoom image and click the new point", clicked=None, at=[px, py])
+            why = None if confirmed else self._why_confirm(z, req, mark, spot)
+            if why:
+                z["pending"] = {"x": req["x"], "y": req["y"], "button": button, "app": req.get("app"),
+                                "mark": mark}
+                lx, ly = int(round(req["x"])), int(round(req["y"]))
+                return {"op": "click_in_zoom", "route": "screenshot", "acted": False,
+                        "result": "needs_confirm", "reason": why, "zoom": zid, "mark": mark,
+                        "would_click": [px, py], "point_in_zoom": [lx, ly],
+                        "preview_png_base64": base64.b64encode(_crosshair(z["png"], lx, ly)).decode("ascii"),
+                        "closeup_png_base64": base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii"),
+                        "note": ("nothing was clicked. The red cross shows where the click would land "
+                                 "(closeup: %dx enlarged). If it is on the target, call click_in_zoom "
+                                 "with {\"zoom\": \"%s\", \"confirm\": true}; if not, send a corrected "
+                                 "mark or x, y for the same zoom" % (CLOSEUP_SCALE, zid))}
+            z.pop("pending", None)
             z["used"] = True
             # The "before" picture is taken just before the click, with the pointer already on the
             # point when possible, so hover highlights and anything that changed since the zoom do
@@ -269,15 +329,17 @@ class ZoomRoute:
             hit_target = changed and not raised_other and not covered
             n_quiet = self._record(px, py, hit_target)
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
-                   "button": button, "clicked": [px, py], "mark": mark, "changed": changed, "change_seen_in": seen,
+                   "button": button, "clicked": [px, py], "mark": mark if mark is not None else req.get("_mark"),
+                   "confirmed": bool(confirmed), "changed": changed, "change_seen_in": seen,
                    "pixels_changed": round(share, 4), "pixels_changed_near_click": round(near, 4),
                    "quiet_clicks_here": n_quiet, "waited_s": waited,
                    "counted_as_miss": not hit_target,
                    "verified": "none",
-                   "after": {"png_base64": base64.b64encode(after_png).decode("ascii"),
+                   "after": {"png_base64": base64.b64encode(_crosshair(after_png, px - x0, py - y0)).decode("ascii"),
+                             "cross_at": [px - x0, py - y0],
                              "region": {"x": x0, "y": y0, "w": w, "h": h}},
                    "note": "changed means the window reacted, not that the right thing happened; "
-                           "confirm with a11y_observe or the after image"}
+                           "the red cross on the after image is where the click landed"}
             if tree_diff:
                 out["tree_diff"] = tree_diff
             if w_before or w_after:
@@ -319,6 +381,21 @@ class ZoomRoute:
         elif self._change(z["screen"], screen_small(after_full)) > SCREEN_CHANGE:
             seen.append("screen")          # something changed outside the zoom area
         return after_full, after_png, after, seen, tree_diff, share, near
+
+    def _why_confirm(self, z, req, mark, spot):
+        """Reason a preview is needed before this click, or None."""
+        if spot is not None and spot[2] >= 1:
+            return "second_attempt"
+        box = z["marks"].get(mark) if mark is not None else None
+        if box is None:
+            inside = [m for m in z["marks"].values()
+                      if m["x"] <= req["x"] < m["x"] + m["w"] and m["y"] <= req["y"] < m["y"] + m["h"]]
+            box = min(inside, key=lambda m: m["w"] * m["h"]) if inside else None
+        if box is None:
+            return "point_not_in_a_mark"
+        if max(box["w"], box["h"]) < CONFIRM_PX:
+            return "small_target"
+        return None
 
     def _refuse(self, reason, detail, **extra):
         out = {"op": "click_in_zoom", "route": "refused", "acted": False, "reason": reason,

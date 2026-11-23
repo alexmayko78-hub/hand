@@ -194,8 +194,9 @@ class DoRoute:
             return self._end(out, key, "needs_choice",
                              detail="your point is not inside mark 1; pick a mark with click_in_zoom "
                                     "(it counts toward the two attempts of this target)")
+        # the controller's own near point lies inside mark 1, so no separate preview is asked for
         c = self.zoom.click_in_zoom({"zoom": z["zoom"], "mark": 1,
-                                     "button": "right" if action == "menu" else "left"})
+                                     "button": "right" if action == "menu" else "left"}, confirmed=True)
         out["route"] = "screenshot"
         if not c.get("acted"):
             out["routes_tried"].append({"route": "screenshot", "outcome": "refused", "reason": c.get("reason")})
