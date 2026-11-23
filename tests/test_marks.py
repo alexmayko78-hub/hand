@@ -55,3 +55,59 @@ class TestLines(unittest.TestCase):
         im.save(buf, "PNG")
         m = find_marks(buf.getvalue(), aim=(161, 52))
         self.assertEqual((m[0]["cx"], m[0]["w"]), (161, 64))
+
+
+def _png(im):
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+class TestRealAppShapes(unittest.TestCase):
+    """Shapes from the real-app probe of 2026-11-23 (VLC, GNU Radio Companion, GTK file chooser)."""
+
+    def test_joined_toolbar_buttons_get_one_mark_each(self):
+        # VLC: three 24 px buttons sharing borders inside one group frame -> was one mark
+        im = Image.new("RGB", (320, 220), (240, 240, 240))
+        d = ImageDraw.Draw(im)
+        d.rectangle((94, 186, 173, 213), outline=(150, 150, 150))
+        for i, x in enumerate((96, 122, 148)):
+            d.rectangle((x, 188, x + 23, 211), outline=(180, 180, 180))
+            d.rectangle((x + 6, 194, x + 17, 205), fill=(60, 60, 60))
+        m = find_marks(_png(im), aim=(160, 200))
+        self.assertLessEqual(abs(m[0]["cx"] - 159) + abs(m[0]["cy"] - 199), 2)
+        self.assertEqual(len(m), 3)
+        for got, want in zip(sorted(x["cx"] for x in m), (107, 133, 159)):
+            self.assertLessEqual(abs(got - want), 1)
+
+
+    def test_dialog_frame_does_not_swallow_its_close_button(self):
+        im = Image.new("RGB", (320, 220), (0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle((0, 96, 178, 219), outline=(200, 200, 200), fill=(230, 230, 230))
+        d.line((155, 105, 165, 115), fill=(20, 20, 20), width=2)
+        d.line((155, 115, 165, 105), fill=(20, 20, 20), width=2)
+        m = find_marks(_png(im), aim=(160, 110))
+        self.assertLess(abs(m[0]["cx"] - 160) + abs(m[0]["cy"] - 110), 4)
+        self.assertLess(m[0]["w"], 20)
+
+    def test_broken_border_line_does_not_chain_list_rows(self):
+        # guard only: this synthetic picture does not reproduce the real GRC failure on the old code
+        im = Image.new("RGB", (320, 220), (50, 50, 50))
+        d = ImageDraw.Draw(im)
+        for r in range(6):
+            y = 30 + 24 * r
+            d.rectangle((150, y, 211, y + 9), fill=(220, 220, 220))  # label clipped by the pane edge
+            d.line((213, y + 12, 213, y + 21), fill=(200, 200, 200))  # edge visible only between labels
+        m = find_marks(_png(im), aim=(180, 30 + 24 * 2 + 5))
+        self.assertLessEqual(m[0]["h"], 14)
+        self.assertLessEqual(abs(m[0]["cy"] - (30 + 24 * 2 + 5)), 2)
+
+    def test_letters_of_a_word_become_one_mark(self):
+        im = Image.new("RGB", (320, 220), (40, 40, 40))
+        d = ImageDraw.Draw(im)
+        for x in (140, 148, 156, 164):                                # letters 3 px apart
+            d.rectangle((x, 105, x + 4, 114), fill=(230, 230, 230))
+        m = find_marks(_png(im), aim=(160, 110))
+        self.assertEqual(len([x for x in m if 100 < x["cy"] < 120]), 1)
+        self.assertGreaterEqual(m[0]["w"], 28)

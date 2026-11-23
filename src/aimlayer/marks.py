@@ -23,16 +23,18 @@ def _load(png):
 def _components(mask, w, h):
     """Bounding boxes (x0, y0, x1, y1) of 8-connected True pixels in a flat mask."""
     seen = bytearray(w * h)
-    boxes = []
+    boxes = []                  # [x0, y0, x1, y1, pixel count]
     for start in range(w * h):
         if not mask[start] or seen[start]:
             continue
         stack = [start]
         seen[start] = 1
+        count = 0
         x0 = x1 = start % w
         y0 = y1 = start // w
         while stack:
             i = stack.pop()
+            count += 1
             x, y = i % w, i // w
             if x < x0:
                 x0 = x
@@ -54,7 +56,7 @@ def _components(mask, w, h):
                         if mask[j] and not seen[j]:
                             seen[j] = 1
                             stack.append(j)
-        boxes.append([x0, y0, x1, y1])
+        boxes.append([x0, y0, x1, y1, count])
     return boxes
 
 
@@ -82,12 +84,94 @@ def _merge(boxes, grow=GROW):
     return boxes
 
 
+WORD_GAP = 4             # letters of one word or label are at most this far apart ...
+WORD_H = 20              # ... and no taller than this (button frames are 22+ px) ...
+WORD_OVERLAP = 0.6       # ... and share most of their height (a baseline)
+
+
+def _join_words(boxes):
+    """Second pass after _merge: join letters that _merge left apart (\"scripts\" became three
+    boxes in a GTK file list, probe 2026-11-23). Only side-by-side boxes of text height are
+    joined, so a toolbar button's taller border pieces do not chain icons together."""
+    boxes = [list(b) for b in boxes]
+    changed = True
+    while changed:
+        changed = False
+        boxes.sort()
+        for i, a in enumerate(boxes):
+            for j in range(i + 1, len(boxes)):
+                b = boxes[j]
+                if b[0] - a[2] > WORD_GAP:
+                    break
+                ha, hb = a[3] - a[1] + 1, b[3] - b[1] + 1
+                if ha > WORD_H or hb > WORD_H:
+                    continue
+                ov = min(a[3], b[3]) - max(a[1], b[1]) + 1
+                if ov >= WORD_OVERLAP * min(ha, hb) and b[0] - a[2] <= WORD_GAP and a[0] - b[2] <= WORD_GAP:
+                    boxes[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+                    boxes.pop(j)
+                    changed = True
+                    break
+            if changed:
+                break
+    return boxes
+
+
 LINE_THIN, LINE_LONG = 3, 40
 
 
 def _line_or_panel(b):
     bw, bh = b[2] - b[0] + 1, b[3] - b[1] + 1
     return (min(bw, bh) <= LINE_THIN and max(bw, bh) > LINE_LONG) or bw > MAX_SIDE or bh > MAX_SIDE
+
+
+DASH_THIN, DASH_GAP = 2, 12  # pieces of a broken border line: this thin, at most this far apart
+                             # (letters touching the line cut it; text rows 24 px apart leave 14)
+
+
+def _drop_dashes(comps):
+    """Drop thin pieces that line up into a border LINE_LONG+ long. A window edge drawn as a
+    broken line chained a column of list labels into one box (GRC block tree, probe 2026-11-23)."""
+    drop = set()
+    for axis in (0, 1):                     # 0: vertical pieces (thin in x), 1: horizontal
+        lo, hi = (1, 3) if axis == 0 else (0, 2)
+        groups = {}
+        for i, c in enumerate(comps):
+            if c[2 + axis] - c[axis] + 1 <= DASH_THIN:
+                groups.setdefault(c[axis], []).append(i)
+        for key in list(groups):
+            idx = sorted(groups[key] + groups.get(key + 1, []), key=lambda i: comps[i][lo])
+            run, start, end = [], None, None
+            for i in idx + [None]:
+                c = comps[i] if i is not None else None
+                if c is not None and end is not None and c[lo] - end <= DASH_GAP:
+                    run.append(i); end = max(end, c[hi])
+                    continue
+                if run and end - start + 1 >= LINE_LONG:
+                    drop.update(run)
+                if c is not None:
+                    run, start, end = [i], c[lo], c[hi]
+    return [c for i, c in enumerate(comps) if i not in drop]
+
+
+HOLLOW_SIDE = 40         # a frame is at least this long on one side ...
+HOLLOW_FILL = 0.15       # ... and has edges on at most this share of its box
+
+
+def _drop_frames(comps):
+    """Drop outlines (a button group's border, a dialog edge) that enclose other components.
+    Merging works on boxes, so a frame's box swallows everything inside it: VLC's joined
+    toolbar buttons became one mark and a dialog's close button vanished into the dialog
+    (probe 2026-11-23). An empty frame (a blank text field) is kept: it is the target itself."""
+    out = []
+    for i, c in enumerate(comps):
+        bw, bh = c[2] - c[0] + 1, c[3] - c[1] + 1
+        if max(bw, bh) >= HOLLOW_SIDE and c[4] <= HOLLOW_FILL * bw * bh and any(
+                j != i and c[0] <= d[0] and d[2] <= c[2] and c[1] <= d[1] and d[3] <= c[3]
+                for j, d in enumerate(comps)):
+            continue
+        out.append(c[:4])
+    return out
 
 
 def find_marks(png, aim=None, limit=MAX_MARKS):
@@ -110,7 +194,7 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
     # swallow every button they touch into one box that is then dropped as too big (Calculator
     # keypad, 2026-11-22: no marks at all). Drop them, and anything already too big, first.
     comps = [b for b in _components(mask, w, h) if not _line_or_panel(b)]
-    boxes = _merge(comps)
+    boxes = _join_words(_merge(_drop_frames(_drop_dashes(comps))))
     cands = []
     for x0, y0, x1, y1 in boxes:
         bw, bh = x1 - x0 + 1, y1 - y0 + 1

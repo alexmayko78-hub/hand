@@ -196,3 +196,28 @@ Tasks: W1 by the owner (WorkBuddy check-in), T1-T10 by another AI from docs/24. 
   buttons (AT-SPI text did not commit), do's cleanup closing a menu or dialog the controller wanted
   when no expect was given, ambiguous duplicate nodes, plain `type` dropping Chinese and newlines.
 - Restored afterwards: Clocks alarms (empty again), clipboard, launchers of WorkBuddy and Upscayl.
+
+## Probe 2026-11-23: screenshot clicks on real apps (controller: kiro; not a measured run)
+Owner's question: without readable controls, does a screenshot click land on the target?
+Apps opened new: VLC 3.0.23 (XWayland, no AT-SPI tree), GNU Radio Companion (GTK3, drawn canvas),
+GNOME Characters (held out, used only after the fix). Tool: scripts/probe.py; evidence in
+~/.local/share/aimlayer-private/probe-20261123/ (44 log lines).
+- **Live clicks: 13 of 13 landed on the intended target**, checked by screenshot (VLC; pointer moved
+  away first so hover could not fake a state) or AT-SPI read-back (GRC, Characters). Targets 16-24 px:
+  VLC shuffle on/off, prev, Help menu, About, About close, volume 61 % and back to 0 %; GRC Variable
+  block, tree expander, Generate icon, Cancel; Characters Symbols, an emoji, dialog close.
+  One click per target; no second attempts were needed.
+- **The marks were the weak part, not the aim.** Before the fix, VLC's joined toolbar buttons gave no
+  clean mark for 8 of 9 buttons (one box per button group), and the About close button was inside a
+  177x123 box covering the dialog. Kiro had to measure x, y by hand for those, which is the
+  error-prone route (run G).
+- Fix in marks.py: drop frames that enclose other parts, drop broken border lines, join letters of
+  one word. Offline check on the saved screenshots, target centre inside a clean mark, aim offset 0 /
+  8 / 16 px:
+  VLC toolbar 1/9 -> 9/9, 8/72 -> 72/72, 7/72 -> 61/72; GRC menu 3/6 -> 6/6;
+  GRC block tree 1/10 -> 10/10; file list 7/8 -> 8/8. GRC toolbar and VLC menu were already fine.
+  These sets were also the ones used for tuning, so they overstate. The held-out live check is small
+  (Characters, 3 of 3 with mark 1).
+- Other findings: `launch` reported an error for VLC (gtk-launch timed out after 15 s) although VLC
+  had opened. For VLC (XWayland) click_in_zoom has no window signature, so a click on a window behind
+  is not detected there. VLC later exited by itself during the probe; the cause is not known.
