@@ -33,6 +33,9 @@ SPOT_PX = 15
 SAME_PX = 3
 MAX_QUIET_CLICKS = 2
 SETTLE_S = 0.5
+SLOW_WAITS = (0.5, 1.0)    # look again this much later when nothing changed yet (2 s in all):
+                           # Upscayl's file dialog took longer than 0.5 s and was counted as a
+                           # miss (probe 2026-11-23)
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
 PATCH = 48                 # side of the square around the click point that is compared on its own
 PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
@@ -227,25 +230,13 @@ class ZoomRoute:
             z["used"] = True
             before = self._signature()
             self._click(px, py, button)
-            self._sleep(SETTLE_S)
-            after_full = self._capture()
-            after_png, _ = self._crop(after_full, z["region"])
-            after = self._signature()
-            seen = []
-            tree_diff = None
-            cb, ca = _content(before), _content(after)
-            if cb is not None and ca is not None and cb != ca:
-                seen.append("atspi")
-                tree_diff = {"added": sorted(ca - cb)[:10], "removed": sorted(cb - ca)[:10]}
-            share = self._change(z["png"], after_png)
-            lx, ly = px - x0, py - y0
-            box = (max(0, lx - PATCH // 2), max(0, ly - PATCH // 2),
-                   min(w, lx + PATCH // 2), min(h, ly + PATCH // 2))
-            near = self._change(_crop_png(z["png"], box), _crop_png(after_png, box))
-            if share > PIXEL_CHANGE or near > PATCH_CHANGE:
-                seen.append("pixels")
-            elif self._change(z["screen"], screen_small(after_full)) > SCREEN_CHANGE:
-                seen.append("screen")          # something changed outside the zoom area
+            waited = 0.0
+            for wait in (SETTLE_S,) + SLOW_WAITS:
+                self._sleep(wait)
+                waited += wait
+                after_full, after_png, after, seen, tree_diff, share, near = self._look(z, before, px, py)
+                if seen:
+                    break
             changed = bool(seen)
             w_before, w_after = _window_of(before), _window_of(after)
             moved = bool(w_before and w_after and w_before.get("app") != w_after.get("app"))
@@ -259,7 +250,7 @@ class ZoomRoute:
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
                    "button": button, "clicked": [px, py], "mark": mark, "changed": changed, "change_seen_in": seen,
                    "pixels_changed": round(share, 4), "pixels_changed_near_click": round(near, 4),
-                   "quiet_clicks_here": n_quiet,
+                   "quiet_clicks_here": n_quiet, "waited_s": waited,
                    "counted_as_miss": not hit_target,
                    "verified": "none",
                    "after": {"png_base64": base64.b64encode(after_png).decode("ascii"),
@@ -277,6 +268,30 @@ class ZoomRoute:
                                       "(%s): it landed behind the target; counted as a miss"
                                       % w_after.get("app"))
             return out
+
+    def _look(self, z, before, px, py):
+        """Capture after a click and compare with the zoom: (full, crop, signature, seen, tree_diff,
+        share, near). seen lists where a change was found: atspi, pixels or screen."""
+        x0, y0, w, h = z["region"]
+        after_full = self._capture()
+        after_png, _ = self._crop(after_full, z["region"])
+        after = self._signature()
+        seen = []
+        tree_diff = None
+        cb, ca = _content(before), _content(after)
+        if cb is not None and ca is not None and cb != ca:
+            seen.append("atspi")
+            tree_diff = {"added": sorted(ca - cb)[:10], "removed": sorted(cb - ca)[:10]}
+        share = self._change(z["png"], after_png)
+        lx, ly = px - x0, py - y0
+        box = (max(0, lx - PATCH // 2), max(0, ly - PATCH // 2),
+               min(w, lx + PATCH // 2), min(h, ly + PATCH // 2))
+        near = self._change(_crop_png(z["png"], box), _crop_png(after_png, box))
+        if share > PIXEL_CHANGE or near > PATCH_CHANGE:
+            seen.append("pixels")
+        elif self._change(z["screen"], screen_small(after_full)) > SCREEN_CHANGE:
+            seen.append("screen")          # something changed outside the zoom area
+        return after_full, after_png, after, seen, tree_diff, share, near
 
     def _refuse(self, reason, detail, **extra):
         out = {"op": "click_in_zoom", "route": "refused", "acted": False, "reason": reason,

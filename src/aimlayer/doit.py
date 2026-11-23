@@ -211,7 +211,12 @@ class DoRoute:
             out["routes_tried"].append({"route": "screenshot", "outcome": "verified"})
             out.update(verified="atspi_state", observed=seen)
             return self._end(out, key, "done")
-        if steps:
+        if steps and expect is None:
+            # Without expect nobody can tell a mistake from the menu or dialog the controller
+            # wanted, so nothing is closed (Gate 3: do closed menus Muse had opened on purpose).
+            # The new things are listed so the controller can close them itself.
+            out["opened"] = [{k: st[k] for k in ("op", "app", "title", "why") if k in st} for st in steps]
+        elif steps:
             self._clean(out, steps, before, req, "screenshot click did not meet expect")
         out["routes_tried"].append({"route": "screenshot", "outcome": "not_verified" if expect is None
                                     else "missed", "observed": seen, "changed": c.get("changed")})

@@ -125,6 +125,18 @@ class AtspiBackend:
     def set_text(self, h, text):
         return bool(self.A.EditableText.set_text_contents(h, text))
 
+    def value(self, h):
+        """Current number of a spin button or slider (AT-SPI Value), or None."""
+        try:
+            if h.get_value_iface() is None:
+                return None
+            return float(self.A.Value.get_current_value(h))
+        except Exception:
+            return None
+
+    def set_value(self, h, v):
+        return bool(self.A.Value.set_current_value(h, float(v)))
+
     def same(self, a, b):
         return a == b
 
@@ -160,6 +172,8 @@ def node_line(n, with_ref=True):
         parts.append("label=" + _q(lab if len(lab) <= LABEL_MAX else lab[:LABEL_MAX] + "...", LABEL_MAX + 3))
     if n.get("text") is not None:
         parts.append("text=" + _q(n["text"]))
+    if n.get("value") is not None:
+        parts.append("value=" + _fmt_value(n["value"]))
     if n["actions"]:
         parts.append("actions=" + ",".join(n["actions"]))
     if n["states"]:
@@ -170,6 +184,9 @@ def node_line(n, with_ref=True):
 def _q(s, limit=TEXT_PREVIEW):
     s = s.replace("\n", " ")
     return '"' + (s if len(s) <= limit else s[:limit] + "...") + '"'
+
+
+X11_FRAMES = "mutter-x11-frames"
 
 
 def active_windows(be, app=None):
@@ -189,7 +206,11 @@ def active_windows(be, app=None):
             st = be.states(w)
             if "active" in st:
                 out.append((an, w, be.name(w), "showing" in st))
-    return out
+    # An X11 window's title bar is drawn by Mutter and listed as its own app, mutter-x11-frames,
+    # which claims ACTIVE next to the real app (VLC, 2026-11-23). It never takes keys. Keep it only
+    # when the X11 app itself has no tree, so there is still something to name.
+    real = [c for c in out if c[0] != X11_FRAMES]
+    return real if real else out
 
 
 def find_active_window(be, app=None):
@@ -261,9 +282,29 @@ def describe(be, h):
         acts = acts + ["menu"]
     if not acts and any(a in FOCUS_ACTIONS for a in all_acts):
         acts = ["focus"]                      # Qt buttons: press = focus + Enter (see _focus_press)
+    value = None
+    if role in VALUE_ROLES and hasattr(be, "value"):
+        value = be.value(h)
     return {"role": role, "name": be.name(h), "text": text, "actions": acts, "label": "",
-            "states": shown, "editable": ed,
+            "states": shown, "editable": ed, "value": value,
             "single_line": "single line" in states, "_states": states}
+
+
+# Spin buttons and sliders hold a number (AT-SPI Value). Writing their text does not commit it:
+# Clocks showed "59" while the alarm kept 51 (Gate 3, probe 2026-11-23). They are set through Value.
+VALUE_ROLES = ("spin button", "slider")
+
+
+def _number(text):
+    try:
+        v = float(text.strip())
+    except (ValueError, AttributeError):
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
+def _fmt_value(v):
+    return ("%d" % v) if v == int(v) else ("%g" % v)
 
 
 INTERACTIVE = ("button", "check", "radio", "menu item", "list item", "page tab", "link", "combo",
@@ -276,6 +317,8 @@ def _listed(d):
     panel a doDefault action; those are noise."""
     if d["name"] or d["text"] or d["label"] or "editable" in d["_states"]:
         return True
+    if d.get("value") is not None:
+        return True                        # unnamed sliders (VLC volume) are still settable
     return bool(d["actions"]) and any(k in d["role"] for k in INTERACTIVE)
 
 
@@ -459,7 +502,9 @@ class A11yRoute:
         if not cands:
             return self._fallback("not_found", snapshot=snap.id, window=snap.title)
         if len(cands) > 1:
-            return self._fallback("ambiguous", snapshot=snap.id, window=snap.title,
+            return self._fallback("ambiguous", "several elements match; call again with "
+                                  "\"ref\" set to the first word of the candidate you mean (e12)",
+                                  snapshot=snap.id, window=snap.title,
                                   candidates=[node_line(c) for c in cands[:10]])
         node = cands[0]
         return snap, node, snap.handles[node["ref"]]
@@ -496,6 +541,17 @@ class A11yRoute:
         else:
             if node["role"] == "password text":
                 return self._fallback("password_field", line)
+            if node.get("value") is not None:
+                num = _number(req["text"])
+                if num is None:
+                    return self._fallback("not_a_number", "this %s holds a number; give the number "
+                                          "as text" % node["role"], element=line)
+                ok = be.set_value(h, num)
+                out = {"route": "atspi", "acted": True, "action": "set_value", "element": line,
+                       "snapshot": snap.id, "window": snap.title, "call_returned": ok}
+                req = dict(req, expect=req.get("expect") or {"_self_value": num})
+                out.update(self._verify(req, action, snap, h, before, timeout))
+                return out
             if "editable" not in node["_states"]:
                 return self._fallback("not_editable", line)
             current = be.text(h) or ""
@@ -647,13 +703,17 @@ class A11yRoute:
 
     def check_expect(self, expect, app=None, timeout=DEFAULT_TIMEOUT_S):
         """(met, observed) for an expect that does not name a field (used after a screenshot click)."""
-        if "_self_text" in expect:
+        if "_self_text" in expect or "_self_value" in expect:
             raise A11yError("check_expect cannot check the text of a field")
         with self._lock:
             return self._poll(expect, None, None, app, timeout)
 
     def _check(self, expect, snap, h, app):
         be = self.be
+        if "_self_value" in expect:
+            be.refresh(h)
+            v = be.value(h)
+            return v is not None and abs(v - expect["_self_value"]) < 1e-6, {"value": v}
         if "_self_text" in expect:
             be.refresh(h)
             t = be.text(h)

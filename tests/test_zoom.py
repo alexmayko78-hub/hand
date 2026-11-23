@@ -283,3 +283,39 @@ class ZoomTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlowReactionTest(unittest.TestCase):
+    def test_a_slow_dialog_is_seen_and_not_counted_as_miss(self):
+        """Upscayl, 2026-11-23: its file dialog appeared later than 0.5 s and was called a miss."""
+        s = Screen()
+        t = {"now": 0.0, "clicked_at": None}
+        real_click = s.click
+
+        def click(x, y, button):
+            real_click(x, y, button)
+            s.dialog, t["clicked_at"] = False, t["now"]     # the dialog is not there yet
+
+        def capture():
+            if t["clicked_at"] is not None and t["now"] - t["clicked_at"] >= 1.0:
+                s.dialog = True                              # shows up after 1 s
+            return Screen.capture(s)
+
+        def sleep(sec):
+            t["now"] += sec
+
+        r = ZoomRoute(capture, click, None, clock=lambda: t["now"], sleep=sleep)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["changed"])
+        self.assertFalse(c["counted_as_miss"])
+        self.assertEqual(c["waited_s"], 1.0)
+
+    def test_no_reaction_still_a_miss_after_waiting_two_seconds(self):
+        s = Screen(reacts=False)
+        slept = []
+        r = ZoomRoute(s.capture, s.click, None, clock=lambda: 0.0, sleep=slept.append)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["counted_as_miss"])
+        self.assertEqual((sum(slept), c["waited_s"]), (2.0, 2.0))

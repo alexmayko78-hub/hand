@@ -23,6 +23,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
 7. v10: input action "do" (src/aimlayer/doit.py, copied as aimlayer_doit.py) with cleanup after
    mistakes (src/aimlayer/cleanup.py, copied as aimlayer_cleanup.py; log in
    ~/.local/state/muse-gui/mistakes.jsonl).
+8. v11: clipboard paste works again (wl-copy without pipes), plain `type` refuses instead of
+   dropping non-ASCII text, `launch` no longer waits on the launched app's pipes.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -466,6 +468,45 @@ V10_AUDIT_NEW = """    audit({k: v for k, v in ev.items() if v is not None})
                "refocused_first": bool(res.get("refocused_first"))})
     if res.get("route") == "fallback" and auto_shot"""
 
+# v11 (2026-11-23): wl-copy kept the captured pipes open (it forks to serve the clipboard), so
+# every paste timed out and plain `type` fell back to keys, which drop Chinese (probe: "苹果香蕉"
+# typed as ""). gtk-launch had the same pipe problem with VLC (launch reported an error after 15 s
+# although VLC had opened).
+V11_WL_OLD = """    proc = subprocess.run(["wl-copy", "--", text], capture_output=True, text=True, timeout=1.5)
+    if proc.returncode != 0:
+        raise HelperError(503, f"wl-copy failed: {(proc.stderr or '')[:160]}")
+"""
+V11_WL_NEW = """    # aimlayer v11: no pipes; the forked wl-copy would hold them open until the next copy
+    proc = subprocess.run(["wl-copy", "--", text], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, timeout=3)
+    if proc.returncode != 0:
+        raise HelperError(503, f"wl-copy failed (exit {proc.returncode})")
+"""
+V11_PASTE_OLD = """        ydotool(["key", *keys_to_ydotool(paste_keys)])
+        time.sleep(0.08)
+    finally:"""
+V11_PASTE_NEW = """        ydotool(["key", *keys_to_ydotool(paste_keys)])
+        time.sleep(0.5)        # aimlayer v11: the app reads the clipboard after the key; restoring sooner races it
+    finally:"""
+V11_FALLBACK_OLD = """                    if method == "paste":
+                        raise
+                    type_via_keys_ime_safe(text)"""
+V11_FALLBACK_NEW = """                    if method == "paste":
+                        raise
+                    if any(ord(c) > 126 for c in text):
+                        # aimlayer v11: keys cannot type this text; refuse instead of typing a part
+                        raise HelperError(503, "paste failed and keys cannot type non-ASCII text; "
+                                               "nothing typed (%s)" % paste_exc)
+                    type_via_keys_ime_safe(text)"""
+V11_LAUNCH_OLD = """    proc = subprocess.run(["gtk-launch", base], capture_output=True, text=True, timeout=15)"""
+V11_LAUNCH_NEW = """    # aimlayer v11: no pipes, own session; the launched app inherited them and run() waited 15 s
+    proc = subprocess.run(["gtk-launch", base], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, start_new_session=True, timeout=15)"""
+V11_GIO_OLD = """        proc = subprocess.run(["gio", "launch", str(path)], capture_output=True, text=True, timeout=15)"""
+V11_GIO_NEW = """        proc = subprocess.run(["gio", "launch", str(path)], stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              start_new_session=True, timeout=15)"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -500,6 +541,11 @@ EDITS = [
     ("do dispatch (v10)", V10_DISPATCH_OLD, V10_DISPATCH_NEW),
     ("do errors (v10)", V10_EXCEPT_OLD, V10_EXCEPT_NEW),
     ("do audit (v10)", V10_AUDIT_OLD, V10_AUDIT_NEW),
+    ("wl-copy without pipes (v11)", V11_WL_OLD, V11_WL_NEW),
+    ("paste restore delay (v11)", V11_PASTE_OLD, V11_PASTE_NEW),
+    ("no partial typing (v11)", V11_FALLBACK_OLD, V11_FALLBACK_NEW),
+    ("gtk-launch without pipes (v11)", V11_LAUNCH_OLD, V11_LAUNCH_NEW),
+    ("gio launch without pipes (v11)", V11_GIO_OLD, V11_GIO_NEW),
 ]
 
 

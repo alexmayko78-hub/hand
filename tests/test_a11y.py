@@ -85,6 +85,15 @@ class FakeBackend:
     def same(self, a, b):
         return a is b
 
+    def value(self, h):
+        return getattr(h, "value", None)
+
+    def set_value(self, h, v):
+        self.set_calls.append((h.name, v))
+        h.value = v
+        h.text = "%d" % v
+        return True
+
 
 def calculator(clock, delay=0.5):
     display = N("text", "", text="", editable=True, states={"editable", "single line"})
@@ -398,6 +407,57 @@ class A11yTest(unittest.TestCase):
         ok, seen = window_matches(self.be, "telegram")
         self.assertFalse(ok)
         self.assertEqual(seen["app"], "gnome-calculator")
+
+    def test_x11_title_bar_does_not_hide_the_real_app(self):
+        """VLC, 2026-11-23: Mutter's title bar for an X11 window is its own app and also ACTIVE."""
+        self.win.states.discard("active")
+        frames = N("application", "mutter-x11-frames", children=[N("frame", "VLC media player", states={"active"})])
+        vlc = N("application", "vlc", children=[N("frame", "VLC media player", states={"active"})])
+        self.be._apps.insert(1, ("mutter-x11-frames", frames))
+        self.be._apps.append(("vlc", vlc))
+        self.assertEqual(window_matches(self.be, "vlc"), (True, {"app": "vlc", "window": "VLC media player"}))
+        self.be._apps.pop()                                    # an X11 app without its own tree
+        ok, seen = window_matches(self.be, "vlc")
+        self.assertFalse(ok)
+        self.assertEqual(seen["app"], "mutter-x11-frames")
+
+    def test_spin_button_is_set_through_value_not_text(self):
+        """Clocks, Gate 3: writing "59" into the minutes text showed 59 but kept 51."""
+        spin = N("spin button", "Minutes", text="51", editable=True, states={"editable", "single line"})
+        spin.value = 51.0
+        self.win.children.append(spin)
+        self.assertIn('value=51', "\n".join(self.route.observe()["nodes"]))
+        r = self.route.act({"name": "Minutes", "action": "set_text", "text": "59"})
+        self.assertEqual((r["action"], r["verified"]), ("set_value", "atspi_state"))
+        self.assertEqual(spin.value, 59.0)
+        self.assertEqual(self.be.set_calls, [("Minutes", 59.0)])
+        r = self.route.act({"name": "Minutes", "action": "set_text", "text": "half past"})
+        self.assertEqual(r["reason"], "not_a_number")
+
+    def test_unnamed_slider_is_listed_with_its_value(self):
+        """VLC's volume slider has no name and no action, so observe used to hide it."""
+        vol = N("slider", "")
+        vol.value = 0.0
+        self.win.children.append(vol)
+        self.assertIn('slider "" value=0', "\n".join(self.route.observe()["nodes"]))
+
+    def test_spin_button_that_ignores_the_value_is_not_verified(self):
+        spin = N("spin button", "Minutes", text="51", editable=True, states={"editable", "single line"})
+        spin.value = 51.0
+        self.win.children.append(spin)
+        self.be.set_value = lambda h, v: True               # the app refuses the change
+        r = self.route.act({"name": "Minutes", "action": "set_text", "text": "59", "timeout_ms": 300})
+        self.assertEqual(r["verified"], "none")
+        self.assertEqual(r["observed"], {"value": 51.0})
+
+    def test_ambiguous_match_says_how_to_pick_one_and_the_ref_works(self):
+        self.win.children.append(N("panel", children=[N("push button", "7", actions=["click"])]))
+        r = self.route.act({"name": "7"})
+        self.assertEqual(r["reason"], "ambiguous")
+        self.assertIn("ref", r["detail"])
+        ref = r["candidates"][1].split()[0]
+        r2 = self.route.act({"ref": ref, "snapshot": r["snapshot"]})
+        self.assertEqual((r2["route"], r2["acted"]), ("atspi", True))
 
     def test_two_showing_active_windows_are_ambiguous(self):
         other = N("frame", "Other", states={"active"})

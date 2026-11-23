@@ -173,6 +173,24 @@ class TestDo(unittest.TestCase):
         r = Rig(a).r.do({"app": "calc", "name": "7"})
         self.assertEqual((r["result"], r["verified"]), ("not_verified", "none"))
 
+    def test_screenshot_click_without_expect_leaves_the_opened_menu(self):
+        """Gate 3: do closed a menu Muse had opened on purpose (no expect given)."""
+        menu = st()
+        menu["popups"] = {"calc|10|Calculator": ["File menu"]}
+        rig = Rig(FakeA11y([]), FakeZoom([MARK1]), states=[st(), st(), menu])
+        r = rig.r.do({"app": "calc", "near": NEAR})
+        self.assertEqual(r["result"], "not_verified")
+        self.assertEqual(rig.cleaned, [])
+        self.assertEqual(r["opened"][0]["op"], "esc")
+
+    def test_screenshot_click_with_unmet_expect_still_cleans_up(self):
+        menu = st()
+        menu["popups"] = {"calc|10|Calculator": ["File menu"]}
+        rig = Rig(FakeA11y([], checks=[(False, {})]), FakeZoom([MARK1]), states=[st(), st(), menu])
+        r = rig.r.do({"app": "calc", "near": NEAR, "expect": {"name": "Saved"}})
+        self.assertEqual(r["result"], "missed")
+        self.assertEqual(rig.cleaned[0][0], "esc")
+
     def test_point_only_targets_count_separately(self):
         r = Rig(FakeA11y([])).r
         k = r._key

@@ -221,3 +221,27 @@ GNOME Characters (held out, used only after the fix). Tool: scripts/probe.py; ev
 - Other findings: `launch` reported an error for VLC (gtk-launch timed out after 15 s) although VLC
   had opened. For VLC (XWayland) click_in_zoom has no window signature, so a click on a window behind
   is not detected there. VLC later exited by itself during the probe; the cause is not known.
+
+## Fixes after Gate 3 (2026-11-23, helper patch v11; controller for the checks: kiro)
+The Gate 3 score (7) belongs to the version before these fixes.
+- X11 apps: AT-SPI lists Mutter's title bar as app mutter-x11-frames, also ACTIVE, so the key guard
+  saw two active apps and refused every key for VLC and Upscayl (audit 2026-11-22, 16:52-17:06 UTC).
+  The title bar is now ignored when the real app has a tree. Live: key guard accepts "vlc".
+- Spin buttons and sliders: AT-SPI text writes changed only the shown text (Clocks minutes showed 59,
+  Value stayed 51; reproduced). They are now set through AT-SPI Value and read back by value. Live:
+  Clocks minutes 42 -> 7 read back; VLC volume 0 -> 50 % (screenshot) -> 0.
+- Plain `type`: wl-copy held the captured pipes, every paste timed out after 1.5 s and the key
+  fallback dropped Chinese. Reproduced in a probe window: "苹果香蕉" typed as "". After the fix, 4 of 4
+  strings (ASCII, Chinese, newlines, mixed) read back exactly. A failed paste with non-ASCII text now
+  types nothing and reports an error.
+- click_in_zoom looks again at 0.5, 1 and 2 s. Upscayl's file dialog opened later than 0.5 s and the
+  click was reported as a miss (probe).
+- do without expect no longer closes what the click opened; it lists it under "opened".
+- ambiguous matches say how to use the ref; a ref from the candidates works (unit test).
+- launch no longer waits 15 s on the app's pipes (VLC: 0.9 s, window found).
+- Upscayl run button: not reproduced. With the image loaded, one click_in_zoom on "Upscayl" made a
+  2560x1440 file in 6 s (file deleted afterwards). Why it did not run in Gate 3 is not known.
+- VLC slider fine-tuning (T6): the volume slider is now settable by value. The playback speed
+  control was not checked.
+- Side effect of these checks: Kiro overwrote the owner's clipboard twice (a wl-copy test with
+  "test123", then "x" from a paste test). The earlier clipboard content cannot be restored.
