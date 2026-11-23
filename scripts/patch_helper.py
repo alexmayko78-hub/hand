@@ -29,6 +29,9 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    menu is not switched to the Activities overview before a click.
 10. v13: ~/.config/muse-gui/mouse_only switch for mouse-only measured runs (only screenshot,
    zoom, click_in_zoom and marker keys; everything else refused and logged).
+11. v14: click_in_zoom rests the pointer on the target before its "before" picture (hover is not a
+   reaction), sees small reactions, flags covered targets; zoom gives your_point, shifted and a
+   clean image; bigger mark numbers.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -596,6 +599,38 @@ V13_OPS_NEW = """            op = request.get("op")
                 raise HelperError(409, "this run is mouse only: %s is refused" % op)
             if op == "screenshot":"""
 
+# v14 (2026-11-23): the pointer goes to the target before click_in_zoom's "before" picture, so a
+# hover highlight is not taken for the click's reaction; the click itself then does not re-home.
+V14_CLICK_OLD = """def _zoom_click(px, py, button):
+    lx, ly, _lw, _lh, scale = get_primary_logical_geometry()
+    scale = scale if scale > 0 else 1.0
+    ensure_pointer_synced(True)
+    ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=False)
+"""
+V14_CLICK_NEW = """_ZOOM_AT = {}
+
+
+def _zoom_move(px, py):
+    # aimlayer v14: re-home, then rest the pointer on the target
+    lx, ly, _lw, _lh, scale = get_primary_logical_geometry()
+    scale = scale if scale > 0 else 1.0
+    ensure_pointer_synced(True)
+    ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=False)
+    _ZOOM_AT["at"] = (px, py)
+
+
+def _zoom_click(px, py, button):
+    lx, ly, _lw, _lh, scale = get_primary_logical_geometry()
+    scale = scale if scale > 0 else 1.0
+    if _ZOOM_AT.pop("at", None) != (px, py):
+        ensure_pointer_synced(True)
+        ydotool_move_abs(int(round(px / scale + lx)), int(round(py / scale + ly)), smooth=False)
+"""
+V14_ROUTE_OLD = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True)"""
+V14_ROUTE_NEW = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True, move=_zoom_move)"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -640,6 +675,8 @@ EDITS = [
     ("mouse-only input (v13)", V13_INPUT_OLD, V13_INPUT_NEW),
     ("mouse-only tree diff (v13)", V13_TREE_OLD, V13_TREE_NEW),
     ("mouse-only ops (v13)", V13_OPS_OLD, V13_OPS_NEW),
+    ("zoom move before click (v14)", V14_CLICK_OLD, V14_CLICK_NEW),
+    ("zoom route move (v14)", V14_ROUTE_OLD, V14_ROUTE_NEW),
 ]
 
 

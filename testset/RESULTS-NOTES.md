@@ -300,3 +300,20 @@ docs/runs/25-Muse纯鼠标-M.md). Checks: files, clipboard, the saved flowgraph,
   edge are easy to misuse.
 - Restored: VLC and Upscayl settings, calculator mode, clipboard; test windows closed. The task files
   stay in ~/aimlayer-test (inbox, archive, 季报.pdf, aim_test.grc) as evidence.
+
+## Fixes after Gate 4 (2026-11-23 evening, helper v14; checks by kiro)
+Gate 4's scores (set O 4/5, set M 3/8) belong to v13.
+- click_in_zoom: small reactions count (12 changed px near the click or 30 in the zoom). Live: VLC
+  loop "all -> one" changed 0.64 % of the patch (old rule: miss), now a reaction; contrast slider
+  steps of 2 px (4.2 % of the patch, old rule: miss) now reactions, ddcutil read 22 -> 28, restored 22.
+- The "before" picture is taken just before the click with the pointer already on the target, so
+  hover highlights are not reactions (unit test). Calibration after the change: 6 of 6 points exact.
+- Up to 3 s of waiting for a reaction (was 2 s).
+- click_in_zoom accepts "app"; a click that reaches another app is a miss with a "covers the target"
+  warning (live in GRC, unit test).
+- zoom returns your_point and shifted (zooms clamped at the screen edge) and a clean image; mark
+  numbers are 13 px and placed beside their own box.
+- Not fixable here: the first click with a top-bar menu open only closes it; GRC shows nothing when an
+  output port is selected (still a "no reaction" click); the monitor ignores colour temperature in
+  its 4000 K preset.
+- Prompt rule added (docs/25): no other drives.

@@ -311,11 +311,63 @@ class SlowReactionTest(unittest.TestCase):
         self.assertFalse(c["counted_as_miss"])
         self.assertEqual(c["waited_s"], 1.0)
 
-    def test_no_reaction_still_a_miss_after_waiting_two_seconds(self):
+    def test_no_reaction_still_a_miss_after_waiting_three_seconds(self):
         s = Screen(reacts=False)
         slept = []
         r = ZoomRoute(s.capture, s.click, None, clock=lambda: 0.0, sleep=slept.append)
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
         self.assertTrue(c["counted_as_miss"])
-        self.assertEqual((sum(slept), c["waited_s"]), (2.0, 2.0))
+        self.assertEqual((sum(slept), c["waited_s"]), (3.0, 3.0))
+
+
+class SmallReactionTest(unittest.TestCase):
+    """Gate 4, 2026-11-23: reactions too small for the old share thresholds."""
+
+    def _route(self, capture, click, move=None, signature=None):
+        return ZoomRoute(capture, click, signature, clock=lambda: 0.0, sleep=lambda s: None, move=move)
+
+    def test_slider_handle_moving_two_pixels_is_a_reaction(self):
+        st = {"x": 1440}
+        def capture():
+            return png(box=(st["x"], 820, st["x"] + 7, 840))       # an 8x21 handle
+        def click(x, y, b):
+            st["x"] += 2
+        r = self._route(capture, click)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["changed"])
+        self.assertFalse(c["counted_as_miss"])
+
+    def test_hover_highlight_alone_is_not_a_reaction(self):
+        st = {"hover": False}
+        def capture():
+            return png(box=(1400, 800, 1500, 860) if st["hover"] else None)
+        def move(x, y):
+            st["hover"] = True                                      # the button lights up on hover
+        r = self._route(capture, lambda x, y, b: None, move=move)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertFalse(c["changed"])
+        self.assertTrue(c["counted_as_miss"])
+
+    def test_click_that_reaches_another_app_is_flagged_as_covered(self):
+        s = Screen()
+        def sig():
+            return frozenset(["app org.gnome.Nautilus", "window inbox"] if s.clicks else
+                             ["app org.gnome.Nautilus", "window inbox", "toplevel org.gnome.clocks|"])
+        r = self._route(s.capture, s.click, signature=sig)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110, "app": "clocks"})
+        self.assertTrue(c["counted_as_miss"])
+        self.assertIn("covers the target", c["warning"])
+
+    def test_zoom_at_the_screen_edge_says_where_the_point_is(self):
+        s = Screen()
+        r = self._route(s.capture, s.click)
+        z = r.zoom({"x": 8, "y": 700, "shot_width": 1280, "shot_height": 720})
+        self.assertTrue(z["shifted"])
+        self.assertEqual(z["your_point"], [16, 1400 - z["region"]["y"]])
+        z2 = r.zoom({"x": 640, "y": 360, "shot_width": 1280, "shot_height": 720})
+        self.assertFalse(z2["shifted"])
+        self.assertEqual(z2["your_point"], [160, 110])

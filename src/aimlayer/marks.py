@@ -214,20 +214,48 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
     return out
 
 
+TAG_FONT_PX = 13          # the old 6 px bitmap digits were misread 4 times in Gate 4 (2026-11-23)
+
+
+def _tag_font():
+    from PIL import ImageFont
+    try:
+        return ImageFont.load_default(size=TAG_FONT_PX)
+    except TypeError:                                   # Pillow < 10.1
+        return ImageFont.load_default()
+
+
 def draw_marks(png, marks):
-    """PNG of the image with a thin box and a number tag for each mark."""
+    """PNG of the image with a thin box and a readable number tag for each mark. A tag goes above
+    its box, or to its left or right when that place is taken by an earlier tag."""
     from PIL import ImageDraw
     im = _load(png)
     d = ImageDraw.Draw(im)
+    font = _tag_font()
+    placed = []
     for m in marks:
         x0, y0, x1, y1 = m["x"] - 1, m["y"] - 1, m["x"] + m["w"], m["y"] + m["h"]
         d.rectangle((x0, y0, x1, y1), outline=(255, 0, 255))
+    for m in marks:
+        x0, y0, x1, y1 = m["x"] - 1, m["y"] - 1, m["x"] + m["w"], m["y"] + m["h"]
         tag = str(m["n"])
-        tw = 6 * len(tag) + 3
-        tx = max(0, min(x0, im.size[0] - tw))
-        ty = y0 - 11 if y0 >= 11 else min(y1 + 1, im.size[1] - 11)
-        d.rectangle((tx, ty, tx + tw, ty + 10), fill=(255, 0, 255))
-        d.text((tx + 2, ty - 1), tag, fill=(255, 255, 255))
+        l, t, r, b = d.textbbox((0, 0), tag, font=font)
+        tw, th = r - l + 4, b - t + 3
+        W, H = im.size
+        above = y0 - th if y0 >= th else min(y1 + 1, H - th)
+        mid = max(0, min((y0 + y1 - th) // 2, H - th))
+        spots = [(max(0, min(x0, W - tw)), above),          # above the box, left aligned
+                 (max(0, x0 - tw), mid),                    # left of the box
+                 (min(W - tw, x1 + 1), mid)]                # right of the box
+        tx, ty = spots[0]
+        for cand in spots:              # a tag next to its own box, never pushed onto another row
+            if not any(cand[0] < px1 and px0 < cand[0] + tw and cand[1] < py1 and py0 < cand[1] + th
+                       for px0, py0, px1, py1 in placed):
+                tx, ty = cand
+                break
+        placed.append((tx, ty, tx + tw, ty + th))
+        d.rectangle((tx, ty, tx + tw - 1, ty + th - 1), fill=(255, 0, 255))
+        d.text((tx + 2 - l, ty + 1 - t), tag, fill=(255, 255, 255), font=font)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
