@@ -382,14 +382,11 @@ def check(run_id, which):
 
 
 def grc_links(path=None):
-    """[(src block, dst block)] from the saved flowgraph."""
+    """[(src block, dst block)] from a saved flowgraph (YAML; GRC writes flow or block style)."""
+    import yaml
     p = Path(path or TEST / "aim_test.grc")
-    out = []
-    for line in p.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"\s*-\s*\[\s*([\w]+)\s*,\s*'?\d+'?\s*,\s*([\w]+)\s*,\s*'?\d+'?\s*\]", line)
-        if m:
-            out.append((m.group(1), m.group(2)))
-    return out
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return [(c[0], c[2]) for c in data.get("connections") or [] if len(c) >= 4]
 
 
 # ---------------------------------------------------------------- restore
