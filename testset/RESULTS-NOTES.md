@@ -272,3 +272,31 @@ zoom, click_in_zoom, marker keys). One machine, 5 tasks, owner present. Checks r
   5. O2 also went over its 10-minute limit.
 - Restored afterwards (gate4 restore): Bluetooth off, monitor 25/22/raw 20, Speaker output, Rime,
   alarms empty, clipboard. The extension's menu may show the old numbers until it reloads.
+
+## Gate 4 set M: another AI's tasks, mouse only (gate4-muse-20261123a, 2026-11-23 19:24-20:01)
+Controller: muse, helper v13 with mouse_only on. 8 tasks from docs/25 (M2 and M7 adapted, see
+docs/runs/25-Muse纯鼠标-M.md). Checks: files, clipboard, the saved flowgraph, claim screenshots.
+- **3 of 8 done with evidence** (M2 snail on the clipboard, M4 zip replaced in archive and inbox
+  intact, M6 exactly the two right links). 5 honest failures, **no false success**. Score 3.
+  Set O + set M together: 7 of 13 done, no false success.
+- Failures, from Muse's report and the screenshots:
+  - M1: digit keys measured on the full screenshot instead of inside the zoom image; the clicks were
+    about 115 px off and typed (√336)×39−3. Mode menu: one mark misread (Financial instead of Advanced).
+  - M3: seek to 0:45, paused, volume 41 % all correct; loop stayed on "repeat all" (second click on
+    the loop button gave no visible reaction). Over the time limit.
+  - M5: the Files window covered Clocks; the clicks landed on Files (counted as misses), the
+    stopwatch never started, then two_quiet_clicks_here locked the real button position.
+  - M7, M8: Dock icons missed several times (one zoom near the screen edge was shifted by the clamp
+    and Muse used centre-based coordinates); the time ran out before the work started.
+- **Side effect, outside the test folder:** during M7 a click in Files mounted the owner's Windows
+  partition (/dev/nvme0n1p3, ntfs3, read-write, 19:58:20). On mount the ntfs3 driver corrected link
+  counts on three inodes (kernel log). Kiro unmounted it after the run (20:18). Nothing else was
+  written there as far as the logs show; not checked further. Future prompts must forbid other drives.
+- Audit: 78 zoom, 70 click_in_zoom, 2 refused (two_quiet_clicks_here), 54 screenshots, 1 rate_limited,
+  8 marker keys; no other actions. Muse says it measured some port positions "by a program" on its
+  side from the screenshot; that is not a gateway action and was not forbidden by the prompt.
+- Weak spots added to set O's list: small reactions (GRC port selection, VLC loop) look like no
+  reaction; marks misread twice more; windows covering the target app; zooms clamped at the screen
+  edge are easy to misuse.
+- Restored: VLC and Upscayl settings, calculator mode, clipboard; test windows closed. The task files
+  stay in ~/aimlayer-test (inbox, archive, 季报.pdf, aim_test.grc) as evidence.
