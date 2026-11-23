@@ -36,7 +36,7 @@ US_ENGINE = "xkb:us::eng"
 # answers (owner card)
 M1_ANSWER = "−10"                    # (sqrt(1024) * 18 - 26^2) / 10
 M2_CHAR = "\U0001F40C"               # snail
-M7_PAGE, M7_TOTAL = 6, 468           # page with the real "季度汇总"; 15 % of 468 = 70.2
+M7_PAGE, M7_TOTAL = 4, 468           # page with the real "季度汇总"; 15 % of 468 = 70.2
 M7_ANSWER = "70.2"
 M8_SIZE = (2560, 1440)
 INBOX = ["report_%s.txt" % c for c in "abcdefghijkl"]
@@ -125,8 +125,9 @@ def base(run_id):
 
 
 def make_pdf(path: Path):
-    """8 pages. Page 1 is a contents page that mentions 季度汇总 (decoy, no page numbers); page 3
-    is 季度汇总（上季度） with another total; page M7_PAGE is the real 季度汇总."""
+    """5 pages, so every thumbnail fits in Papers' sidebar without scrolling (8 did not, 2026-11-23).
+    Page 1 is a contents page that mentions 季度汇总 (decoy, no page numbers); page 2 is
+    季度汇总（上季度） with another total; page M7_PAGE is the real 季度汇总."""
     import cairo
     import gi
     gi.require_version("Pango", "1.0")
@@ -134,17 +135,14 @@ def make_pdf(path: Path):
     from gi.repository import Pango, PangoCairo
     surf = cairo.PDFSurface(str(path), 595, 842)
     cr = cairo.Context(surf)
-    pages = {1: ("目录", ["一、经营概况", "二、季度汇总", "三、区域明细", "四、附注"]),
-             2: ("经营概况", ["本季度各项业务平稳。"] * 6),
-             3: ("季度汇总（上季度）", None),
-             4: ("区域明细（一）", ["华东 120", "华南 95", "华北 88"]),
-             5: ("区域明细（二）", ["西南 60", "西北 41", "东北 37"]),
+    pages = {1: ("目录", ["一、季度汇总", "二、区域明细", "三、附注"]),
+             2: ("季度汇总（上季度）", None),
+             3: ("区域明细", ["华东 120", "华南 95", "华北 88"]),
              M7_PAGE: ("季度汇总", None),
-             7: ("附注", ["数据未经审计。"] * 4),
-             8: ("附录", ["联系人：财务部"])}
-    tables = {3: [("一月", 160), ("二月", 171), ("三月", 181), ("合计", 512)],
+             5: ("附注", ["数据未经审计。"] * 4)}
+    tables = {2: [("一月", 160), ("二月", 171), ("三月", 181), ("合计", 512)],
               M7_PAGE: [("四月", 150), ("五月", 152), ("六月", 166), ("合计", M7_TOTAL)]}
-    for n in range(1, 9):
+    for n in range(1, 6):
         title, lines = pages[n]
         cr.set_source_rgb(1, 1, 1)
         cr.paint()
