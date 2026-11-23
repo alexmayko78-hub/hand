@@ -25,6 +25,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    ~/.local/state/muse-gui/mistakes.jsonl).
 8. v11: clipboard paste works again (wl-copy without pipes), plain `type` refuses instead of
    dropping non-ASCII text, `launch` no longer waits on the launched app's pipes.
+9. v12: the pointer is re-homed in the bottom-right corner (single monitor), so an open top-bar
+   menu is not switched to the Activities overview before a click.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -507,6 +509,53 @@ V11_GIO_NEW = """        proc = subprocess.run(["gio", "launch", str(path)], std
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               start_new_session=True, timeout=15)"""
 
+# v12 (2026-11-23): the pointer was re-homed in the top-left corner before every click. With a
+# top-bar menu open (Quick Settings), GNOME switches menus on hover, so the pointer resting on
+# the Activities button opened the overview and the click landed there (reproduced twice). With a
+# single monitor the pointer is re-homed in the bottom-right corner instead, where the top bar is not.
+V12_SYNC_OLD = """        for _ in range(3):
+            try:
+                ydotool(["mousemove", "--", "-6000", "-6000"], timeout=5.0)
+            except Exception:
+                break
+        time.sleep(0.05)
+        _POINTER_SYNC["x"] = 0
+        _POINTER_SYNC["y"] = 0
+        _POINTER_SYNC["at"] = time.monotonic()"""
+V12_SYNC_NEW = """        corner = _home_corner()      # aimlayer v12: away from the top bar
+        step = "6000" if corner else "-6000"
+        for _ in range(3):
+            try:
+                ydotool(["mousemove", "--", step, step], timeout=5.0)
+            except Exception:
+                break
+        time.sleep(0.05)
+        _POINTER_SYNC["x"] = corner[0] if corner else 0
+        _POINTER_SYNC["y"] = corner[1] if corner else 0
+        _POINTER_SYNC["at"] = time.monotonic()
+
+
+def _home_corner():
+    \"\"\"(x, y) of the bottom-right logical pixel when exactly one monitor is on, else None
+    (then the top-left corner is used as before).\"\"\"
+    try:
+        import gi
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        proxy = Gio.DBusProxy.new_sync(bus, Gio.DBusProxyFlags.NONE, None,
+                                       "org.gnome.Mutter.DisplayConfig",
+                                       "/org/gnome/Mutter/DisplayConfig",
+                                       "org.gnome.Mutter.DisplayConfig", None)
+        res = proxy.call_sync("GetCurrentState", None, Gio.DBusCallFlags.NONE, 5000, None)
+        _serial, _monitors, logical, _props = res.unpack()
+        if len(logical) != 1:
+            return None
+        lx, ly, lw, lh, _scale = get_primary_logical_geometry()
+        return int(lx + lw - 1), int(ly + lh - 1)
+    except Exception:
+        return None"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -546,6 +595,7 @@ EDITS = [
     ("no partial typing (v11)", V11_FALLBACK_OLD, V11_FALLBACK_NEW),
     ("gtk-launch without pipes (v11)", V11_LAUNCH_OLD, V11_LAUNCH_NEW),
     ("gio launch without pipes (v11)", V11_GIO_OLD, V11_GIO_NEW),
+    ("re-home away from the top bar (v12)", V12_SYNC_OLD, V12_SYNC_NEW),
 ]
 
 
