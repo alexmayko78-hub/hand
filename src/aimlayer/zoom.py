@@ -45,7 +45,16 @@ CONFIRM_PX = 20            # targets smaller than this (mark box) need a confirm
                            # as do points outside every mark and second attempts (Gate 4: misread
                            # marks and points measured on the full screenshot, 2026-11-23)
 CLOSEUP_HALF, CLOSEUP_SCALE = 24, 4
-AIM_SLACK = 6              # px around a mark within which the zoom's own aim still counts as "at" it
+AIM_SLACK = 16             # px around a mark within which the zoom's own aim still counts as "at" it;
+                           # 6 px sent 17 of 35 Gate 6 previews for one-line text rows whose aim was
+                           # a few px above or below (v19). A wrong row in a list is caught by the
+                           # look-alike rule below instead.
+LOOKALIKE_PX = 3           # marks of the same height (this close) ...
+LOOKALIKE_ALIGN = 6        # ... with left edges (rows) or centre lines (icon rows) this close ...
+LOOKALIKE_GAP = 3.0        # ... and no farther than this many box heights/widths apart are look-alikes:
+                           # menu rows, list rows, a row of round buttons. Clicking the neighbour is
+                           # the easy mistake there (Restart instead of Power Off), so it is previewed.
+SHOT_SCALES = (0.25, 1.0)  # allowed range for the screenshot attached to a click ("shot")
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
 PATCH = 48                 # side of the square around the click point that is compared on its own
 PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
@@ -131,6 +140,23 @@ def _closeup(png, x, y, half=CLOSEUP_HALF, scale=CLOSEUP_SCALE):
     return _image_to_png(c)
 
 
+def _lookalikes(box, marks):
+    """Other marks that look like box and sit next to it: rows of a menu or list (same height, left
+    edges aligned, stacked) or a row of buttons (same size, centres on one line)."""
+    out = []
+    for m in marks:
+        if m is box or m.get("n") == box.get("n") or abs(m["h"] - box["h"]) > LOOKALIKE_PX:
+            continue
+        bcx, bcy = box["x"] + box["w"] / 2.0, box["y"] + box["h"] / 2.0
+        mcx, mcy = m["x"] + m["w"] / 2.0, m["y"] + m["h"] / 2.0
+        rows = abs(m["x"] - box["x"]) <= LOOKALIKE_ALIGN and 0 < abs(mcy - bcy) <= LOOKALIKE_GAP * max(box["h"], m["h"])
+        icons = (abs(m["w"] - box["w"]) <= LOOKALIKE_PX and abs(mcy - bcy) <= LOOKALIKE_ALIGN
+                 and 0 < abs(mcx - bcx) <= LOOKALIKE_GAP * box["w"])
+        if rows or icons:
+            out.append(m)
+    return out
+
+
 def clamp_region(cx, cy, w, h, pw, ph):
     w, h = min(w, pw), min(h, ph)
     x = int(round(cx - w / 2.0))
@@ -164,12 +190,14 @@ def _content(signature):
 
 class ZoomRoute:
     def __init__(self, capture, click, signature=None, clock=time.monotonic, sleep=time.sleep,
-                 change=pixel_change, resyncs=False, move=None):
+                 change=pixel_change, resyncs=False, move=None, park=None):
         """resyncs: the click function re-homes the pointer before every click, so a miss at a
         correctly measured point can be landing noise; one retry at the same point is then
         allowed (the two-misses-per-spot cap still holds)."""
         self._resyncs = resyncs
         self._move = move          # optional: put the pointer on the point before the "before" picture
+        self._park = park          # optional: move the pointer out of the way after the click, so its
+                                   # tooltip does not cover the next target (v19)
         self._capture = capture
         self._click = click
         self._signature = signature or (lambda: None)
@@ -219,7 +247,10 @@ class ZoomRoute:
             while len(self._order) > KEEP_ZOOMS:
                 self._zooms.pop(self._order.pop(0), None)
             shown = _marks.draw_marks(png, found) if found else png
-            extra = {"clean_png_base64": base64.b64encode(png).decode("ascii")} if found else {}
+            # the same image without boxes only when asked for: Muse rarely needs it, and every
+            # image costs the controller time and tokens (v19)
+            extra = {"clean_png_base64": base64.b64encode(png).decode("ascii")} \
+                if found and req.get("clean") is True else {}
             return dict(extra, **{"op": "zoom", "route": "screenshot", "zoom": zid,
                     "region": {"x": x, "y": y, "w": rw, "h": rh},
                     "physical_width": pw, "physical_height": ph,
@@ -228,7 +259,7 @@ class ZoomRoute:
                     "your_point": [int(round(cx - x)), int(round(cy - y))],
                     "shifted": abs(cx - x - rw / 2.0) > 1 or abs(cy - y - rh / 2.0) > 1,
                     "note": ("numbered boxes are candidate targets, nearest to your point first "
-                             "(clean_png_base64 is the same image without boxes); "
+                             "(ask with \"clean\": true for the same image without boxes); "
                              "call click_in_zoom with {\"mark\": n} for the one that is your target, "
                              "or with x, y if none fits") if found else
                             "measure the target centre in this image's pixels and call click_in_zoom"})
@@ -246,10 +277,17 @@ class ZoomRoute:
                 return self._refuse("nothing_to_confirm", "no preview is waiting for this zoom; "
                                     "call click_in_zoom with mark or x, y first")
             req = dict(req, x=pend["x"], y=pend["y"], button=pend["button"],
-                       app=req.get("app") or pend.get("app"), _mark=pend.get("mark"))
+                       app=req.get("app") or pend.get("app"), _mark=pend.get("mark"),
+                       shot=req.get("shot", pend.get("shot")))
             req.pop("mark", None)
             confirmed = True
         button = req.get("button", "left")
+        shot = req.get("shot")
+        if shot is True:
+            shot = 0.5
+        if shot not in (None, False) and (type(shot) not in (int, float)
+                                          or not SHOT_SCALES[0] <= shot <= SHOT_SCALES[1]):
+            raise ZoomError("shot must be true or a scale %.2f..%.2f" % SHOT_SCALES)
         if button not in BUTTONS:
             raise ZoomError("button must be left|right|double")
         mark = req.get("mark")
@@ -288,19 +326,23 @@ class ZoomRoute:
             why = None if confirmed else self._why_confirm(z, req, mark, spot)
             if why:
                 z["pending"] = {"x": req["x"], "y": req["y"], "button": button, "app": req.get("app"),
-                                "mark": mark}
+                                "mark": mark, "shot": req.get("shot")}
                 lx, ly = int(round(req["x"])), int(round(req["y"]))
                 tb = self._box_at(z, req, mark)
-                return {"op": "click_in_zoom", "route": "screenshot", "acted": False,
+                # the 4x closeup only where pixels matter: small targets and second tries (v19)
+                close = why in ("small_target", "second_attempt") or req.get("closeup") is True
+                out = {"op": "click_in_zoom", "route": "screenshot", "acted": False,
                         "result": "needs_confirm", "reason": why, "zoom": zid, "mark": mark,
                         "target_box": [tb["w"], tb["h"]] if tb else None,
                         "would_click": [px, py], "point_in_zoom": [lx, ly],
                         "preview_png_base64": base64.b64encode(_crosshair(z["png"], lx, ly)).decode("ascii"),
-                        "closeup_png_base64": base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii"),
-                        "note": ("nothing was clicked. The red cross shows where the click would land "
-                                 "(closeup: %dx enlarged). If it is on the target, call click_in_zoom "
-                                 "with {\"zoom\": \"%s\", \"confirm\": true}; if not, send a corrected "
-                                 "mark or x, y for the same zoom" % (CLOSEUP_SCALE, zid))}
+                        "note": ("nothing was clicked. The red cross shows where the click would land%s. "
+                                 "If it is on the target, call click_in_zoom with {\"zoom\": \"%s\", "
+                                 "\"confirm\": true}; if not, send a corrected mark or x, y for the same "
+                                 "zoom" % (" (closeup: %dx enlarged)" % CLOSEUP_SCALE if close else "", zid))}
+                if close:
+                    out["closeup_png_base64"] = base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii")
+                return out
             z.pop("pending", None)
             z["used"] = True
             # The "before" picture is taken just before the click, with the pointer already on the
@@ -368,7 +410,29 @@ class ZoomRoute:
                     out["warning"] = ("the click went to %s, not to %s: another window probably "
                                       "covers the target; counted as a miss. Bring %s to the front "
                                       "first" % (w_after.get("app"), want, want))
+            if self._park is not None:
+                self._park()
+                out["pointer_parked"] = True
+            if shot:
+                # the next look comes with this answer, saving the controller one call (v19)
+                out["shot"] = self._shot(shot)
+                if hit_target:            # the whole screen shows the result; keep only the cross
+                    out["after"].pop("png_base64")
+                    out["note"] = ("changed means the window reacted, not that the right thing "
+                                   "happened; shot is the whole screen after the click (the click "
+                                   "landed at clicked, after.cross_at inside after.region)")
             return out
+
+    def _shot(self, scale):
+        from PIL import Image
+        self._sleep(HOVER_S)                     # let a tooltip that was showing fade out
+        im = _png_to_image(self._capture())
+        pw, ph = im.size
+        w, h = max(1, int(round(pw * scale))), max(1, int(round(ph * scale)))
+        if (w, h) != (pw, ph):
+            im = im.resize((w, h), Image.LANCZOS)
+        return {"png_base64": base64.b64encode(_image_to_png(im)).decode("ascii"), "width": w, "height": h,
+                "physical_width": pw, "physical_height": ph}
 
     def _look(self, z, before, px, py):
         """Capture after a click and compare with the zoom: (full, crop, signature, seen, tree_diff,
@@ -421,6 +485,10 @@ class ZoomRoute:
             return "mark_away_from_your_point"
         if max(box["w"], box["h"]) < CONFIRM_PX:
             return "small_target"
+        if req.get("preview") is True:
+            return "asked"
+        if _lookalikes(box, z["marks"].values()):
+            return "lookalike_neighbours"
         return None
 
     def _refuse(self, reason, detail, **extra):

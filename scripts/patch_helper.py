@@ -33,6 +33,7 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    reaction), sees small reactions, flags covered targets; zoom gives your_point, shifted and a
    clean image; bigger mark numbers.
 12. v16: a click_detail audit line per click_in_zoom (target size, preview reason, miss).
+13. v19: the pointer is parked in the bottom-right corner after every click_in_zoom.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -645,6 +646,21 @@ V16_AUDIT_NEW = """    audit({k: v for k, v in ev.items() if v is not None})
                "would_click": res.get("would_click"), "zoom": res.get("zoom")})
     if kind == "do":"""
 
+# v19 (2026-11-24): after every click_in_zoom the pointer goes back to the bottom-right corner, so
+# its tooltip does not cover the next target; click_detail records whether a shot came along.
+V19_ROUTE_OLD = V14_ROUTE_NEW
+V19_ROUTE_NEW = """def _zoom_park():
+    # aimlayer v19: pointer out of the way after the click (tooltips covered targets)
+    _ZOOM_AT.pop("at", None)
+    ensure_pointer_synced(True)
+
+
+_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True, move=_zoom_move, park=_zoom_park)"""
+V19_AUDIT_OLD = """               "would_click": res.get("would_click"), "zoom": res.get("zoom")})"""
+V19_AUDIT_NEW = """               "would_click": res.get("would_click"), "zoom": res.get("zoom"),
+               "shot": bool(res.get("shot"))})"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -692,6 +708,8 @@ EDITS = [
     ("zoom move before click (v14)", V14_CLICK_OLD, V14_CLICK_NEW),
     ("zoom route move (v14)", V14_ROUTE_OLD, V14_ROUTE_NEW),
     ("click detail audit (v16)", V16_AUDIT_OLD, V16_AUDIT_NEW),
+    ("park pointer after click (v19)", V19_ROUTE_OLD, V19_ROUTE_NEW),
+    ("click detail shot (v19)", V19_AUDIT_OLD, V19_AUDIT_NEW),
 ]
 
 

@@ -517,3 +517,98 @@ class ShellClickTest(unittest.TestCase):
         t["now"] = 601.0
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         self.assertTrue(cz(r, {"zoom": z["zoom"], "x": 163, "y": 110})["acted"])
+
+
+def rows_png(rows, size=(2560, 1440)):
+    """Grey text-like bars: rows is a list of (x, y, w, h) boxes in physical pixels."""
+    im = Image.new("RGB", size, (60, 60, 60))
+    d = ImageDraw.Draw(im)
+    for x, y, w, h in rows:
+        d.rectangle((x, y, x + w - 1, y + h - 1), fill=(230, 230, 230))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+class V19Test(unittest.TestCase):
+    """v19: fewer and smaller images per click, previews for look-alike rows, pointer parked,
+    optional screenshot with the click answer."""
+
+    def _route(self, cap, **kw):
+        self.clicks = []
+        return ZoomRoute(cap, lambda x, y, b: self.clicks.append((x, y)), None, clock=lambda: 0.0,
+                         sleep=lambda x: None, **kw)
+
+    def test_clean_image_only_when_asked(self):
+        r = self._route(lambda: png(box=(1400, 800, 1499, 859)))
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertTrue(z["marks"])
+        self.assertNotIn("clean_png_base64", z)
+        z2 = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720, "clean": True})
+        self.assertIn("clean_png_base64", z2)
+
+    def test_closeup_only_for_small_targets(self):
+        r = self._route(lambda: png())
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        p = r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertEqual(p["reason"], "point_not_in_a_mark")
+        self.assertIn("preview_png_base64", p)
+        self.assertNotIn("closeup_png_base64", p)
+
+    def test_lookalike_menu_rows_need_a_preview(self):
+        # three menu rows 14 px high, 36 px apart, left-aligned (GNOME's Suspend / Restart / Power Off)
+        rows = [(1400, 790, 60, 14), (1400, 826, 70, 14), (1400, 862, 80, 14)]
+        r = self._route(lambda: rows_png(rows))
+        z = r.zoom({"x": 720, "y": 434, "shot_width": 1280, "shot_height": 720})   # aim on the last row
+        m = [m for m in z["marks"] if m["cy"] + z["region"]["y"] > 862][0]
+        p = r.click_in_zoom({"zoom": z["zoom"], "mark": m["n"]})
+        self.assertEqual(p["reason"], "lookalike_neighbours")
+        self.assertEqual(self.clicks, [])
+
+    def test_a_lone_big_button_still_clicks_directly_and_preview_can_be_asked(self):
+        r = self._route(lambda: png(box=(1400, 800, 1499, 859)))
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        p = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "preview": True})
+        self.assertEqual(p["reason"], "asked")
+        c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertTrue(c["acted"])
+
+    def test_aim_a_few_pixels_off_a_text_row_is_not_mark_away(self):
+        r = self._route(lambda: rows_png([(1400, 830, 120, 12)]))
+        z = r.zoom({"x": 730, "y": 409, "shot_width": 1280, "shot_height": 720})   # 12 px above the row
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"]})
+        self.assertTrue(c["acted"])
+
+    def test_pointer_is_parked_and_shot_comes_with_the_answer(self):
+        state = {"on": False, "parked": 0}
+        cap = lambda: png(box=(1300, 700, 1600, 900) if state["on"] else (1400, 800, 1499, 859))
+        r = ZoomRoute(cap, lambda x, y, b: state.update(on=True), None, clock=lambda: 0.0,
+                      sleep=lambda x: None, park=lambda: state.update(parked=state["parked"] + 1))
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "shot": True})
+        self.assertFalse(c["counted_as_miss"])
+        self.assertEqual(state["parked"], 1)
+        self.assertEqual((c["shot"]["width"], c["shot"]["height"]), (1280, 720))
+        self.assertNotIn("png_base64", c["after"])          # the shot shows it; cross_at stays
+        self.assertIn("cross_at", c["after"])
+
+    def test_a_miss_keeps_the_after_image_even_with_a_shot(self):
+        r = self._route(lambda: png(box=(1400, 800, 1499, 859)))
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "shot": 0.25})
+        self.assertTrue(c["counted_as_miss"])
+        self.assertIn("png_base64", c["after"])
+        self.assertEqual(c["shot"]["width"], 640)
+
+    def test_shot_given_with_the_first_request_survives_the_preview(self):
+        r = self._route(lambda: png())
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110, "shot": True})
+        c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertIn("shot", c)
+
+    def test_bad_shot_scale(self):
+        r = self._route(lambda: png())
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        with self.assertRaises(ZoomError):
+            r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110, "shot": 3})

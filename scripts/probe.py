@@ -75,15 +75,25 @@ def click(zid, kind, *v):
     a = {"type": "click_in_zoom", "zoom": zid}
     if kind == "mark":
         a["mark"] = int(v[0])
+    elif kind == "confirm":
+        a["confirm"] = True
+        v = ()
     else:
         a["x"], a["y"] = int(v[0]), int(v[1])
     if len(v) > (1 if kind == "mark" else 2):
         a["button"] = v[-1]
+    if os.environ.get("PROBE_SHOT"):
+        a["shot"] = True
     r = one(a)
     n = _n()
+    if "shot" in r:
+        r["shot_img"] = _save("%03d-shot-%s.png" % (n, zid), r.pop("shot")["png_base64"])
     after = r.pop("after", None)
-    if after:
+    if after and "png_base64" in after:
         r["after_img"] = _save("%03d-after-%s.png" % (n, zid), after["png_base64"])
+    for k in ("preview_png_base64", "closeup_png_base64"):
+        if k in r:
+            r[k[:-11]] = _save("%03d-%s-%s.png" % (n, k[:-11], zid), r.pop(k))
     _log({"step": "click", "n": n, "req": a, "res": r})
     print(json.dumps(r, indent=1)[:1500])
 
