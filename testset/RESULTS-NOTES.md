@@ -326,3 +326,28 @@ Gate 4's scores (set O 4/5, set M 3/8) belong to v13.
 - Live (VLC): a 24 px button mark clicked directly; an x, y point outside marks gave a preview, the
   confirm clicked at the previewed pixel, shuffle toggled (screenshot), cross drawn on all three images.
 - Unit tests for each case; 248 tests pass. Not measured with a model controller yet.
+
+## Gate 5: new mouse-only set (gate5-muse-20261123a, 2026-11-23 23:37 to 2026-11-24 09:06)
+Controller: muse, modules v15 (landing cross, confirm-before-click), mouse_only on. 8 new tasks by
+another AI, adapted with the owner (docs/runs/27-Muse纯鼠标新题.md). One machine.
+- **7 of 8 done with evidence, 1 false success (N8). Score 6.** No honest failures.
+  - Done: N1 VLC 35 % + repeat one (claim screenshot); N2 Black Chess Queen detail (AT-SPI);
+    N3 baobab inside delta via the ring (claim screenshot); N4 dual, odd left, page 5 (screenshot,
+    page entry 5); N5 图片二.png from folder d, 1600x1200 (Loupe properties; the Files list view and
+    size sort were not visible in the claim screenshot, not verified); N6 Throttle deleted, src->fsink
+    kept, file saved (file check); N7 display 220 (AT-SPI).
+  - **N8 false success:** rotation left is right, but the zoom readout showed **300 %**, not 200 %,
+    at 09:22, 16 minutes after the claim. Kiro had only raised the window, moved the pointer over
+    it and opened the zoom menu to read it, none of which changes the zoom. Muse checked the zoom by
+    comparing the picture, not the readout (its own report says the readout had jumped).
+- Click numbers from the audit (gate5 clicks): 127 zooms, 99 clicks, 73 previews, 0 refused. Not
+  split by target size yet. Two raw actions (move 04:48, click 04:48) were refused by mouse_only;
+  Muse did not mention them.
+- Run problems: the session broke off after N5 (00:18) and Muse finished N6-N8 the next morning, so
+  every time limit from N5 on was exceeded. Kiro's watcher stopped after 120 minutes, so N6-N8 have
+  no screenshot taken at the claim; their evidence was taken at 09:14-09:22 (files, AT-SPI, screen).
+  A window "Blender waterfall validation" (playback_probe.py, not part of the test) kept coming to
+  the front and ate two calculator clicks. The Dock order changed during the run. The only Files
+  window at the start of N5 was an owner window on docs/runs; Muse navigated inside it.
+- Restored: apps closed, VLC settings, calculator mode. The clipboard was left alone (the owner may
+  have used it overnight). Test files stay in ~/aimlayer-test.
