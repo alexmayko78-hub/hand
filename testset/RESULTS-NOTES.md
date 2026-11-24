@@ -400,3 +400,15 @@ the tasks (owner agreed; see the entry above). 8 tasks by another AI, adapted wi
   Dock click switches apps, a false alarm of the v14 check (to fix).
 - Comparison: Gate 5 (other tasks, v15) 7/8 with one false success; Gate 4 set M (v13) 3/8. The task
   sets differ and Muse learns between runs, so this is not a controlled before/after measurement.
+
+## Dock fix after Gate 6 (2026-11-24, helper modules v18; checks by kiro)
+- Cause: the run-G rule "a click that raises another app's open window landed behind the target"
+  also fired for Dock clicks, whose purpose is exactly that. Gate 6 audit: 5 of 7 Dock clicks that
+  switched to the wanted app were counted as misses; two at the Papers icon locked it.
+- Fix: a raise is a reaction, not a miss, when the click is on the Dock (x < 72 px) or the top bar,
+  or when the caller's "app" is the app that came to the front. Clicks inside a window that raise
+  some other app are still misses (unit tests for all three cases).
+- A locked spot (two misses) is forgotten 10 minutes after its last miss; before, it stayed locked
+  until the helper restarted.
+- Live: four Dock switches Fonts -> Help -> Fonts -> Help, each a reaction, no warning, the right app
+  in front. 261 tests pass.

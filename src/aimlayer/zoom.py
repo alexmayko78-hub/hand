@@ -32,6 +32,7 @@ KEEP_ZOOMS = 4
 SPOT_PX = 15
 SAME_PX = 3
 MAX_QUIET_CLICKS = 2
+QUIET_TTL_S = 600.0        # a locked spot is forgotten 10 minutes after its last miss
 SETTLE_S = 0.5
 SLOW_WAITS = (0.5, 1.0, 1.0)   # look again this much later when nothing changed yet (3 s in all):
                                # Upscayl's file dialog took longer than 0.5 s (probe 2026-11-23)
@@ -50,6 +51,7 @@ PATCH = 48                 # side of the square around the click point that is c
 PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
 SCREEN_CHANGE = 0.002      # same, for the whole screen at 1/8 size
 TOP_BAR_PX = 40            # GNOME top bar (clock) is ignored in the whole-screen comparison
+DOCK_PX = 72               # Ubuntu Dock on the left edge (66 physical px wide here)
 SMALL = 8
 BUTTONS = ("left", "right", "double")
 
@@ -326,8 +328,14 @@ class ZoomRoute:
             # target (run G). A window that only appeared now is the target's dialog (a file
             # chooser belongs to Nautilus): that is a reaction, not a miss.
             new_window = bool(moved and (w_after.get("app"), w_after.get("title")) not in _toplevels(before))
-            raised_other = moved and not new_window and bool(_toplevels(before))
+            # A click on the Dock or the top bar is meant to bring another app to the front, so a
+            # raise there is the reaction, not a click behind the target (Gate 6: five Dock clicks
+            # that switched to the right app were counted as misses and locked the Dock icon).
+            # The same holds when the caller named the app that came to the front.
             want = req.get("app")
+            shell_area = px < DOCK_PX or py < TOP_BAR_PX
+            meant = bool(w_after and want and want.lower() in (w_after.get("app") or "").lower())
+            raised_other = moved and not new_window and bool(_toplevels(before)) and not shell_area and not meant
             covered = bool(want and w_after and not new_window
                            and want.lower() not in (w_after.get("app") or "").lower())
             hit_target = changed and not raised_other and not covered
@@ -422,6 +430,10 @@ class ZoomRoute:
         return out
 
     def _spot(self, px, py):
+        now = self._clock()
+        # a spot is forgotten QUIET_TTL_S after its last miss: the lock is for one target in one
+        # task, not for the rest of the helper's life (Gate 6: a Dock icon stayed locked after the run)
+        self._quiet = [s for s in self._quiet if len(s) < 5 or now - s[4] <= QUIET_TTL_S]
         for s in self._quiet:
             if abs(s[0] - px) <= SPOT_PX and abs(s[1] - py) <= SPOT_PX:
                 return s
@@ -439,4 +451,8 @@ class ZoomRoute:
             self._quiet.append(s)
         s[2] += 1
         s[3].append((px, py))
+        if len(s) < 5:
+            s.append(self._clock())
+        else:
+            s[4] = self._clock()
         return s[2]

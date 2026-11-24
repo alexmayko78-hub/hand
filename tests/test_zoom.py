@@ -470,3 +470,50 @@ class ConfirmTest(unittest.TestCase):
         z2 = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})  # aim on it
         c = r.click_in_zoom({"zoom": z2["zoom"], "mark": z2["marks"][0]["n"]})
         self.assertTrue(c["acted"])
+
+
+class ShellClickTest(unittest.TestCase):
+    """Gate 6: a Dock click that brings another app's open window to the front is the intended
+    reaction, not a click behind the target."""
+
+    def _route(self, front_after):
+        state = {"clicked": False}
+        def sig():
+            app = front_after if state["clicked"] else "yelp"
+            return frozenset(["app %s" % app, "window w", "toplevel yelp|w", "toplevel papers|w"])
+        def click(x, y, b):
+            state["clicked"] = True
+        cap = lambda: png(box=(10, 700, 60, 750) if state["clicked"] else None)
+        return ZoomRoute(cap, click, sig, clock=lambda: 0.0, sleep=lambda x: None)
+
+    def test_dock_click_raising_another_app_is_a_hit(self):
+        r = self._route("papers")
+        z = r.zoom({"x": 16, "y": 362, "shot_width": 1280, "shot_height": 720})
+        c = cz(r, {"zoom": z["zoom"], "x": z["your_point"][0], "y": z["your_point"][1]})
+        self.assertFalse(c["counted_as_miss"])
+        self.assertNotIn("warning", c)
+
+    def test_window_click_raising_another_app_is_still_a_miss(self):
+        r = self._route("papers")
+        z = r.zoom({"x": 640, "y": 360, "shot_width": 1280, "shot_height": 720})
+        c = cz(r, {"zoom": z["zoom"], "x": 160, "y": 110})
+        self.assertTrue(c["counted_as_miss"])
+
+    def test_naming_the_app_that_came_forward_makes_it_a_hit(self):
+        r = self._route("papers")
+        z = r.zoom({"x": 640, "y": 360, "shot_width": 1280, "shot_height": 720})
+        c = cz(r, {"zoom": z["zoom"], "x": 160, "y": 110, "app": "papers"})
+        self.assertFalse(c["counted_as_miss"])
+
+    def test_a_locked_spot_is_forgotten_after_ten_minutes(self):
+        s = Screen(reacts=False)
+        t = {"now": 0.0}
+        r = ZoomRoute(s.capture, s.click, None, clock=lambda: t["now"], sleep=lambda x: None)
+        for dx in (0, 6):
+            z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+            cz(r, {"zoom": z["zoom"], "x": 160 + dx, "y": 110})
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(cz(r, {"zoom": z["zoom"], "x": 163, "y": 110})["reason"], "two_quiet_clicks_here")
+        t["now"] = 601.0
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertTrue(cz(r, {"zoom": z["zoom"], "x": 163, "y": 110})["acted"])
