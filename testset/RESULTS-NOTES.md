@@ -362,3 +362,17 @@ another AI, adapted with the owner (docs/runs/27-Muse纯鼠标新题.md). One ma
   size (<16, 16-23, 24-39, >=40 px, none). Gate 5 predates this and cannot be split.
 - Watchers (gate4, gate5) wait 24 h by default and write WATCHER-TIMED-OUT.txt if they stop early.
 - Prompt rule for Muse from now on: where the screen shows a number, success is judged by the number.
+
+## Mark fix found while checking the next task set (2026-11-24; owner agreed to fix before the run)
+While checking a task in Papers, Kiro chose mark 1 in a context menu and deleted an annotation in
+its own scratch PDF: mark 1 was "Remove Annotation", one row below the aimed "Annotation Properties…".
+Causes: (1) the two words of a menu line were separate boxes (gap above WORD_GAP); (2) marks were
+ranked by centre distance, so the box containing the aim point lost to a nearer centre one row down;
+(3) a big mark chosen by number skipped the preview.
+Fixes (helper modules v17): words of one label join (text-like boxes, gap up to 0.6 x height; square
+icons keep the 4 px rule); a box containing the aim point ranks first; choosing a mark that does not
+contain the zoom's own aim point (6 px slack) asks for a preview (mark_away_from_your_point).
+Live on the same menu: each line one box, the aimed line is mark 1; choosing the Remove line gave a
+preview and clicked nothing; mark 1 opened Annotation Properties (screenshot). Offline marks checks
+unchanged except GRC block tree at 8 px offset 71/80 -> 76/80. The next run is labelled "changed after
+the tasks were seen" for this fix.

@@ -87,6 +87,8 @@ def _merge(boxes, grow=GROW):
 WORD_GAP = 4             # letters of one word or label are at most this far apart ...
 WORD_H = 20              # ... and no taller than this (button frames are 22+ px) ...
 WORD_OVERLAP = 0.6       # ... and share most of their height (a baseline)
+TEXT_RATIO = 1.8         # a box this many times wider than tall is text, not an icon ...
+SPACE_FACTOR = 0.6       # ... and text boxes this close (x their height) are words of one label
 
 
 def _join_words(boxes):
@@ -101,13 +103,19 @@ def _join_words(boxes):
         for i, a in enumerate(boxes):
             for j in range(i + 1, len(boxes)):
                 b = boxes[j]
-                if b[0] - a[2] > WORD_GAP:
+                if b[0] - a[2] > max(WORD_GAP, int(SPACE_FACTOR * WORD_H)):
                     break
                 ha, hb = a[3] - a[1] + 1, b[3] - b[1] + 1
                 if ha > WORD_H or hb > WORD_H:
                     continue
                 ov = min(a[3], b[3]) - max(a[1], b[1]) + 1
-                if ov >= WORD_OVERLAP * min(ha, hb) and b[0] - a[2] <= WORD_GAP and a[0] - b[2] <= WORD_GAP:
+                gap = WORD_GAP
+                wa, wb = a[2] - a[0] + 1, b[2] - b[0] + 1
+                if wa >= TEXT_RATIO * ha and wb >= TEXT_RATIO * hb:
+                    # two words of one label ("Annotation Properties…", a space apart); icons are
+                    # about square and keep the narrow gap
+                    gap = max(WORD_GAP, int(SPACE_FACTOR * max(ha, hb)))
+                if ov >= WORD_OVERLAP * min(ha, hb) and b[0] - a[2] <= gap and a[0] - b[2] <= gap:
                     boxes[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
                     boxes.pop(j)
                     changed = True
@@ -244,7 +252,14 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
             continue
         cands.append((x0, y0, bw, bh))
     ax, ay = aim if aim else (w / 2.0, h / 2.0)
-    cands.sort(key=lambda b: (b[0] + b[2] / 2.0 - ax) ** 2 + (b[1] + b[3] / 2.0 - ay) ** 2)
+    # A box that contains the aim point comes first (smallest such box first); then the others by
+    # distance to their centre. Papers' context menu, 2026-11-24: the aim lay inside "Properties…"
+    # but the centre of "Remove Annotation" one row below was nearer, so that became mark 1.
+    def _rank(b):
+        inside = b[0] <= ax < b[0] + b[2] and b[1] <= ay < b[1] + b[3]
+        d2 = (b[0] + b[2] / 2.0 - ax) ** 2 + (b[1] + b[3] / 2.0 - ay) ** 2
+        return (0, b[2] * b[3]) if inside else (1, d2)
+    cands.sort(key=_rank)
     out = []
     for n, (x0, y0, bw, bh) in enumerate(cands[:limit], 1):
         out.append({"n": n, "x": x0, "y": y0, "w": bw, "h": bh,

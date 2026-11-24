@@ -44,6 +44,7 @@ CONFIRM_PX = 20            # targets smaller than this (mark box) need a confirm
                            # as do points outside every mark and second attempts (Gate 4: misread
                            # marks and points measured on the full screenshot, 2026-11-23)
 CLOSEUP_HALF, CLOSEUP_SCALE = 24, 4
+AIM_SLACK = 6              # px around a mark within which the zoom's own aim still counts as "at" it
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
 PATCH = 48                 # side of the square around the click point that is compared on its own
 PATCH_CHANGE = 0.05        # a 12 px square changing colour is 6 % of a 48 px patch
@@ -210,6 +211,7 @@ class ZoomRoute:
             want_marks = req.get("marks", True) is not False
             found = _marks.find_marks(png, aim=(cx - x, cy - y)) if want_marks else []
             self._zooms[zid] = {"region": region, "png": png, "at": self._clock(), "used": False,
+                                "aim": (cx - x, cy - y),
                                 "screen": screen_small(full), "marks": {m["n"]: m for m in found}}
             self._order.append(zid)
             while len(self._order) > KEEP_ZOOMS:
@@ -402,6 +404,13 @@ class ZoomRoute:
         box = self._box_at(z, req, mark)
         if box is None:
             return "point_not_in_a_mark"
+        aim = z.get("aim")
+        if mark is not None and aim is not None and not (
+                box["x"] - AIM_SLACK <= aim[0] < box["x"] + box["w"] + AIM_SLACK and
+                box["y"] - AIM_SLACK <= aim[1] < box["y"] + box["h"] + AIM_SLACK):
+            # the chosen number is not where the zoom was aimed: a misread number lands here
+            # (Kiro picked mark 1 = "Remove Annotation" one row below "Properties", 2026-11-24)
+            return "mark_away_from_your_point"
         if max(box["w"], box["h"]) < CONFIRM_PX:
             return "small_target"
         return None

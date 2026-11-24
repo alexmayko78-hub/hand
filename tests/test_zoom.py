@@ -460,3 +460,13 @@ class ConfirmTest(unittest.TestCase):
         self.assertEqual(p["target_box"], [m["w"], m["h"]])
         c = self.r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
         self.assertEqual(c["target_box"], [m["w"], m["h"]])
+
+    def test_a_mark_away_from_the_zoom_aim_needs_a_preview(self):
+        cap = lambda: png(box=(1400, 800, 1499, 859))            # big button left of the aim
+        r = ZoomRoute(cap, self.s.click, None, clock=lambda: 0.0, sleep=lambda x: None)
+        z = r.zoom({"x": 775, "y": 470, "shot_width": 1280, "shot_height": 720})   # aim far below it
+        p = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"]})
+        self.assertEqual(p["reason"], "mark_away_from_your_point")
+        z2 = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})  # aim on it
+        c = r.click_in_zoom({"zoom": z2["zoom"], "mark": z2["marks"][0]["n"]})
+        self.assertTrue(c["acted"])

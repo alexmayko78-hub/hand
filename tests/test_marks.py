@@ -136,3 +136,26 @@ class TestDots(unittest.TestCase):
     def test_two_dots_or_scattered_dots_stay_unmarked(self):
         self.assertEqual(find_marks(self._img([(159, 105), (159, 109)])), [])          # a colon
         self.assertEqual(find_marks(self._img([(100, 100), (140, 60), (200, 150)])), [])
+
+
+class TestMenuRows(unittest.TestCase):
+    """Papers' context menu (2026-11-24): one box per menu line, and the line under the aim first."""
+
+    def test_menu_line_is_one_box_and_the_aimed_line_is_mark_one(self):
+        im = Image.new("RGB", (320, 220), (50, 50, 50))
+        d = ImageDraw.Draw(im)
+        for x0, x1 in ((80, 152), (158, 240)):                     # "Annotation" "Properties…"
+            d.rectangle((x0, 103, x1, 114), fill=(220, 220, 220))
+        for x0, x1 in ((80, 131), (137, 209)):                     # "Remove" "Annotation"
+            d.rectangle((x0, 135, x1, 145), fill=(220, 220, 220))
+        m = find_marks(_png(im), aim=(160, 110))
+        self.assertLessEqual(abs(m[0]["x"] - 80) + abs(m[0]["y"] - 103), 2)
+        self.assertGreater(m[0]["w"], 150)
+        self.assertGreater(m[1]["w"], 120)
+
+    def test_square_icons_next_to_each_other_stay_apart(self):
+        im = Image.new("RGB", (320, 220), (50, 50, 50))
+        d = ImageDraw.Draw(im)
+        for x in (100, 122, 144):                                  # 16 px icons, 6 px apart
+            d.rectangle((x, 100, x + 15, 115), fill=(220, 220, 220))
+        self.assertEqual(len(find_marks(_png(im))), 3)
