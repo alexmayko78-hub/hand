@@ -34,8 +34,8 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    clean image; bigger mark numbers.
 12. v16: a click_detail audit line per click_in_zoom (target size, preview reason, miss).
 13. v19: the pointer is parked in the bottom-right corner after every click_in_zoom.
-15. v21: the pointer is parked on the empty top bar instead (no tooltip there).
 14. v20: click_detail carries the AT-SPI read-back; mouse-only runs hide it from the caller.
+15. v21: the pointer is parked on the empty top bar. v22: input action zoom_click.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -693,6 +693,24 @@ V21_PARK_NEW = """def _zoom_park():
     ydotool_move_abs(int(lx + lw * 0.72), int(ly + 2), smooth=False)
 """
 
+# v22 (2026-11-24): input action "zoom_click": zoom and, when the point is inside a box that needs
+# no preview, click it in the same call (one round trip per click instead of two or three).
+V22_DISPATCH_OLD = """        elif kind == "click_in_zoom":"""
+V22_DISPATCH_NEW = """        elif kind == "zoom_click":                  # aimlayer v22
+            check_screenshot_rate()
+            res = _ZOOM.zoom_click({k: v for k, v in action.items() if k != "type"})
+        elif kind == "click_in_zoom":"""
+V22_REGION_OLD = """"region": res.get("region") if kind == "zoom" else None,"""
+V22_REGION_NEW = """"region": (res.get("region") or res.get("zoom_region")) if kind in ("zoom", "zoom_click") else None,"""
+V22_WIN_OLD = """if kind == "click_in_zoom" else None,"""
+V22_WIN_NEW = """if kind in ("click_in_zoom", "zoom_click") else None,"""
+V22_DETAIL_OLD = """    if kind == "click_in_zoom":                  # aimlayer v16"""
+V22_DETAIL_NEW = """    if kind in ("click_in_zoom", "zoom_click") and res.get("result") != "zoom_only":   # aimlayer v16/v22"""
+V22_MOUSE_OLD = """kind in ("zoom", "click_in_zoom") or ("""
+V22_MOUSE_NEW = """kind in ("zoom", "click_in_zoom", "zoom_click") or ("""
+V22_KINDS_OLD = """"focus_app", "zoom", "click_in_zoom", "do"):"""
+V22_KINDS_NEW = """"focus_app", "zoom", "click_in_zoom", "zoom_click", "do"):"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -745,6 +763,12 @@ EDITS = [
     ("click detail read-back (v20)", V20_AUDIT_OLD, V20_AUDIT_NEW),
     ("mouse-only hides read-back (v20)", V20_HIDE_OLD, V20_HIDE_NEW),
     ("park on the top bar (v21)", V21_PARK_OLD, V21_PARK_NEW),
+    ("zoom_click dispatch (v22)", V22_DISPATCH_OLD, V22_DISPATCH_NEW),
+    ("zoom_click audit region (v22)", V22_REGION_OLD, V22_REGION_NEW),
+    ("zoom_click audit window (v22)", V22_WIN_OLD, V22_WIN_NEW),
+    ("zoom_click click detail (v22)", V22_DETAIL_OLD, V22_DETAIL_NEW),
+    ("zoom_click mouse only (v22)", V22_MOUSE_OLD, V22_MOUSE_NEW),
+    ("zoom_click kinds (v22)", V22_KINDS_OLD, V22_KINDS_NEW),
 ]
 
 

@@ -316,9 +316,38 @@ class ZoomRoute:
                             "measure the target centre in this image's pixels and call click_in_zoom"})
 
     # ---- click
-    def click_in_zoom(self, req, confirmed=False):
+    # ---- zoom and click in one call
+    def zoom_click(self, req):
+        """Zoom at the controller's point and, when that point lies inside a numbered box that
+        needs no preview (big enough, no look-alike neighbours, not a second try), click the
+        box at once: one call instead of zoom + click_in_zoom (v22). Otherwise nothing is
+        clicked and the answer is the zoom (or the preview), to be continued with click_in_zoom
+        on the same zoom. All click_in_zoom rules hold: it is the same click."""
+        z = self.zoom({k: req[k] for k in ("x", "y", "shot_width", "shot_height", "w", "h") if k in req})
+        with self._lock:
+            zz = self._zooms[z["zoom"]]
+            (ax, ay), full = zz["aim"], list(zz["marks"].values())
+        inside = [m for m in full if m["x"] <= ax < m["x"] + m["w"] and m["y"] <= ay < m["y"] + m["h"]]
+        if not inside:
+            return dict(z, op="zoom_click", acted=False, result="zoom_only", reason="point_not_in_a_mark",
+                        note="nothing was clicked: your point is in no numbered box. Pick a mark or "
+                             "measure x, y in this image and call click_in_zoom with this zoom")
+        m = min(inside, key=lambda b: b["w"] * b["h"])
+        creq = {k: req[k] for k in ("button", "app", "target", "shot") if k in req}
+        creq.update(zoom=z["zoom"], mark=m["n"])
+        c = self.click_in_zoom(creq, keep_after=True)
+        c["op"] = "zoom_click"
+        c["zoom_region"] = z["region"]
+        if c.get("result") == "needs_confirm":
+            c["marks"] = z["marks"]
+            c["note"] = ("nothing was clicked yet (%s). " % c["reason"]) + c["note"]
+        return c
+
+    def click_in_zoom(self, req, confirmed=False, keep_after=False):
         """confirmed: set by an internal caller that already checked the point (do: the
-        controller's own near point lies inside mark 1). Never taken from the request."""
+        controller's own near point lies inside mark 1). Never taken from the request.
+        keep_after: keep the after crop even when a shot comes along (zoom_click: the caller
+        never saw the zoom)."""
         zid = req.get("zoom")
         if req.get("confirm") is True and req.get("mark") is None and req.get("x") is None:
             with self._lock:
@@ -470,7 +499,7 @@ class ZoomRoute:
             if shot:
                 # the next look comes with this answer, saving the controller one call (v19)
                 out["shot"] = self._shot(shot)
-                if hit_target:            # the whole screen shows the result; keep only the cross
+                if hit_target and not keep_after:   # the whole screen shows it; keep only the cross
                     out["after"].pop("png_base64")
                     out["note"] = ("changed means the window reacted, not that the right thing "
                                    "happened; shot is the whole screen after the click (the click "

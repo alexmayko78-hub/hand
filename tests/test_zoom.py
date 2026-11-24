@@ -646,3 +646,40 @@ class ReadbackTest(unittest.TestCase):
         c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
         self.assertTrue(c["readback"]["match"])
         self.assertEqual(c["readback"]["target"], "bluetooth")
+
+
+class ZoomClickTest(unittest.TestCase):
+    def test_big_lone_target_is_clicked_in_one_call(self):
+        s = Screen()
+        r = ZoomRoute(s.capture, s.click, s.signature, clock=lambda: 0.0, sleep=lambda x: None)
+        # the fake button at 1400..1500 x 800..860 is drawn only after the click, so draw it first
+        cap = lambda: png(box=(1300, 700, 1600, 900) if s.dialog else (1400, 800, 1499, 859))
+        r = ZoomRoute(cap, s.click, s.signature, clock=lambda: 0.0, sleep=lambda x: None)
+        c = r.zoom_click({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720, "shot": True})
+        self.assertEqual(c["op"], "zoom_click")
+        self.assertTrue(c["acted"])
+        self.assertFalse(c["counted_as_miss"])
+        self.assertIn("png_base64", c["after"])            # kept: the caller never saw the zoom
+        self.assertIn("shot", c)
+        self.assertEqual(len(s.clicks), 1)
+        self.assertTrue(1400 <= s.clicks[0][0] < 1500 and 800 <= s.clicks[0][1] < 860)
+
+    def test_point_outside_every_mark_only_zooms(self):
+        clicks = []
+        r = ZoomRoute(lambda: png(), lambda x, y, b: clicks.append(1), None, clock=lambda: 0.0,
+                      sleep=lambda x: None)
+        z = r.zoom_click({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual((z["result"], z["acted"]), ("zoom_only", False))
+        self.assertIn("png_base64", z)
+        self.assertEqual(clicks, [])
+
+    def test_small_target_gets_the_preview_and_confirm_finishes_it(self):
+        clicks = []
+        r = ZoomRoute(lambda: png(box=(1445, 825, 1456, 836)), lambda x, y, b: clicks.append((x, y)),
+                      None, clock=lambda: 0.0, sleep=lambda x: None)
+        p = r.zoom_click({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual((p["result"], p["reason"]), ("needs_confirm", "small_target"))
+        self.assertEqual(clicks, [])
+        c = r.click_in_zoom({"zoom": p["zoom"], "confirm": True})
+        self.assertTrue(c["acted"])
+        self.assertEqual(len(clicks), 1)
