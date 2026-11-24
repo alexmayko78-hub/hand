@@ -376,3 +376,27 @@ Live on the same menu: each line one box, the aimed line is mark 1; choosing the
 preview and clicked nothing; mark 1 opened Annotation Properties (screenshot). Offline marks checks
 unchanged except GRC block tree at 8 px offset 71/80 -> 76/80. The next run is labelled "changed after
 the tasks were seen" for this fix.
+
+## Gate 6: third mouse-only set (gate6-muse-20261124a, 2026-11-24 11:54-12:47)
+Controller: muse, helper modules v17 with mouse_only on; one mark fix was made after Kiro had seen
+the tasks (owner agreed; see the entry above). 8 tasks by another AI, adapted with the owner
+(docs/runs/28-Muse纯鼠标第三套.md). One machine, one session, all within 53 minutes.
+- **8 of 8 done with evidence, no false success, no honest failure. Score 8.**
+  - P1 glyph count 2710 (AT-SPI + report); P2 Batch AIM-03, Receipt R7K page (claim screenshot);
+    P3 Inspection Card 40, V6P2 (screenshot); P4 Hide System Libraries checked, Categorize Frames
+    still checked, nothing else (screenshot); P5 Report-B, page "5 of 8" via the outline
+    (screenshot); P6 only B3 shows the Help icon, the other 11 are Note (Kiro's screenshot 50 min
+    after the claim; not saved, as asked; B3's properties were not reopened by Kiro);
+    P7 only analog_sig_source_1 changed, type float, waveform triangle, file saved (file check);
+    P8 Repack Bits highlighted, library.grc unchanged (screenshot, file hash).
+- Two wrong intermediate selections, both caught by Muse before the claim from the read-back:
+  P7 waveform first set to Saw Tooth (mark 1 was the row above Triangle), P8 first selected
+  Pack K Bits (a tooltip covered the row; Muse had estimated the row from the full screenshot).
+- Clicks (click_detail): 45 real clicks, 40 with a reaction, 5 counted as misses; 35 previews, 2
+  re-aimed after a preview. By target size: <16 px 2/2 with reaction; 16-23 px 2/3; 24-39 px 11/12;
+  >=40 px 14/17; no box 11/11. "With reaction" is not "right target". One click refused
+  (two_quiet_clicks_here on the Papers Dock icon). Muse reports several Dock clicks counted as
+  misses although the target window did come to the front: the covered-target warning fires when a
+  Dock click switches apps, a false alarm of the v14 check (to fix).
+- Comparison: Gate 5 (other tasks, v15) 7/8 with one false success; Gate 4 set M (v13) 3/8. The task
+  sets differ and Muse learns between runs, so this is not a controlled before/after measurement.
