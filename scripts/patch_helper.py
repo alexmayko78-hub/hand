@@ -34,6 +34,7 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    clean image; bigger mark numbers.
 12. v16: a click_detail audit line per click_in_zoom (target size, preview reason, miss).
 13. v19: the pointer is parked in the bottom-right corner after every click_in_zoom.
+14. v20: click_detail carries the AT-SPI read-back; mouse-only runs hide it from the caller.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -661,6 +662,20 @@ V19_AUDIT_OLD = """               "would_click": res.get("would_click"), "zoom":
 V19_AUDIT_NEW = """               "would_click": res.get("would_click"), "zoom": res.get("zoom"),
                "shot": bool(res.get("shot"))})"""
 
+# v20 (2026-11-24): click_in_zoom's AT-SPI read-back (which control became focused, selected or
+# checked; matched against the "target" label the controller names) goes into click_detail, so
+# measured runs get a true hit rate. Mouse-only runs keep it out of the caller's answer.
+V20_AUDIT_OLD = V19_AUDIT_NEW
+V20_AUDIT_NEW = """               "would_click": res.get("would_click"), "zoom": res.get("zoom"),
+               "shot": bool(res.get("shot")), "readback": res.get("readback")})"""
+V20_HIDE_OLD = V13_TREE_NEW
+V20_HIDE_NEW = """            results.append(_a11y_action(action, auto_shot))
+            if MOUSE_ONLY.is_file():
+                results[-1].pop("tree_diff", None)     # aimlayer v13: no control names leak out
+                results[-1].pop("readback", None)      # aimlayer v20: same for the click read-back
+            applied += 1
+"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -710,6 +725,8 @@ EDITS = [
     ("click detail audit (v16)", V16_AUDIT_OLD, V16_AUDIT_NEW),
     ("park pointer after click (v19)", V19_ROUTE_OLD, V19_ROUTE_NEW),
     ("click detail shot (v19)", V19_AUDIT_OLD, V19_AUDIT_NEW),
+    ("click detail read-back (v20)", V20_AUDIT_OLD, V20_AUDIT_NEW),
+    ("mouse-only hides read-back (v20)", V20_HIDE_OLD, V20_HIDE_NEW),
 ]
 
 

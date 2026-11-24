@@ -612,3 +612,37 @@ class V19Test(unittest.TestCase):
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         with self.assertRaises(ZoomError):
             r.click_in_zoom({"zoom": z["zoom"], "x": 160, "y": 110, "shot": 3})
+
+
+class ReadbackTest(unittest.TestCase):
+    def test_new_focused_control_is_reported_and_matched(self):
+        from aimlayer.zoom import _readback
+        b = frozenset(["app calc", "window Calculator", 'push button "7" actions=click',
+                       'push button "8" actions=click'])
+        a = frozenset(["app calc", "window Calculator", 'push button "7" actions=click',
+                       'push button "8" actions=click [focused]'])
+        rb = _readback(b, a, "8")
+        self.assertEqual(rb["lines"], ['push button "8" actions=click [focused]'])
+        self.assertTrue(rb["match"])
+        self.assertFalse(_readback(b, a, "7")["match"])
+        self.assertIsNone(_readback(b, b, "7")["match"])         # nothing seen: unknown
+        self.assertIsNone(_readback(None, a, "7"))
+        # an unnamed text field that got focus says nothing about which key was pressed
+        t = frozenset(["app calc", "window Calculator", 'text "" text="7" actions=menu [focused,editable]'])
+        self.assertIsNone(_readback(b, t, "C")["match"])
+        m = frozenset(["app p", "window w", 'menu item "Power Off\u2026" actions=click [focused]'])
+        self.assertTrue(_readback(frozenset(["app p", "window w"]), m, "power off")["match"])
+
+    def test_readback_and_target_reach_the_click_answer(self):
+        state = {"on": False}
+        sig = lambda: frozenset(["app a", "window w", 'toggle button "Bluetooth" [%s]' %
+                                 ("checked" if state["on"] else "enabled")])
+        cap = lambda: png(box=(1300, 700, 1600, 900) if state["on"] else (1400, 800, 1499, 859))
+        r = ZoomRoute(cap, lambda x, y, b: state.update(on=True), sig, clock=lambda: 0.0,
+                      sleep=lambda x: None)
+        z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "target": "bluetooth",
+                             "preview": True})
+        c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertTrue(c["readback"]["match"])
+        self.assertEqual(c["readback"]["target"], "bluetooth")

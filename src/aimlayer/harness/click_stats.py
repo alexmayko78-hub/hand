@@ -6,6 +6,11 @@
 the smallest mark around the point); "none" means the point was in no box. A click "with reaction"
 only means the window changed, not that it was the right target; misses are clicks the helper
 counted as misses (no reaction, or another app got the click).
+
+From helper v20 a click may carry an AT-SPI read-back. right_target / wrong_target count clicks
+whose named target ("target" in the request) was / was not the control that became focused,
+selected or checked; target_unknown means AT-SPI showed nothing (GNOME Shell menus, canvases).
+These are the true hit counts; with_reaction is not.
 """
 from __future__ import annotations
 
@@ -33,7 +38,9 @@ def stats(rows):
         if r.get("type") != "click_detail":
             continue
         b = out.setdefault(bucket(r.get("target_box")), {"clicks": 0, "with_reaction": 0, "misses": 0,
-                                                       "previews": 0, "re_aimed": 0, "confirmed": 0})
+                                                       "previews": 0, "re_aimed": 0, "confirmed": 0,
+                                                       "right_target": 0, "wrong_target": 0,
+                                                       "target_unknown": 0})
         if r.get("result") == "needs_confirm":
             b["previews"] += 1
             if last_preview_zoom == r.get("zoom"):
@@ -48,8 +55,12 @@ def stats(rows):
                 b["misses"] += 1
             else:
                 b["with_reaction"] += 1
+            rb = r.get("readback") or {}
+            if rb.get("target"):
+                b[{True: "right_target", False: "wrong_target"}.get(rb.get("match"), "target_unknown")] += 1
     total = {k: sum(v[k] for v in out.values()) for k in ("clicks", "with_reaction", "misses", "previews",
-                                                           "re_aimed", "confirmed")}
+                                                           "re_aimed", "confirmed", "right_target",
+                                                           "wrong_target", "target_unknown")}
     out["total"] = total
     return out
 

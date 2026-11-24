@@ -246,6 +246,8 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
         bw, bh = x1 - x0 + 1, y1 - y0 + 1
         if bw < MIN_SIDE and bh < MIN_SIDE:
             continue                                   # specks
+        if min(bw, bh) <= 2:
+            continue                                   # hairlines: a 1-2 px edge is never a target
         if bw > MAX_SIDE or bh > MAX_SIDE:
             continue                                   # panels, separators, the whole window
         if bw >= w - 4 or bh >= h - 4:

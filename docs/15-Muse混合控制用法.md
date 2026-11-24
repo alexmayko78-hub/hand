@@ -162,7 +162,7 @@
 - **点完顺便带一张全屏图**：click_in_zoom 加 `"shot": true`（半尺寸 1280x720，也可以给 0.25 到 1.0 的比例），返回里多一个 `shot`（`png_base64`、`width`、`height`）。下一步直接在这张图上量点、再 zoom，不用另发一次 screenshot。点中时（`counted_as_miss` 为 false）不再附 `after` 小图，只留 `after.cross_at`；点空时照样附 `after` 小图。确认预览时也可以带 `shot`，第一次请求里带了的会保留。
 - **zoom 默认只给一张带框的图**。要没画框的原图，zoom 时加 `"clean": true`。
 - **预览默认只给一张图**（`preview_png_base64`）。4 倍放大的 `closeup_png_base64` 只在目标小（small_target）或第二次尝试（second_attempt）时给，其他情况要的话加 `"closeup": true`。
-- **长得像的邻居要先确认**（reason `lookalike_neighbours`）：选中的框旁边有同样高、左边对齐的行（菜单、列表），或同样大小排成一排的按钮（比如快速设置顶上那排圆按钮）。这里点错一行就是另一个命令（重启和关机挨着），所以先看红十字。
+- **长得像的邻居要先确认**（reason `lookalike_neighbours`）：选中的框旁边有同样高、左边对齐的行（菜单、列表），或同样大小排成一排的小按钮。只管短边小于 30 像素的框（一行字、小图标）；计算器键盘、快速设置那排 42 像素的圆按钮这种大按钮不用确认。这里点错一行就是另一个命令（重启和关机挨着），所以先看红十字。
 - **你的点离编号框稍远不再要确认**：以前差 6 像素就要预览，Gate 6 有 17 次是因为一行字的上下差几像素。现在放宽到 16 像素。
 - **自己想先看一眼**：click_in_zoom 加 `"preview": true`，一定先给预览（reason `asked`）。
 - **点完鼠标回到右下角**：鼠标不再停在刚点的地方，它的提示框（tooltip）不会挡住下一个目标。返回里有 `"pointer_parked": true`。

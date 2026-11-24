@@ -54,6 +54,8 @@ LOOKALIKE_ALIGN = 6        # ... with left edges (rows) or centre lines (icon ro
 LOOKALIKE_GAP = 3.0        # ... and no farther than this many box heights/widths apart are look-alikes:
                            # menu rows, list rows, a row of round buttons. Clicking the neighbour is
                            # the easy mistake there (Restart instead of Power Off), so it is previewed.
+LOOKALIKE_MAX_PX = 30      # only for boxes whose shorter side is under this: on big buttons the
+                           # cross adds little and every keypad click would cost a preview
 SHOT_SCALES = (0.25, 1.0)  # allowed range for the screenshot attached to a click ("shot")
 PIXEL_CHANGE = 0.004       # share of pixels that must differ for "the picture changed"
 PATCH = 48                 # side of the square around the click point that is compared on its own
@@ -184,6 +186,55 @@ def _toplevels(signature):
     return {tuple(l[9:].split("|", 1)) for l in (signature or ()) if l.startswith("toplevel ")}
 
 
+READBACK_STATES = ("focused", "selected", "checked", "pressed", "expanded")
+
+
+def _norm(s):
+    return " ".join(str(s).replace("\u2026", "").replace("...", "").split()).lower()
+
+
+def _line_name(line):
+    """The accessible name of a signature line: its first quoted string."""
+    parts = line.split('"')
+    return _norm(parts[1]) if len(parts) > 2 else ""
+
+
+def _same(t, name):
+    name = _norm(name)
+    return bool(t) and (t == name or (len(t) >= 3 and t in name))
+
+
+def _readback(before, after, target=None):
+    """What AT-SPI says the click did: controls that newly became focused, selected, checked,
+    pressed or expanded, and the new window title. With target (the label the controller meant to
+    click), match is True when that label is among them, False when others are and it is not,
+    None when AT-SPI shows nothing (GNOME Shell menus, canvases). Names only, never coordinates."""
+    if before is None or after is None:
+        return None
+    added = _content(after) - _content(before)
+    hot = sorted(l for l in added if l.endswith("]") and "[" in l
+                 and any(st in l.rsplit("[", 1)[1] for st in READBACK_STATES))
+    wb, wa = _window_of(before), _window_of(after)
+    new_title = wa.get("title") if wa and wa != wb else None
+    if not hot and not new_title:
+        out = {"lines": [], "match": None}
+    else:
+        out = {"lines": hot[:6]}
+        if new_title:
+            out["window_title"] = new_title
+        if target:
+            t = _norm(target)
+            names = [n for n in (_line_name(l) for l in hot) if n]
+            if any(_same(t, n) for n in names) or (new_title and _same(t, new_title)):
+                out["match"] = True
+            else:                         # only named controls can prove a wrong target
+                out["match"] = False if names else None
+    if target:
+        out["target"] = str(target)
+        out.setdefault("match", None)
+    return out
+
+
 def _content(signature):
     return frozenset(l for l in (signature or ()) if not l.startswith("toplevel ")) if signature else signature
 
@@ -278,7 +329,7 @@ class ZoomRoute:
                                     "call click_in_zoom with mark or x, y first")
             req = dict(req, x=pend["x"], y=pend["y"], button=pend["button"],
                        app=req.get("app") or pend.get("app"), _mark=pend.get("mark"),
-                       shot=req.get("shot", pend.get("shot")))
+                       shot=req.get("shot", pend.get("shot")), target=req.get("target") or pend.get("target"))
             req.pop("mark", None)
             confirmed = True
         button = req.get("button", "left")
@@ -326,7 +377,7 @@ class ZoomRoute:
             why = None if confirmed else self._why_confirm(z, req, mark, spot)
             if why:
                 z["pending"] = {"x": req["x"], "y": req["y"], "button": button, "app": req.get("app"),
-                                "mark": mark, "shot": req.get("shot")}
+                                "mark": mark, "shot": req.get("shot"), "target": req.get("target")}
                 lx, ly = int(round(req["x"])), int(round(req["y"]))
                 tb = self._box_at(z, req, mark)
                 # the 4x closeup only where pixels matter: small targets and second tries (v19)
@@ -410,6 +461,9 @@ class ZoomRoute:
                     out["warning"] = ("the click went to %s, not to %s: another window probably "
                                       "covers the target; counted as a miss. Bring %s to the front "
                                       "first" % (w_after.get("app"), want, want))
+            rb = _readback(before, after, req.get("target"))
+            if rb is not None:
+                out["readback"] = rb            # for scoring; mouse-only runs hide it from the caller
             if self._park is not None:
                 self._park()
                 out["pointer_parked"] = True
@@ -487,7 +541,7 @@ class ZoomRoute:
             return "small_target"
         if req.get("preview") is True:
             return "asked"
-        if _lookalikes(box, z["marks"].values()):
+        if min(box["w"], box["h"]) < LOOKALIKE_MAX_PX and _lookalikes(box, z["marks"].values()):
             return "lookalike_neighbours"
         return None
 
