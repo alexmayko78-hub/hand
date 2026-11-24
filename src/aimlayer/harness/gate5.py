@@ -196,6 +196,11 @@ def watch(run_id, timeout_s):
                 (pdir / "evidence" / ("%s.json" % tid)).write_text(json.dumps(ev, ensure_ascii=False))
                 print("%s claim %s %s" % (time.strftime("%H:%M:%S"), tid, ev["claim"]), flush=True)
         seen = len(rows)
+    if n < len(IDS):
+        # Gate 5: the watcher stopped after 120 min and N6-N8 had no claim screenshots; say it loudly
+        msg = "WATCHER STOPPED (timeout) after %d of %d claims; later claims have no evidence" % (n, len(IDS))
+        print(msg, flush=True)
+        (pdir / "WATCHER-TIMED-OUT.txt").write_text(msg + "\n")
 
 
 def _ev(pdir, tid):
@@ -275,7 +280,9 @@ def click_stats(run_id, since=None, until=None):
     out = {"zooms": sum(1 for r in rows if r.get("type") == "zoom"), "clicks": len(done),
            "previews": len(previews), "refused": len(refused),
            "refused_reasons": sorted({r.get("reason") for r in refused if r.get("reason")}),
-           "other_inputs": sorted({r.get("type") for r in rows if r.get("type") not in ("zoom", "click_in_zoom", "key")})}
+           "other_inputs": sorted({r.get("type") for r in rows if r.get("type") not in ("zoom", "click_in_zoom", "key", "click_detail")})}
+    from .click_stats import stats as by_size
+    out["by_target_size"] = by_size(rows)          # only filled from helper v16 on (click_detail lines)
     (pdir / "clicks.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
     return out
 
@@ -303,7 +310,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="aimlayer.harness.gate5")
     ap.add_argument("cmd", choices=["files", "open", "watch", "check", "clicks", "restore"])
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--timeout-min", type=float, default=120)
+    ap.add_argument("--timeout-min", type=float, default=24 * 60)
     a = ap.parse_args(argv)
     if a.cmd == "files":
         files(a.run_id)

@@ -351,3 +351,14 @@ another AI, adapted with the owner (docs/runs/27-Muse纯鼠标新题.md). One ma
   window at the start of N5 was an owner window on docs/runs; Muse navigated inside it.
 - Restored: apps closed, VLC settings, calculator mode. The clipboard was left alone (the owner may
   have used it overnight). Test files stay in ~/aimlayer-test.
+
+## Fixes after Gate 5 (2026-11-24, helper v16; checks by kiro)
+- marks: three or more tiny dots in a row or column become one box ("⋮", "…"). Live: Papers' menu
+  button now gets mark 1 (6x14 px, centre on the button); it needed a preview (small target) and
+  the confirmed click opened the menu (screenshot). Offline checks on the earlier VLC/GRC/file-list
+  screenshots unchanged. Unit tests: column, row, and no box for two dots or scattered dots.
+- Audit: a click_detail line per click_in_zoom with the target's box size, preview reason, confirmed
+  and counted_as_miss. `python3 -m aimlayer.harness.click_stats --since T` splits clicks by target
+  size (<16, 16-23, 24-39, >=40 px, none). Gate 5 predates this and cannot be split.
+- Watchers (gate4, gate5) wait 24 h by default and write WATCHER-TIMED-OUT.txt if they stop early.
+- Prompt rule for Muse from now on: where the screen shows a number, success is judged by the number.

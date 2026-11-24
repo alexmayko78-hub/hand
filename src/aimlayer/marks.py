@@ -174,6 +174,44 @@ def _drop_frames(comps):
     return out
 
 
+DOT_MAX, DOT_STEP = 4, 6     # "⋮" and "…" icons: dots this small, this far apart (centre to centre)
+
+
+def _join_dots(comps):
+    """Join three or more tiny dots in a straight row or column into one box. Each dot alone is
+    a speck and was dropped, so the "⋮" menu button of Papers got no mark (2026-11-23)."""
+    dots = [c for c in comps if c[2] - c[0] + 1 <= DOT_MAX and c[3] - c[1] + 1 <= DOT_MAX]
+    if len(dots) < 3:
+        return comps
+    cen = [((c[0] + c[2]) / 2.0, (c[1] + c[3]) / 2.0) for c in dots]
+    used, groups = set(), []
+    for i in range(len(dots)):
+        if i in used:
+            continue
+        for axis in (0, 1):                 # 0: a column (same x), 1: a row (same y)
+            grp, last = [i], i
+            while True:
+                nxt = [j for j in range(len(dots)) if j not in grp and j not in used
+                       and abs(cen[j][axis] - cen[last][axis]) <= 1
+                       and 0 < cen[j][1 - axis] - cen[last][1 - axis] <= DOT_STEP]
+                if not nxt:
+                    break
+                last = min(nxt, key=lambda j: cen[j][1 - axis])
+                grp.append(last)
+            if len(grp) >= 3:
+                used.update(grp)
+                groups.append(grp)
+                break
+    if not groups:
+        return comps
+    out = [c for k, c in enumerate(comps) if not any(c is dots[j] for g in groups for j in g)]
+    for g in groups:
+        bx = [dots[j] for j in g]
+        out.append([min(b[0] for b in bx) - 2, min(b[1] for b in bx) - 2,
+                    max(b[2] for b in bx) + 2, max(b[3] for b in bx) + 2] + ([0] if len(bx[0]) > 4 else []))
+    return out
+
+
 def find_marks(png, aim=None, limit=MAX_MARKS):
     """[{"n", "x", "y", "w", "h", "cx", "cy"}] in image pixels, nearest to `aim` (default: centre)
     first. Text lines and icons come out as one box each; the whole background does not."""
@@ -194,7 +232,7 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
     # swallow every button they touch into one box that is then dropped as too big (Calculator
     # keypad, 2026-11-22: no marks at all). Drop them, and anything already too big, first.
     comps = [b for b in _components(mask, w, h) if not _line_or_panel(b)]
-    boxes = _join_words(_merge(_drop_frames(_drop_dashes(comps))))
+    boxes = _join_words(_merge(_drop_frames(_drop_dashes(_join_dots(comps)))))
     cands = []
     for x0, y0, x1, y1 in boxes:
         bw, bh = x1 - x0 + 1, y1 - y0 + 1

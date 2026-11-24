@@ -286,8 +286,10 @@ class ZoomRoute:
                 z["pending"] = {"x": req["x"], "y": req["y"], "button": button, "app": req.get("app"),
                                 "mark": mark}
                 lx, ly = int(round(req["x"])), int(round(req["y"]))
+                tb = self._box_at(z, req, mark)
                 return {"op": "click_in_zoom", "route": "screenshot", "acted": False,
                         "result": "needs_confirm", "reason": why, "zoom": zid, "mark": mark,
+                        "target_box": [tb["w"], tb["h"]] if tb else None,
                         "would_click": [px, py], "point_in_zoom": [lx, ly],
                         "preview_png_base64": base64.b64encode(_crosshair(z["png"], lx, ly)).decode("ascii"),
                         "closeup_png_base64": base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii"),
@@ -328,9 +330,11 @@ class ZoomRoute:
                            and want.lower() not in (w_after.get("app") or "").lower())
             hit_target = changed and not raised_other and not covered
             n_quiet = self._record(px, py, hit_target)
+            tbox = self._box_at(z, req, mark if mark is not None else req.get("_mark"))
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
                    "button": button, "clicked": [px, py], "mark": mark if mark is not None else req.get("_mark"),
-                   "confirmed": bool(confirmed), "changed": changed, "change_seen_in": seen,
+                   "confirmed": bool(confirmed), "changed": changed,
+                   "target_box": [tbox["w"], tbox["h"]] if tbox else None, "change_seen_in": seen,
                    "pixels_changed": round(share, 4), "pixels_changed_near_click": round(near, 4),
                    "quiet_clicks_here": n_quiet, "waited_s": waited,
                    "counted_as_miss": not hit_target,
@@ -382,15 +386,20 @@ class ZoomRoute:
             seen.append("screen")          # something changed outside the zoom area
         return after_full, after_png, after, seen, tree_diff, share, near
 
-    def _why_confirm(self, z, req, mark, spot):
-        """Reason a preview is needed before this click, or None."""
-        if spot is not None and spot[2] >= 1:
-            return "second_attempt"
+    def _box_at(self, z, req, mark):
+        """The mark that is the target: the chosen one, or the smallest mark around x, y."""
         box = z["marks"].get(mark) if mark is not None else None
         if box is None:
             inside = [m for m in z["marks"].values()
                       if m["x"] <= req["x"] < m["x"] + m["w"] and m["y"] <= req["y"] < m["y"] + m["h"]]
             box = min(inside, key=lambda m: m["w"] * m["h"]) if inside else None
+        return box
+
+    def _why_confirm(self, z, req, mark, spot):
+        """Reason a preview is needed before this click, or None."""
+        if spot is not None and spot[2] >= 1:
+            return "second_attempt"
+        box = self._box_at(z, req, mark)
         if box is None:
             return "point_not_in_a_mark"
         if max(box["w"], box["h"]) < CONFIRM_PX:

@@ -111,3 +111,28 @@ class TestRealAppShapes(unittest.TestCase):
         m = find_marks(_png(im), aim=(160, 110))
         self.assertEqual(len([x for x in m if 100 < x["cy"] < 120]), 1)
         self.assertGreaterEqual(m[0]["w"], 28)
+
+
+class TestDots(unittest.TestCase):
+    """Papers' "⋮" menu button (2026-11-23): three 2 px dots, each dropped as a speck."""
+
+    def _img(self, dots):
+        im = Image.new("RGB", (320, 220), (48, 48, 48))
+        d = ImageDraw.Draw(im)
+        for x, y in dots:
+            d.rectangle((x, y, x + 1, y + 1), fill=(230, 230, 230))
+        return _png(im)
+
+    def test_vertical_ellipsis_gets_one_mark(self):
+        m = find_marks(self._img([(159, 105), (159, 109), (159, 113)]), aim=(160, 110))
+        self.assertTrue(m)
+        self.assertLessEqual(abs(m[0]["cx"] - 160) + abs(m[0]["cy"] - 110), 2)
+
+    def test_horizontal_ellipsis_gets_one_mark(self):
+        m = find_marks(self._img([(150, 110), (155, 110), (160, 110)]), aim=(156, 111))
+        self.assertTrue(m)
+        self.assertLessEqual(abs(m[0]["cx"] - 156) + abs(m[0]["cy"] - 111), 2)
+
+    def test_two_dots_or_scattered_dots_stay_unmarked(self):
+        self.assertEqual(find_marks(self._img([(159, 105), (159, 109)])), [])          # a colon
+        self.assertEqual(find_marks(self._img([(100, 100), (140, 60), (200, 150)])), [])

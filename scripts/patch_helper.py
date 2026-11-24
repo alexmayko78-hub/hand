@@ -32,6 +32,7 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
 11. v14: click_in_zoom rests the pointer on the target before its "before" picture (hover is not a
    reaction), sees small reactions, flags covered targets; zoom gives your_point, shifted and a
    clean image; bigger mark numbers.
+12. v16: a click_detail audit line per click_in_zoom (target size, preview reason, miss).
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
    became active ("verified").
@@ -631,6 +632,19 @@ V14_ROUTE_OLD = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=
 V14_ROUTE_NEW = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
                                 resyncs=True, move=_zoom_move)"""
 
+# v16 (2026-11-24): one more audit line per click_in_zoom with the target's mark size, so click
+# statistics can be split by target size (Gate 5 could not be).
+V16_AUDIT_OLD = """    audit({k: v for k, v in ev.items() if v is not None})
+    if kind == "do":"""
+V16_AUDIT_NEW = """    audit({k: v for k, v in ev.items() if v is not None})
+    if kind == "click_in_zoom":                  # aimlayer v16
+        audit({"op": "input", "type": "click_detail", "result": res.get("result"),
+               "reason": res.get("reason"), "target_box": res.get("target_box"),
+               "mark": res.get("mark"), "confirmed": res.get("confirmed"),
+               "counted_as_miss": res.get("counted_as_miss"), "clicked": res.get("clicked"),
+               "would_click": res.get("would_click"), "zoom": res.get("zoom")})
+    if kind == "do":"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -677,6 +691,7 @@ EDITS = [
     ("mouse-only ops (v13)", V13_OPS_OLD, V13_OPS_NEW),
     ("zoom move before click (v14)", V14_CLICK_OLD, V14_CLICK_NEW),
     ("zoom route move (v14)", V14_ROUTE_OLD, V14_ROUTE_NEW),
+    ("click detail audit (v16)", V16_AUDIT_OLD, V16_AUDIT_NEW),
 ]
 
 

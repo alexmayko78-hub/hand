@@ -452,3 +452,11 @@ class ConfirmTest(unittest.TestCase):
         p = r.click_in_zoom({"zoom": z2["zoom"], "x": 155, "y": 105})
         self.assertEqual(p["reason"], "second_attempt")
         self.assertEqual(len(clicks), 1)
+
+    def test_target_size_is_reported_for_previews_and_clicks(self):
+        z = self._small_target_zoom()
+        m = z["marks"][0]
+        p = self.r.click_in_zoom({"zoom": z["zoom"], "mark": m["n"]})
+        self.assertEqual(p["target_box"], [m["w"], m["h"]])
+        c = self.r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertEqual(c["target_box"], [m["w"], m["h"]])

@@ -442,7 +442,7 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", choices=["base", "files", "open", "watch", "check", "restore", "state"])
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--set", choices=["O", "M"], default="M")
-    ap.add_argument("--timeout-min", type=float, default=120)
+    ap.add_argument("--timeout-min", type=float, default=24 * 60)
     a = ap.parse_args(argv)
     if a.cmd == "base":
         base(a.run_id)
