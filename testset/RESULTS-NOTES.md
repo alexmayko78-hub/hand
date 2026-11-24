@@ -412,3 +412,30 @@ the tasks (owner agreed; see the entry above). 8 tasks by another AI, adapted wi
   until the helper restarted.
 - Live: four Dock switches Fonts -> Help -> Fonts -> Help, each a reaction, no warning, the right app
   in front. 261 tests pass.
+
+## Helper modules v19-v21 (2026-11-24 afternoon; checks by kiro, not Muse)
+- Baseline from the Gate 6 audit (11:54-12:47): 45 full screenshots (1280x720, 154 KB average),
+  63 zooms, 35 previews, 46 clicks. Preview reasons: mark_away_from_your_point 17,
+  point_not_in_a_mark 13, small_target 3, second_attempt 2; 33 of 35 previews were confirmed unchanged.
+- v19: click_in_zoom can return a half-size screenshot ("shot"), dropping the after crop on a hit;
+  zoom sends the clean image only on request; previews send the 4x closeup only for small targets and
+  second tries; AIM_SLACK 6 -> 16 px; previews for look-alike neighbours under 30 px (menu rows, list
+  rows, small icon rows); "preview": true on request; pointer parked after each click.
+- v20: AT-SPI read-back on click_in_zoom (controls that became focused/selected/checked, new window
+  title) matched against the controller's "target" label; click_stats counts right/wrong/unknown.
+  Mouse-only runs keep it out of Muse's answer (audit only). Hairline marks (1-2 px) dropped: on 40 saved
+  real-app crops this removed no mark thicker than 2 px.
+- v21: parking spot moved from the bottom-right corner to the empty top bar: in the corner Chrome
+  showed a "Bot status" tooltip for the page element under the pointer.
+- Live checks (kiro): quick settings -> power button -> "Power Off…" row: the row got a
+  lookalike_neighbours preview with the cross on "Power Off…" (not confirmed, menu closed with Escape);
+  the 42 px round buttons and the top-bar clock clicked with a shot attached; Calculator 7, 8, +, 3 gave
+  the display "78+3" (screenshot) and read-back "unknown" (Calculator keys expose no focus), which is the
+  correct answer, not a match.
+- Kiro's own mistake during the check: a script clicked five Calculator key positions without a fresh
+  screenshot after the Calculator had gone behind Chrome. The five clicks landed on text in the Muse chat
+  page in Chrome; the helper counted all five as misses; a screenshot afterwards showed no change on the
+  page. The script was changed to bring the window forward and look first.
+- Tried and reverted: growing small labels to their filled button (Calculator keys have edges too soft
+  for the edge filter). It fixed the keypad but changed marks on 26 of 40 saved crops, including the quick
+  settings tiles; not worth the risk with Gate 6 showing only 3 small_target previews.

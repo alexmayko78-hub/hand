@@ -34,6 +34,7 @@ What it does to the helper (~/.local/lib/muse-gui/muse-gui-helper.py by default)
    clean image; bigger mark numbers.
 12. v16: a click_detail audit line per click_in_zoom (target size, preview reason, miss).
 13. v19: the pointer is parked in the bottom-right corner after every click_in_zoom.
+15. v21: the pointer is parked on the empty top bar instead (no tooltip there).
 14. v20: click_detail carries the AT-SPI read-back; mouse-only runs hide it from the caller.
 3. Fixes windows_activate false successes: it no longer clicks a window-relative (0,0) bbox as
    screen coordinates, checks the FocusApp return code, and reports whether the window really
@@ -676,6 +677,22 @@ V20_HIDE_NEW = """            results.append(_a11y_action(action, auto_shot))
             applied += 1
 """
 
+# v21 (2026-11-24): park on an empty spot of the top bar, not in the bottom-right corner: Chrome
+# showed a "Bot status" tooltip for the page element under the corner.
+V21_PARK_OLD = """def _zoom_park():
+    # aimlayer v19: pointer out of the way after the click (tooltips covered targets)
+    _ZOOM_AT.pop("at", None)
+    ensure_pointer_synced(True)
+"""
+V21_PARK_NEW = """def _zoom_park():
+    # aimlayer v19/v21: pointer out of the way after the click (tooltips covered targets), on the
+    # empty top bar between the clock and the status icons, where hovering shows nothing
+    _ZOOM_AT.pop("at", None)
+    ensure_pointer_synced(True)
+    lx, ly, lw, _lh, _scale = get_primary_logical_geometry()
+    ydotool_move_abs(int(lx + lw * 0.72), int(ly + 2), smooth=False)
+"""
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -727,6 +744,7 @@ EDITS = [
     ("click detail shot (v19)", V19_AUDIT_OLD, V19_AUDIT_NEW),
     ("click detail read-back (v20)", V20_AUDIT_OLD, V20_AUDIT_NEW),
     ("mouse-only hides read-back (v20)", V20_HIDE_OLD, V20_HIDE_NEW),
+    ("park on the top bar (v21)", V21_PARK_OLD, V21_PARK_NEW),
 ]
 
 
