@@ -624,7 +624,7 @@ class ReadbackTest(unittest.TestCase):
         rb = _readback(b, a, "8")
         self.assertEqual(rb["lines"], ['push button "8" actions=click [focused]'])
         self.assertTrue(rb["match"])
-        self.assertFalse(_readback(b, a, "7")["match"])
+        self.assertIsNone(_readback(b, a, "7")["match"])
         self.assertIsNone(_readback(b, b, "7")["match"])         # nothing seen: unknown
         self.assertIsNone(_readback(None, a, "7"))
         # an unnamed text field that got focus says nothing about which key was pressed

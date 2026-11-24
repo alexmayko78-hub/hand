@@ -208,7 +208,8 @@ def _readback(before, after, target=None):
     """What AT-SPI says the click did: controls that newly became focused, selected, checked,
     pressed or expanded, and the new window title. With target (the label the controller meant to
     click), match is True when that label is among them, False when others are and it is not,
-    None when AT-SPI shows nothing (GNOME Shell menus, canvases). Names only, never coordinates."""
+    None otherwise: AT-SPI showed nothing (GNOME Shell menus, canvases) or the label was not found
+    among the names it showed. Names only, never coordinates."""
     if before is None or after is None:
         return None
     added = _content(after) - _content(before)
@@ -227,8 +228,11 @@ def _readback(before, after, target=None):
             names = [n for n in (_line_name(l) for l in hot) if n]
             if any(_same(t, n) for n in names) or (new_title and _same(t, new_title)):
                 out["match"] = True
-            else:                         # only named controls can prove a wrong target
-                out["match"] = False if names else None
+            else:
+                # not found is not proof of a wrong click: controllers name targets in their own
+                # words ("gear view options", "complex dropdown"); 14 of 15 such "wrong" results in
+                # the Gate 6 rerun were right clicks. Only a human reading lines can say.
+                out["match"] = None
     if target:
         out["target"] = str(target)
         out.setdefault("match", None)

@@ -70,3 +70,23 @@ GNU Radio 窗口"library.grc"右边是块库树。在 Core 下的字节运算分
 - 上次的测试文件挪到 ~/aimlayer-test/archive/gate6-a/（没删），`gate6 files` 重新生成，答案和上次相同。
 - Papers 记住了上次 reports.pdf 停在第 5 页（答案页）、侧栏开着大纲。已改回第 1 页，侧栏关闭（gsettings show-sidebar 原来是 true，跑完要恢复）。
 - 8 个窗口都已最大化；mouse_only 已打开；watcher 18:49:04 开始。
+
+## 结果（controller: muse；评分: kiro；2026-11-24 19:07:49-19:30:14）
+- 8/8 完成，无虚报。核对：P1 Info 里 Glyph Count 2710（截图）；P2 AIM-03 / R7K（截图）；P3 Inspection Card 40 / V6P2（截图）；P4 Hide System Libraries 和 Categorize Frames 勾选，其他没勾（截图）；P5 第 5 页 Report-B（截图）；P6 B3 是 Help 图标，A、B、C 三行其他 11 个仍是便签（Kiro 跑完缩小视图截图看）；P7 文件里只有中间信号源 type float、waveform 三角，已保存（文件比对）；P8 Repack Bits 选中，library.grc 没变（截图、文件）。
+- 和 Gate 6（同一套题，helper v17）比：
+
+| | Gate 6 | 重跑 |
+|---|---|---|
+| 用时 | 53 分钟 | 22.4 分钟 |
+| 单独截图 | 45 | 2（点击带回的全屏图 45 张） |
+| 调用次数 | 约 197 | 133（zoom 29、zoom_click 31、click_in_zoom 63、截图 2、按键 8） |
+| 真正点击 / 记为没点中 | 46 / 5 | 45 / 2 |
+| 预览 | 35 | 31 |
+
+- 每次调用平均约 10 秒，和以前差不多；快主要是调用少了。全屏图张数没少（单独截图换成了点击带回），所以看图用量只少一点（按像素粗估约一成）。
+- zoom_click 31 次：10 次一步点中，21 次返回预览或放大图。
+- 点错：P4 点已选中的 Callgraph 页签（无反应，记为没点中，目标本来就对）；P4、P5 之间点活动概览被开着的菜单拦下（记为没点中）；P7 点 Output Type 下拉落到 Documentation 页签（有反应，没记为没点中，AT-SPI 读回显示 Documentation 页签被选中；Muse 自己报告了）。
+- AT-SPI 读回：带 target 的 29 次里，自动判"对"4 次、"错"15 次、看不出 10 次。人工核对 15 次"错"，只有 Documentation 页签那 1 次真错，其他是 Muse 用自己的话写目标（"gear view options""complex dropdown"）没对上控件名。已改：没对上一律算"看不出"，不再自动判错（helper v23）。
+- 准备时 Kiro 的错：Fonts 和两个帮助窗口没有真正最大化（按键最大化没生效，概览缩略图看不出来），Muse 是在没最大化的窗口里做的，没影响结果。
+- 跑的时候看到的其他东西：桌面上 "API key.md" 图标从 P1 起就是选中高亮状态（Muse 的点击日志里没有点过那里，19:07 前就有，原因不明，没有被打开的迹象）；桌面多了一个 "Chrome 试验号" 启动器（chrome-profile2-full.desktop，19:02:58 创建，在 Muse 开始操作之前，不是测试程序建的）。
+- 恢复：测试程序已关闭，mouse_only 已关，剪贴板已恢复，Papers 侧栏设置改回 true。

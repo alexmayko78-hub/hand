@@ -7,10 +7,11 @@ the smallest mark around the point); "none" means the point was in no box. A cli
 only means the window changed, not that it was the right target; misses are clicks the helper
 counted as misses (no reaction, or another app got the click).
 
-From helper v20 a click may carry an AT-SPI read-back. right_target / wrong_target count clicks
-whose named target ("target" in the request) was / was not the control that became focused,
-selected or checked; target_unknown means AT-SPI showed nothing (GNOME Shell menus, canvases).
-These are the true hit counts; with_reaction is not.
+From helper v20 a click may carry an AT-SPI read-back. right_target counts clicks whose named
+target ("target" in the request) was among the controls that became focused, selected or checked;
+target_unknown is everything else with a target (AT-SPI showed nothing, or the controller's own
+words for the target did not match a control name). wrong_target is only filled by v20 logs, whose
+"wrong" verdicts were mostly right clicks (Gate 6 rerun: 14 of 15); judge those by hand.
 """
 from __future__ import annotations
 
