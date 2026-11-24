@@ -439,3 +439,21 @@ the tasks (owner agreed; see the entry above). 8 tasks by another AI, adapted wi
 - Tried and reverted: growing small labels to their filled button (Calculator keys have edges too soft
   for the edge filter). It fixed the keypad but changed marks on 26 of 40 saved crops, including the quick
   settings tiles; not worth the risk with Gate 6 showing only 3 small_target previews.
+
+## Power-off route by mouse (2026-11-24 17:05-17:15; controller kiro; owner asked to stop at Cancel)
+- Safety: a block inhibitor (`systemd-inhibit --what=shutdown --mode=block sleep 600`) held during the test.
+- Clicks (helper v21, screenshot route, evidence in probe-20261124/073-085):
+  1. top-right status icons (14 px): small_target preview, confirmed, quick settings opened (shot);
+  2. power button (42 px round): direct click, submenu opened (shot);
+  3. "Power Off…" (82x14 row): the first zoom showed the submenu closed and its preview cross on
+     "Power Mode"; not confirmed. A crop a few seconds later showed the submenu open (cause not found).
+     Fresh zoom, lookalike_neighbours preview with the cross on "Power Off…", confirmed; the end-session
+     dialog opened (shot at 17:12:20);
+  4. Cancel: zoom at 17:13:17, click at 17:14:42, no reaction, counted as a miss. The dialog had already
+     timed out: journal 17:13:17 "Shutdown failed: ... BlockedByInhibitorLock". Without the inhibitor the
+     machine would have powered off. Kiro's own time between steps (about 60 s from dialog to zoom) was
+     the failure, not the aim.
+- Earlier nights (helper audit + journal): 11-20 Muse powered off with four raw clicks in about 1.5 min
+  (boot ended 23:49:44); 11-21 powered off after several retries (boot ended 23:36:28); 11-23 01:23-01:28
+  Muse's third click landed 300 px from "Power Off…" three times and the menu closed; the session ended
+  at 01:31:05 with no helper activity, so not by Muse.
