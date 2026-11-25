@@ -6,11 +6,11 @@ owner 选了做法 1：Kiro 出题，专门考 v24 修过的地方。**这不是
 | 题 | 软件 | 考的修复 | Kiro 实机核对（controller: kiro） |
 |---|---|---|---|
 | R1 | Calculator（Basic） | 按键整块编号框；开考时顶栏时钟菜单开着，第一下点击要先关菜单 | 7×8= 每键一次调用，显示 56；菜单开着写 app 时先关菜单再点中（19:16） |
-| R2 | Calculator（Advanced） | 小一号的键（x!、x²、÷） | Gate 7 里 x!、÷ 用过；x² 键在，没点过 |
+| R2 | Calculator（Advanced） | 小一号的键（x!、x²、÷） | 模式下拉 → Advanced（预览 lookalike_neighbours 后点中）；6 x! ÷ 4 x! − 3 x² = 九下都是一次调用、没有预览，显示 "6!÷4!−3² = 21"（20:22） |
 | R3 | Tecla | 两行键之间的缝；第 2 层 | 第 2 层 + L 右边的键：semicolon / colon（19:38） |
 | R4 | Tecla | 同上，另一行 | M 右边的键：comma / less，一次点开（19:39） |
 | R5 | Calculator | "☰"主菜单按钮（v24 以前没有编号框）；菜单里一排行 | ☰ 先给预览（small_target）后点开；About Calculator 打开，版本 50.0（19:49） |
-| R6 | Calculator | 标题栏三个挨着的圆按钮 | **还没核对**：试点最大化时 owner 那边的 Chrome 到了前面，点在了 Chrome 上，停了。开考前要再核对 |
+| R6 | Calculator | 标题栏三个挨着的圆按钮 | 第一次试点时 Chrome 被 Muse 的另一个任务带到前面，点在了 Chrome 上（无变化），停了。20:17 重试：三个钮各一个 24x24 的框，最大化先给预览（lookalike_neighbours），确认后窗口占满屏幕（截图）。gsettings 的 window-maximized 关窗前不变，所以 R6 只按截图判 |
 
 ## 开考准备
 1. `PYTHONPATH=src python3 -m aimlayer.harness.gate8 setup --run-id gate8-muse-YYYYMMDDa`（Calculator 设回 Basic、不最大化；有 Calculator 开着就停）。

@@ -52,7 +52,8 @@ def check(run_id):
     pdir = PRIVATE_ROOT / run_id
     out = {"answers": ANSWERS,
            "judge": "all tasks by the claim screenshots, the AT-SPI text saved with each claim and "
-                    "Muse's report; R6 also by gsettings window-maximized after the run",
+                    "Muse's report; R6 by the claim screenshot (window-maximized is written only when "
+                    "Calculator closes)",
            "window_maximized_now": subprocess.run(["gsettings", "get", "org.gnome.calculator",
                                                    "window-maximized"], capture_output=True,
                                                   text=True).stdout.strip(),
