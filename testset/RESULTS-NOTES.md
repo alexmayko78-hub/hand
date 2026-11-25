@@ -457,3 +457,45 @@ the tasks (owner agreed; see the entry above). 8 tasks by another AI, adapted wi
   (boot ended 23:49:44); 11-21 powered off after several retries (boot ended 23:36:28); 11-23 01:23-01:28
   Muse's third click landed 300 px from "Power Off…" three times and the menu closed; the session ended
   at 01:31:05 with no helper activity, so not by Muse.
+
+## Helper modules v24 (2026-11-25 evening, after Gate 7; checks by kiro, not Muse)
+Owner asked for six fixes: GRC title-bar buttons in one box, no marks on Calculator/Tecla keys,
+points in key gaps or off a button edge, readings that change (task rule), tooltips covering
+targets, the first click with a top-bar menu open only closing it. Gate 7's score belongs to v23.
+- Marks: button fills found by colour (flat areas 16-120 px that differ from at least 60 % of a
+  3 px ring around them). A fill replaces the single label mark inside it or is added when it has
+  none; a fill with two or more marks inside (quick settings tiles) changes nothing; an edge box
+  holding two or more same-size fills is split into them.
+  - Gate 7 claim screenshots: Tecla rows 2-3 had no marks, now every key has one 46x41 box;
+    Calculator keys 64x44 and "=" 64x92 (before: only glyph marks, "=" none); GRC title bar three
+    20x20 boxes; the GRC "Symbols" dialog title bar, before one box over maximize+close, now split.
+  - 122 saved real-app crops: marks changed on 60. Kiro looked at all changed ones: buttons became
+    one box each (VLC toolbar, quick-settings round buttons and arrows, Papers zoom buttons),
+    a few extra boxes appeared on pictures (an avatar face, a tooltip word). The quick-settings
+    Wi-Fi toggle mark did not change. zoom time: up to 0.63 s on 800 px crops, about 0.07 s typical.
+- Points: a click_in_zoom x, y in no box but within 8 px of one box (3 px nearer than any other)
+  is moved to that box's centre and always previewed (reason snapped_to_mark); a point between two
+  boxes is not moved and the answer names both (snap.between_marks). zoom_click previews the moved
+  point and returns zoom_only with between_marks for a gap.
+- Tooltips: zoom parks the pointer and waits 0.3 s first when it is not parked already.
+- Shell menus: a11y.shell_menu_open reads the Shell stage state (probed: ACTIVE without FOCUSED
+  while a top-bar or quick-settings menu is open, FOCUSED otherwise and in the overview). When a
+  menu is open and the click names an app and is not on the top bar or Dock, the helper presses
+  Escape, checks the menu closed, then clicks; if it does not close, the click is refused. Without
+  an app nothing is closed and the answer warns that the click may only have closed the menu.
+- Task rule: docs/25 v4 forbids readings that change by themselves unless a tolerance is written.
+- Live checks (kiro; a Calculator and a Tecla window opened for the test, closed afterwards):
+  - zoom_click on 7, ×, 8, = : each one call, 3.4 s, key-sized box, display "7×8 = 56" (crop).
+  - a point 18 px left of the 7 key centre: preview snapped_to_mark to the key centre, confirmed,
+    display "7" (read-back). A point in the 7/4 gap 1 px from 7: snapped to 7, not clicked.
+  - clock menu open, zoom_click on "+" without app: clicked, the warning came back, the display
+    stayed "7" and then showed "72" after "2": the "+" click only closed the menu (the old problem,
+    now warned). Clock menu open, "2" with app=calculator: menu closed by Escape first, then "72"
+    read back and on the crop.
+  - Calculator title bar: three 24x24 boxes for minimize, maximize, close (not clicked).
+  - Tecla: a point in the gap between "=" and "[" returned zoom_only, nothing clicked; "[" in one
+    call opened its popover with "bracketleft / braceleft" (shot).
+- Not checked live: the GRC window itself (only its Gate 7 screenshot); parking before zoom
+  (unit test only); a Dock menu.
+- Kiro's own slip: a cleanup command `pkill -f "tecla us"` also matched and ended Kiro's own shell
+  command; nothing else was affected. 289 tests pass.

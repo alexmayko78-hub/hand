@@ -564,3 +564,18 @@ class SummaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShellMenuTest(unittest.TestCase):
+    """Probed 2026-11-25: the Shell stage is ACTIVE, not FOCUSED, while a top-bar menu is open."""
+
+    def _be(self, states):
+        stage = N("window", "Main stage", states=states)
+        shell = N("application", "gnome-shell", children=[stage])
+        return FakeBackend([("gnome-shell", shell)])
+
+    def test_states(self):
+        from aimlayer.a11y import shell_menu_open
+        self.assertTrue(shell_menu_open(self._be(["active", "showing"])))
+        self.assertFalse(shell_menu_open(self._be(["focused", "showing"])))
+        self.assertIsNone(shell_menu_open(FakeBackend([])))

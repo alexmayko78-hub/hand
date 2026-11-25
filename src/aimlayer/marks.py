@@ -220,6 +220,113 @@ def _join_dots(comps):
     return out
 
 
+FLAT_TOL = 4             # neighbours this close in every channel belong to one flat fill
+FILL_MIN, FILL_MAX = 16, 120   # side range of a button fill (keypad keys are 40-70 px)
+FILL_SHARE = 0.45        # the fill covers at least this share of its box (a glyph leaves holes;
+                         # a round title-bar button with its icon covers about 0.5)
+FILL_RATIO = 5.0         # longest side at most this many times the shortest
+FILL_SLACK = 6           # an edge box at most this much larger on each side is the same button
+
+
+def _fill_boxes(im):
+    """Boxes [x0, y0, x1, y1] of flat filled shapes (button backgrounds) found by colour, not by
+    edges. Calculator and Tecla keys are filled a few levels lighter than the window, too soft
+    for the edge filter: only their glyphs got marks, or none at all (Gate 7, 2026-11-25)."""
+    from PIL import ImageChops
+    w, h = im.size
+    # a pixel is flat when its right, lower and both lower diagonal neighbours have its colour;
+    # the diagonals keep a fill from leaking into the background at its corners
+    step = None
+    for dx, dy in ((-1, 0), (0, -1), (-1, -1), (1, -1)):
+        d = ImageChops.difference(im, ImageChops.offset(im, dx, dy))
+        step = d if step is None else ImageChops.lighter(step, d)
+    r, g, b = step.split()
+    step = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    # the border pixels compare with wrapped-around ones: never flat
+    step.paste(255, (w - 1, 0, w, h))
+    step.paste(255, (0, 0, 1, h))
+    step.paste(255, (0, h - 1, w, h))
+    mask = bytearray(step.point(lambda v: 1 if v <= FLAT_TOL else 0).tobytes())
+    out = []
+    for x0, y0, x1, y1, n in _components(mask, w, h):
+        x0, x1, y1 = x0 - 1, x1 + 1, y1 + 1            # the fill's own rim fails the flat test
+        bw, bh = x1 - x0 + 1, y1 - y0 + 1
+        if not (FILL_MIN <= bw <= FILL_MAX and FILL_MIN <= bh <= FILL_MAX):
+            continue
+        if max(bw, bh) > FILL_RATIO * min(bw, bh) or n < FILL_SHARE * bw * bh:
+            continue
+        if x0 <= 1 or y0 <= 1 or x1 >= w - 3 or y1 >= h - 3:
+            continue                                   # cut by the image edge: size unknown
+        if _contrast(im, x0, y0, x1, y1) < FILL_RING:
+            continue                                   # a flat patch of a gradient or wallpaper
+        out.append([x0, y0, x1, y1])
+    return out
+
+
+FILL_CONTRAST = 8        # the fill differs from what surrounds it by at least this (max channel) ...
+FILL_RING = 0.6          # ... on at least this share of a ring around it
+
+
+def _common(im, box):
+    cols = im.crop(box).getcolors(1 << 16)
+    return max(cols)[1] if cols else (0, 0, 0)
+
+
+def _contrast(im, x0, y0, x1, y1):
+    """Share of a 3 px ring just outside the box whose colour differs from the commonest colour
+    inside by at least FILL_CONTRAST (largest channel difference). A button stands out all
+    round; a patch of wallpaper cut out by a few drawn lines does not."""
+    w, h = im.size
+    inner = _common(im, (x0, y0, x1 + 1, y1 + 1))
+    total = differ = 0
+    for box in ((x0, max(0, y0 - 3), x1 + 1, y0), (x0, y1 + 1, x1 + 1, min(h, y1 + 4)),
+                (max(0, x0 - 3), y0, x0, y1 + 1), (x1 + 1, y0, min(w, x1 + 4), y1 + 1)):
+        if box[2] > box[0] and box[3] > box[1]:
+            for n, c in im.crop(box).getcolors(1 << 16) or ():
+                total += n
+                if max(abs(a - b) for a, b in zip(inner, c)) >= FILL_CONTRAST:
+                    differ += n
+    return differ / float(total) if total else 0.0
+
+
+def _with_fills(cands, fills):
+    """Use button fills as marks (x, y, w, h). A fill replaces the one label mark inside it, so
+    the click goes to the button centre; a fill with no label inside is added; a fill with two or
+    more marks inside (a tile with icon, text and arrow) is ignored, so it changes nothing there.
+    An edge box that holds two or more fills of one size (title-bar buttons joined into one box,
+    GRC, Gate 7) is split into them; fills of mixed sizes inside one box are flat parts of a
+    picture (an emoji) and are dropped instead; a box that is just the same button's outline
+    gives way to the fill."""
+    def inside(c, f, slack=1):
+        return (c[0] >= f[0] - slack and c[1] >= f[1] - slack and c[0] + c[2] - 1 <= f[2] + slack
+                and c[1] + c[3] - 1 <= f[3] + slack)
+    used, inner_of = [], {}
+    for f in fills:
+        inner = [i for i, c in enumerate(cands) if inside(c, f)]
+        if len(inner) <= 1:
+            inner_of[len(used)] = inner
+            used.append(f)
+    drop, parts = set(), set()
+    for i, c in enumerate(cands):
+        box = [c[0], c[1], c[0] + c[2] - 1, c[1] + c[3] - 1]
+        held = [k for k, f in enumerate(used)
+                if inside((f[0], f[1], f[2] - f[0] + 1, f[3] - f[1] + 1), box) and i not in inner_of[k]]
+        if len(held) >= 2:
+            sizes = [(used[k][2] - used[k][0], used[k][3] - used[k][1]) for k in held]
+            if all(abs(s[0] - sizes[0][0]) <= 3 and abs(s[1] - sizes[0][1]) <= 3 for s in sizes):
+                drop.add(i)                    # a row of like buttons joined into one box
+            else:
+                parts.update(held)             # flat parts of one picture (an emoji): keep the picture
+        elif len(held) == 1 and all(abs(box[n] - used[held[0]][n]) <= FILL_SLACK for n in range(4)):
+            drop.add(i)
+    for k in range(len(used)):
+        if k not in parts:
+            drop.update(inner_of[k])
+    out = [c for i, c in enumerate(cands) if i not in drop]
+    out += [(f[0], f[1], f[2] - f[0] + 1, f[3] - f[1] + 1) for k, f in enumerate(used) if k not in parts]
+    return out
+
+
 def find_marks(png, aim=None, limit=MAX_MARKS):
     """[{"n", "x", "y", "w", "h", "cx", "cy"}] in image pixels, nearest to `aim` (default: centre)
     first. Text lines and icons come out as one box each; the whole background does not."""
@@ -253,6 +360,7 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
         if bw >= w - 4 or bh >= h - 4:
             continue
         cands.append((x0, y0, bw, bh))
+    cands = _with_fills(cands, _fill_boxes(im))
     ax, ay = aim if aim else (w / 2.0, h / 2.0)
     # A box that contains the aim point comes first (smallest such box first); then the others by
     # distance to their centre. Papers' context menu, 2026-11-24: the aim lay inside "Properties…"

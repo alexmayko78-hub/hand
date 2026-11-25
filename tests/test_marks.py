@@ -159,3 +159,55 @@ class TestMenuRows(unittest.TestCase):
         for x in (100, 122, 144):                                  # 16 px icons, 6 px apart
             d.rectangle((x, 100, x + 15, 115), fill=(220, 220, 220))
         self.assertEqual(len(find_marks(_png(im))), 3)
+
+
+class TestFills(unittest.TestCase):
+    """Button fills found by colour (Gate 7, 2026-11-25: Calculator and Tecla keys had no marks)."""
+
+    def _keypad(self):
+        im = Image.new("RGB", (320, 220), (36, 36, 36))
+        d = ImageDraw.Draw(im)
+        for row, y in enumerate((20, 70, 120)):
+            for col, x in enumerate((20, 90, 160, 230)):
+                d.rounded_rectangle((x, y, x + 62, y + 42), radius=5, fill=(58, 58, 58))
+                d.text((x + 28, y + 15), "7", fill=(230, 230, 230))
+        return im
+
+    def test_soft_keys_get_one_mark_each_at_the_key_centre(self):
+        m = find_marks(_png(self._keypad()), aim=(121, 91))
+        self.assertEqual((m[0]["x"], m[0]["y"], m[0]["w"], m[0]["h"]), (90, 70, 63, 43))
+        self.assertEqual(sum(1 for x in m if (x["w"], x["h"]) == (63, 43)), 12)
+
+    def test_joined_title_bar_buttons_are_split(self):
+        im = Image.new("RGB", (320, 220), (30, 30, 30))
+        d = ImageDraw.Draw(im)
+        for x in (200, 234, 268):
+            d.ellipse((x, 40, x + 23, 63), fill=(64, 64, 64))
+        d.line((206, 52, 217, 52), fill=(230, 230, 230), width=2)
+        d.rectangle((240, 46, 251, 57), outline=(230, 230, 230), width=2)
+        d.line((274, 46, 285, 57), fill=(230, 230, 230), width=2)
+        d.line((274, 57, 285, 46), fill=(230, 230, 230), width=2)
+        d.rectangle((195, 36, 296, 67), outline=(120, 120, 120))   # a frame around all three
+        m = find_marks(_png(im), aim=(212, 52))
+        boxes = sorted((x["cx"], x["cy"]) for x in m if (x["w"], x["h"]) == (24, 24))
+        self.assertEqual(boxes, [(212, 52), (246, 52), (280, 52)])
+        self.assertFalse(any(x["w"] > 60 for x in m))
+
+    def test_tile_with_several_labels_is_left_alone(self):
+        im = Image.new("RGB", (320, 220), (36, 36, 36))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((40, 60, 150, 100), radius=8, fill=(70, 70, 70))
+        d.rectangle((50, 72, 63, 85), fill=(230, 230, 230))           # icon
+        d.text((75, 73), "Night", fill=(230, 230, 230))               # label
+        d.text((130, 73), ">", fill=(230, 230, 230))                  # arrow
+        m = find_marks(_png(im))
+        self.assertFalse(any((x["w"], x["h"]) == (111, 41) for x in m))
+        self.assertGreaterEqual(len(m), 2)
+
+    def test_flat_patch_of_a_gradient_is_not_a_button(self):
+        im = Image.new("RGB", (320, 220))
+        px = im.load()
+        for y in range(220):
+            for x in range(320):
+                px[x, y] = (120 + x // 40, 40 + y // 40, 80)          # steps of 1 level
+        self.assertEqual(find_marks(_png(im)), [])

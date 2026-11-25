@@ -711,6 +711,38 @@ V22_MOUSE_NEW = """kind in ("zoom", "click_in_zoom", "zoom_click") or ("""
 V22_KINDS_OLD = """"focus_app", "zoom", "click_in_zoom", "do"):"""
 V22_KINDS_NEW = """"focus_app", "zoom", "click_in_zoom", "zoom_click", "do"):"""
 
+# v24 (2026-11-25, after Gate 7): an open GNOME Shell menu is closed with Escape before a click meant
+# for an app window (the first click used to close only the menu); the click detail records it.
+V24_ROUTE_OLD = """_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True, move=_zoom_move, park=_zoom_park)"""
+V24_ROUTE_NEW = """def _zoom_shell_menu():
+    # aimlayer v24: True while a Shell menu holds the grab (read-only AT-SPI state)
+    try:
+        return aimlayer_a11y.shell_menu_open(_A11Y.be)
+    except Exception:
+        return None
+
+
+def _zoom_close_shell_menu():
+    # aimlayer v24: Escape goes to the Shell while its menu holds the grab; then check it closed
+    if not _zoom_shell_menu():
+        return True
+    ydotool(["key", "1:1", "1:0"])
+    for _ in range(10):
+        time.sleep(0.1)
+        if _zoom_shell_menu() is False:
+            return True
+    return False
+
+
+_ZOOM = aimlayer_zoom.ZoomRoute(capture=_zoom_capture, click=_zoom_click, signature=_zoom_signature,
+                                resyncs=True, move=_zoom_move, park=_zoom_park,
+                                shell_menu=_zoom_shell_menu, close_shell_menu=_zoom_close_shell_menu)"""
+V24_AUDIT_OLD = """               "shot": bool(res.get("shot")), "readback": res.get("readback")})"""
+V24_AUDIT_NEW = """               "shot": bool(res.get("shot")), "readback": res.get("readback"),
+               "snap": res.get("snap"), "shell_menu": res.get("shell_menu")})"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -769,6 +801,8 @@ EDITS = [
     ("zoom_click click detail (v22)", V22_DETAIL_OLD, V22_DETAIL_NEW),
     ("zoom_click mouse only (v22)", V22_MOUSE_OLD, V22_MOUSE_NEW),
     ("zoom_click kinds (v22)", V22_KINDS_OLD, V22_KINDS_NEW),
+    ("close Shell menus first (v24)", V24_ROUTE_OLD, V24_ROUTE_NEW),
+    ("click detail snap and menu (v24)", V24_AUDIT_OLD, V24_AUDIT_NEW),
 ]
 
 

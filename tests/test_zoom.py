@@ -587,7 +587,9 @@ class V19Test(unittest.TestCase):
         z = r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
         c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "shot": True})
         self.assertFalse(c["counted_as_miss"])
-        self.assertEqual(state["parked"], 1)
+        self.assertEqual(state["parked"], 2)       # before the zoom picture (v24) and after the click
+        r.zoom({"x": 725, "y": 415, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(state["parked"], 2)       # still parked: no second move
         self.assertEqual((c["shot"]["width"], c["shot"]["height"]), (1280, 720))
         self.assertNotIn("png_base64", c["after"])          # the shot shows it; cross_at stays
         self.assertIn("cross_at", c["after"])
@@ -683,3 +685,119 @@ class ZoomClickTest(unittest.TestCase):
         c = r.click_in_zoom({"zoom": p["zoom"], "confirm": True})
         self.assertTrue(c["acted"])
         self.assertEqual(len(clicks), 1)
+
+
+def keys_png(size=(2560, 1440)):
+    """Two soft keys one above the other, 6 px apart: (1400..1463, 800..843) and (1400..1463, 850..893)."""
+    im = Image.new("RGB", size, (36, 36, 36))
+    d = ImageDraw.Draw(im)
+    for y in (800, 850):
+        d.rectangle((1400, y, 1463, y + 43), fill=(58, 58, 58))
+        d.rectangle((1428, y + 18, 1435, y + 25), fill=(230, 230, 230))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+class V24Test(unittest.TestCase):
+    """v24 (2026-11-25, after Gate 7): snapping near points, parking before zoom, Shell menus."""
+
+    def _route(self, clicks, **kw):
+        return ZoomRoute(keys_png, lambda x, y, b: clicks.append((x, y)), kw.pop("signature", None),
+                         clock=lambda: 0.0, sleep=lambda s: None, **kw)
+
+    def _zoom(self, r):
+        return r.zoom({"x": 716, "y": 423, "shot_width": 1280, "shot_height": 720})   # 1432, 846
+
+    def test_point_just_off_one_key_is_moved_to_its_centre_in_the_preview(self):
+        clicks = []
+        r = self._route(clicks)
+        z = self._zoom(r)
+        x0, y0 = z["region"]["x"], z["region"]["y"]
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 1468 - x0, "y": 820 - y0})   # 4 px right of key 1
+        self.assertEqual(c["result"], "needs_confirm")
+        self.assertEqual(c["reason"], "snapped_to_mark")
+        self.assertEqual(c["would_click"], [1432, 822])
+        self.assertEqual(clicks, [])
+        c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertEqual(clicks, [(1432, 822)])
+        self.assertIsNotNone(c["mark"])
+
+    def test_point_in_the_gap_between_two_keys_is_not_moved(self):
+        clicks = []
+        r = self._route(clicks)
+        z = self._zoom(r)
+        x0, y0 = z["region"]["x"], z["region"]["y"]
+        c = r.click_in_zoom({"zoom": z["zoom"], "x": 1430 - x0, "y": 846 - y0})   # mid gap
+        self.assertEqual(c["reason"], "point_not_in_a_mark")
+        self.assertEqual(len(c["snap"]["between_marks"]), 2)
+        self.assertEqual(c["would_click"], [1430, 846])
+
+    def test_zoom_click_near_a_key_previews_the_snapped_point(self):
+        clicks = []
+        r = self._route(clicks)
+        c = r.zoom_click({"x": 734, "y": 410, "shot_width": 1280, "shot_height": 720})   # 1468, 820
+        self.assertEqual(c["result"], "needs_confirm")
+        self.assertEqual(c["reason"], "snapped_to_mark")
+        self.assertEqual(c["would_click"], [1432, 822])
+        self.assertEqual(clicks, [])
+
+    def _menu_route(self, clicks, menu, close_ok=True, app="gnome-calculator"):
+        closed = []
+        def close():
+            closed.append(1)
+            if close_ok:
+                menu["open"] = False
+            return close_ok
+        sig = lambda: frozenset(["app %s" % app, "window Calculator", "toplevel %s|Calculator" % app])
+        r = self._route(clicks, signature=sig, shell_menu=lambda: menu["open"], close_shell_menu=close)
+        return r, closed
+
+    def test_open_shell_menu_is_closed_before_a_click_meant_for_an_app(self):
+        clicks, menu = [], {"open": True}
+        r, closed = self._menu_route(clicks, menu)
+        z = self._zoom(r)
+        c = cz(r, {"zoom": z["zoom"], "x": 32, "y": 22 - 46 + 110, "app": "calculator"})
+        self.assertEqual(closed, [1])
+        self.assertTrue(c["shell_menu"]["closed"])
+        self.assertEqual(len(clicks), 1)
+
+    def test_open_shell_menu_is_left_alone_without_an_app(self):
+        clicks, menu = [], {"open": True}
+        r, closed = self._menu_route(clicks, menu)
+        z = self._zoom(r)
+        c = cz(r, {"zoom": z["zoom"], "x": 32, "y": 86})
+        self.assertEqual(closed, [])
+        self.assertFalse(c["shell_menu"]["closed"])
+        self.assertIn("menu was open", c["warning"])
+        self.assertEqual(len(clicks), 1)
+
+    def test_menu_that_does_not_close_refuses_the_click_and_keeps_the_zoom(self):
+        clicks, menu = [], {"open": True}
+        r, closed = self._menu_route(clicks, menu, close_ok=False)
+        z = self._zoom(r)
+        c = cz(r, {"zoom": z["zoom"], "x": 32, "y": 86, "app": "calculator"})
+        self.assertEqual(c["reason"], "shell_menu_open")
+        self.assertEqual(clicks, [])
+        menu["open"] = False
+        c = cz(r, {"zoom": z["zoom"], "x": 32, "y": 86, "app": "calculator"})
+        self.assertTrue(c["acted"])
+
+    def test_no_menu_no_change(self):
+        clicks, menu = [], {"open": False}
+        r, closed = self._menu_route(clicks, menu)
+        z = self._zoom(r)
+        c = cz(r, {"zoom": z["zoom"], "x": 32, "y": 86, "app": "calculator"})
+        self.assertEqual(closed, [])
+        self.assertNotIn("shell_menu", c)
+
+
+class V24GapTest(unittest.TestCase):
+    def test_zoom_click_in_a_gap_names_both_marks_and_clicks_nothing(self):
+        clicks = []
+        r = ZoomRoute(keys_png, lambda x, y, b: clicks.append((x, y)), None, clock=lambda: 0.0,
+                      sleep=lambda s: None)
+        c = r.zoom_click({"x": 715, "y": 423, "shot_width": 1280, "shot_height": 720})   # 1430, 846
+        self.assertEqual(c["result"], "zoom_only")
+        self.assertEqual(len(c["snap"]["between_marks"]), 2)
+        self.assertEqual(clicks, [])

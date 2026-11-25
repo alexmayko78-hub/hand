@@ -853,6 +853,21 @@ def type_text(text, keys, paste_keys, confirm, run=_run, sleep=time.sleep):
 
 # ---------------------------------------------------------------- focusing an app
 
+def shell_menu_open(be):
+    """True when a GNOME Shell menu (top-bar menu, quick settings, a Dock menu) holds the pointer
+    grab, False when not, None when the Shell is not found. Probed 2026-11-25 on GNOME 50: the
+    Shell's "Main stage" window reports ACTIVE without FOCUSED while such a menu is open, and
+    FOCUSED otherwise (also in the overview). Read-only."""
+    for a in be.apps():
+        if be.name(a) != "gnome-shell":
+            continue
+        for w in be.children(a):
+            be.refresh(w)
+            st = be.states(w)
+            return "active" in st and "focused" not in st
+    return None
+
+
 def _shell_prop(value=None):
     """Read, or set then read, GNOME Shell's OverviewActive property. Returns bool or None."""
     import subprocess

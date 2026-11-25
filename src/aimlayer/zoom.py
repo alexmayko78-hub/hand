@@ -41,6 +41,10 @@ CROP_MIN_PX = 30           # ... this many anywhere in the zoom area: a slider h
                            # a selected GRC port or a new loop icon changed fewer pixels than the
                            # shares above and were called misses (Gate 4, 2026-11-23)
 HOVER_S = 0.15
+TOOLTIP_FADE_S = 0.3       # GTK and Shell tooltips fade out within this after the pointer leaves
+SNAP_PX = 8                # a point this close to one box (and clearly closer than to any other) ...
+SNAP_MARGIN = 3            # ... by this many px is moved to that box's centre in the preview:
+                           # Gate 7 P3, a point between two key rows; P7, a point off "=" (v24)
 CONFIRM_PX = 20            # targets smaller than this (mark box) need a confirmed preview first,
                            # as do points outside every mark and second attempts (Gate 4: misread
                            # marks and points measured on the full screenshot, 2026-11-23)
@@ -159,6 +163,26 @@ def _lookalikes(box, marks):
     return out
 
 
+def _edge_dist(m, x, y):
+    """Distance in px from x, y to the nearest edge of box m (0 inside)."""
+    dx = max(m["x"] - x, 0, x - (m["x"] + m["w"] - 1))
+    dy = max(m["y"] - y, 0, y - (m["y"] + m["h"] - 1))
+    return int(round((dx * dx + dy * dy) ** 0.5))
+
+
+def _snap(marks, x, y):
+    """(mark, []) when x, y lies within SNAP_PX of one box and clearly nearer to it than to any
+    other; (None, [n, n2]) when two boxes are about as near (a point in the gap between them);
+    (None, []) when no box is near."""
+    near = sorted((_edge_dist(m, x, y), m["n"], m) for m in marks)
+    near = [t for t in near if t[0] <= SNAP_PX]
+    if not near:
+        return None, []
+    if len(near) == 1 or near[1][0] - near[0][0] >= SNAP_MARGIN:
+        return near[0][2], []
+    return None, [near[0][1], near[1][1]]
+
+
 def clamp_region(cx, cy, w, h, pw, ph):
     w, h = min(w, pw), min(h, ph)
     x = int(round(cx - w / 2.0))
@@ -186,6 +210,7 @@ def _toplevels(signature):
     return {tuple(l[9:].split("|", 1)) for l in (signature or ()) if l.startswith("toplevel ")}
 
 
+SHELL_NAMES = ("gnome-shell", "shell", "dock", "top bar", "topbar", "panel")
 READBACK_STATES = ("focused", "selected", "checked", "pressed", "expanded")
 
 
@@ -245,14 +270,22 @@ def _content(signature):
 
 class ZoomRoute:
     def __init__(self, capture, click, signature=None, clock=time.monotonic, sleep=time.sleep,
-                 change=pixel_change, resyncs=False, move=None, park=None):
+                 change=pixel_change, resyncs=False, move=None, park=None, shell_menu=None,
+                 close_shell_menu=None):
         """resyncs: the click function re-homes the pointer before every click, so a miss at a
         correctly measured point can be landing noise; one retry at the same point is then
-        allowed (the two-misses-per-spot cap still holds)."""
+        allowed (the two-misses-per-spot cap still holds).
+        shell_menu: optional, returns True while a GNOME Shell menu holds the pointer grab;
+        close_shell_menu: optional, closes it (Escape to the Shell) and returns True when it is
+        gone. With both, a click meant for an app closes an open Shell menu first: with the menu
+        open, the first click only closes it (Gate 4, v13)."""
         self._resyncs = resyncs
         self._move = move          # optional: put the pointer on the point before the "before" picture
         self._park = park          # optional: move the pointer out of the way after the click, so its
                                    # tooltip does not cover the next target (v19)
+        self._parked = False       # the pointer is where park put it (v24)
+        self._shell_menu = shell_menu
+        self._close_shell_menu = close_shell_menu
         self._capture = capture
         self._click = click
         self._signature = signature or (lambda: None)
@@ -283,6 +316,12 @@ class ZoomRoute:
         if type(w) is not int or type(h) is not int or not (MIN_SIDE <= w <= MAX_SIDE and MIN_SIDE <= h <= MAX_SIDE):
             raise ZoomError("w and h must be integers %d..%d" % (MIN_SIDE, MAX_SIDE))
         with self._lock:
+            if self._park is not None and not self._parked:
+                # a tooltip under a resting pointer covered a list row in the zoom (Gate 6 P8):
+                # take the picture with the pointer parked, after the tooltip has gone (v24)
+                self._park()
+                self._parked = True
+                self._sleep(TOOLTIP_FADE_S)
             full = self._capture()
             im = _png_to_image(full)
             pw, ph = im.size
@@ -332,7 +371,20 @@ class ZoomRoute:
             zz = self._zooms[z["zoom"]]
             (ax, ay), full = zz["aim"], list(zz["marks"].values())
         inside = [m for m in full if m["x"] <= ax < m["x"] + m["w"] and m["y"] <= ay < m["y"] + m["h"]]
+        if not inside and _snap(full, ax, ay)[0] is not None:
+            # just outside one box (a gap between keys): show where the click would go instead
+            creq = {k: req[k] for k in ("button", "app", "target", "shot") if k in req}
+            creq.update(zoom=z["zoom"], x=ax, y=ay)
+            c = self.click_in_zoom(creq)
+            c["op"] = "zoom_click"
+            c["zoom_region"] = z["region"]
+            c["marks"] = z["marks"]
+            c["note"] = "nothing was clicked yet (%s). " % c.get("reason") + c.get("note", c.get("detail", ""))
+            return c
         if not inside:
+            between = _snap(full, ax, ay)[1]
+            if between:
+                z = dict(z, snap={"between_marks": between})
             return dict(z, op="zoom_click", acted=False, result="zoom_only", reason="point_not_in_a_mark",
                         note="nothing was clicked: your point is in no numbered box. Pick a mark or "
                              "measure x, y in this image and call click_in_zoom with this zoom")
@@ -392,6 +444,14 @@ class ZoomRoute:
                 return self._refuse("zoom_used", "each zoom allows one click; zoom again to re-measure")
             if self._clock() - z["at"] > ZOOM_TTL_S:
                 return self._refuse("zoom_stale", "zoom is older than %d s; zoom again" % ZOOM_TTL_S)
+            snapped = None
+            if mark is None and not confirmed and self._box_at(z, req, None) is None:
+                m, near = _snap(z["marks"].values(), req["x"], req["y"])
+                if m is not None:
+                    snapped = {"from": [int(round(req["x"])), int(round(req["y"]))], "mark": m["n"]}
+                    req = dict(req, x=m["cx"], y=m["cy"], _mark=m["n"])
+                elif near:
+                    snapped = {"between_marks": near}
             x0, y0, w, h = z["region"]
             if not (0 <= req["x"] < w and 0 <= req["y"] < h):
                 return self._refuse("outside_zoom", "the point is outside the %dx%d zoom image" % (w, h))
@@ -408,9 +468,12 @@ class ZoomRoute:
                                     "this exact point already missed; measure the target again in "
                                     "the zoom image and click the new point", clicked=None, at=[px, py])
             why = None if confirmed else self._why_confirm(z, req, mark, spot)
+            if snapped and "mark" in snapped and why != "second_attempt":
+                why = "snapped_to_mark"        # a moved point is always shown before it is clicked
             if why:
                 z["pending"] = {"x": req["x"], "y": req["y"], "button": button, "app": req.get("app"),
-                                "mark": mark, "shot": req.get("shot"), "target": req.get("target")}
+                                "mark": mark if mark is not None else req.get("_mark"),
+                                "shot": req.get("shot"), "target": req.get("target")}
                 lx, ly = int(round(req["x"])), int(round(req["y"]))
                 tb = self._box_at(z, req, mark)
                 # the 4x closeup only where pixels matter: small targets and second tries (v19)
@@ -424,6 +487,13 @@ class ZoomRoute:
                                  "If it is on the target, call click_in_zoom with {\"zoom\": \"%s\", "
                                  "\"confirm\": true}; if not, send a corrected mark or x, y for the same "
                                  "zoom" % (" (closeup: %dx enlarged)" % CLOSEUP_SCALE if close else "", zid))}
+                if snapped:
+                    out["snap"] = snapped
+                    out["note"] += (". Your point was in no box, %d px from mark %d: the cross was moved "
+                                    "to its centre" % (_edge_dist(z["marks"][snapped["mark"]], *snapped["from"]),
+                                                       snapped["mark"]) if "mark" in snapped else
+                                    ". Your point is in the gap between marks %s: pick one of them"
+                                    % " and ".join(str(n) for n in snapped["between_marks"]))
                 if close:
                     out["closeup_png_base64"] = base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii")
                 return out
@@ -432,6 +502,11 @@ class ZoomRoute:
             # The "before" picture is taken just before the click, with the pointer already on the
             # point when possible, so hover highlights and anything that changed since the zoom do
             # not count as the click's reaction.
+            shell = self._close_menu_first(req.get("app"), px, py)
+            if shell and shell.get("refused"):
+                z["used"] = False
+                return self._refuse("shell_menu_open", shell["refused"], clicked=None, at=[px, py])
+            self._parked = False
             if self._move is not None:
                 self._move(px, py)
                 self._sleep(HOVER_S)
@@ -497,8 +572,13 @@ class ZoomRoute:
             rb = _readback(before, after, req.get("target"))
             if rb is not None:
                 out["readback"] = rb            # for scoring; mouse-only runs hide it from the caller
+            if shell:
+                out["shell_menu"] = {k: v for k, v in shell.items() if k != "warning"}
+                if shell.get("warning"):
+                    out["warning"] = (out["warning"] + "; " if out.get("warning") else "") + shell["warning"]
             if self._park is not None:
                 self._park()
+                self._parked = True
                 out["pointer_parked"] = True
             if shot:
                 # the next look comes with this answer, saving the controller one call (v19)
@@ -509,6 +589,37 @@ class ZoomRoute:
                                    "happened; shot is the whole screen after the click (the click "
                                    "landed at clicked, after.cross_at inside after.region)")
             return out
+
+    def _close_menu_first(self, app, px, py):
+        """Close an open GNOME Shell menu before a click meant for an app window, or say why not.
+        None when no menu is open (or the helper cannot tell)."""
+        if self._shell_menu is None:
+            return None
+        try:
+            open_ = self._shell_menu()
+        except Exception:
+            open_ = None
+        if not open_:
+            return None
+        if px < DOCK_PX or py < TOP_BAR_PX:
+            return {"was_open": True, "closed": False, "why": "click on the top bar or the Dock"}
+        want = (app or "").lower()
+        # no check that the app has a window: while the Shell holds the grab, AT-SPI reports no
+        # active window, so the signature is empty (live check 2026-11-25)
+        if not want or want in SHELL_NAMES:
+            # the target may be inside the menu itself (quick settings, Power Off...): leave it
+            return {"was_open": True, "closed": False,
+                    "why": "no app window named (app), so the target may be in the menu",
+                    "warning": "a top-bar menu was open: if your target is not in that menu, this "
+                               "click may only have closed it; check the shot"}
+        if self._close_shell_menu is None:
+            return {"was_open": True, "closed": False, "why": "cannot close it here"}
+        if self._close_shell_menu():
+            return {"was_open": True, "closed": True,
+                    "note": "a top-bar menu was open; it was closed (Escape) before the click on %s" % app}
+        return {"was_open": True, "closed": False,
+                "refused": "a top-bar menu is open and did not close; nothing was clicked. Close it "
+                           "or click inside it"}
 
     def _shot(self, scale):
         from PIL import Image
