@@ -22,5 +22,10 @@
 | 22 | gate2-muse-* | 第二关：总动作 do，15 个目标，6 次故意制造的出错 |
 | 23 | gate3-muse-* | 第三关第 1 题：WorkBuddy 签到（owner 出题） |
 | 24 | gate3-muse-* | 第三关：WorkBuddy 签到 + 另一个 AI 出的 10 题 |
+| 25、26 | gate4-* | 纯鼠标 O 场（owner 出题）和 M 场，及重跑 |
+| 27 | gate5-muse-* | 纯鼠标新题 8 道 |
+| 28 | gate6-muse-20261124a | 纯鼠标第三套 |
+| 29 | gate6-muse-20261124b | 第三套重跑，比省图省时间（v22） |
+| 30 | gate7-muse-20261125a | 纯鼠标第四套，7 道（含出题 AI 原稿和 Kiro 核对） |
 
 2026-11-23：08-11 用到的程序 muse_rig、backdrop、observer、web_rig 已删除（方向变了，不再使用），要看原样可以查 git 历史（提交 ab507fc 之前）。
