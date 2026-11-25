@@ -10,3 +10,6 @@ venv/
 # Real-desktop evidence can show the owner's own windows; kept local, not published.
 testset/evidence/muse-20261114a/
 testset/evidence/smoke-kiro-20261114a/
+
+# Smoke-run request screenshots show the real desktop - never publish them
+testset/runs/smoke-kiro-20261114a/requests/*.png
