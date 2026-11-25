@@ -26,7 +26,7 @@ VALUES = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53]
 PDFS = (("main.pdf", "Batch K7", "Calibration K7", "Delta Lab", "Lot 4419 humidity drift"),
         ("decoy.pdf", "Batch K1", "Calibration K1", "Omega Lab", "Lot 4491 humidity drift"))
 ANSWERS = {"P3": ("bracketleft", "braceleft"), "P4": ("ssh-agent", "Nov 21 23:36:23"),
-           "P5": ("Lot 4419 humidity drift", "Delta Lab"), "P6": "stage_11", "P8": "960"}
+           "P5": ("Lot 4419 humidity drift", "Delta Lab"), "P6": "stage_10", "P8": "960"}
 
 
 def make_pdfs():
@@ -106,7 +106,7 @@ def check(run_id):
     b = json.loads((pdir / "base.json").read_text())
     now = grc_states(DIR / "rotation.grc")
     diffs = {n: [b["grc"].get(n), s] for n, s in now.items() if s != b["grc"].get(n)}
-    want = {"stage_11": [b["grc"]["stage_11"], dict(b["grc"]["stage_11"], rotation=90, state="disabled")]}
+    want = {"stage_10": [b["grc"]["stage_10"], dict(b["grc"]["stage_10"], rotation=90, state="disabled")]}
     out = {"P6": {"ok": diffs == want, "diffs": diffs,
                   "saved": (DIR / "rotation.grc").stat().st_mtime > b["grc_mtime"]},
            "P5": {"pdfs_unchanged": {fn: sha(DIR / fn) == h for fn, h in b["pdf_sha"].items()}},
