@@ -525,4 +525,5 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
 - R1's open clock menu was not tested: it was already closed at Muse's first click.
 - 37 real clicks, 0 counted as misses, 12 previews, 2 re-aimed; no snaps, no shell_menu events.
 - Not part of the set: at 21:37-21:40 Muse powered the machine off by mouse (system menu, power
-  button, Power Off…) while mouse_only was still on; owner to confirm it was asked for.
+  button, Power Off…) while mouse_only was still on; the owner had asked for it (a power-off test). 4 clicks, first
+  try; on 11-23 the third click missed by 300 px three times. One sample only.
