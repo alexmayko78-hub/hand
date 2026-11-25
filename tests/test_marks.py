@@ -211,3 +211,16 @@ class TestFills(unittest.TestCase):
             for x in range(320):
                 px[x, y] = (120 + x // 40, 40 + y // 40, 80)          # steps of 1 level
         self.assertEqual(find_marks(_png(im)), [])
+
+
+class TestBars(unittest.TestCase):
+    def test_three_stacked_hairlines_are_one_menu_button(self):
+        """Calculator's "☰" (three 10x1 bars, 4 px apart) had no mark (2026-11-25)."""
+        im = Image.new("RGB", (320, 220), (36, 36, 36))
+        d = ImageDraw.Draw(im)
+        for y in (100, 104, 108):
+            d.line((150, y, 159, y), fill=(230, 230, 230))
+        m = find_marks(_png(im))
+        self.assertEqual(len(m), 1)
+        self.assertTrue(m[0]["x"] <= 150 and m[0]["x"] + m[0]["w"] >= 160)
+        self.assertTrue(m[0]["y"] <= 100 and m[0]["y"] + m[0]["h"] >= 109)

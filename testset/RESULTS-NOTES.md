@@ -499,3 +499,18 @@ targets, the first click with a top-bar menu open only closing it. Gate 7's scor
   (unit test only); a Dock menu.
 - Kiro's own slip: a cleanup command `pkill -f "tecla us"` also matched and ended Kiro's own shell
   command; nothing else was affected. 289 tests pass.
+
+## v24 additions while checking the Kiro-written regression set (2026-11-25 19:35-19:55; kiro)
+- Calculator's "☰" main-menu button had no mark (three 10x1 hairlines). Three or more short thin
+  bars stacked within 6 px are now one box; live: small_target preview, then the menu opened.
+  On the saved crops this added "☰" boxes (Resources sidebar, Calculator) and changed no others.
+- A fill no longer replaces a one-word label (3+ times wider than tall): a Calculator menu row got
+  a 143x54 fill box that reached past its row, and the look-alike preview for menu rows needs
+  the one-line text box. Keypad glyphs are short and still get the key box.
+- Checked for the set: Tecla layer 2, key right of L = semicolon/colon, key right of M =
+  comma/less; About Calculator shows 50.0.
+- Incident: at 19:52 another helper client (raw click, ctrl+l, a 27-character paste, Enter; Muse
+  through the gateway, not Kiro) brought Chrome to the front. Kiro's next zoom_click, meant for
+  the Calculator maximize button, landed at (1431, 456) on Chrome's "Chat" toggle, which was
+  already selected: no change on the page, counted as a miss with the covered-target warning.
+  Kiro stopped live clicks. Lesson: look before every click, also in Kiro's own scripts.

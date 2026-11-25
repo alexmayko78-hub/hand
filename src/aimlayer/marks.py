@@ -226,6 +226,7 @@ FILL_SHARE = 0.45        # the fill covers at least this share of its box (a gly
                          # a round title-bar button with its icon covers about 0.5)
 FILL_RATIO = 5.0         # longest side at most this many times the shortest
 FILL_SLACK = 6           # an edge box at most this much larger on each side is the same button
+WORD_LABEL = 3.0         # a label this many times wider than tall is a word: its fill does not replace it
 
 
 def _fill_boxes(im):
@@ -303,6 +304,11 @@ def _with_fills(cands, fills):
     used, inner_of = [], {}
     for f in fills:
         inner = [i for i, c in enumerate(cands) if inside(c, f)]
+        if len(inner) == 1 and cands[inner[0]][2] >= WORD_LABEL * cands[inner[0]][3]:
+            # a word ("About Calculator") keeps its own mark: a menu row's fill can reach past
+            # the row (143x54 seen in Calculator's menu, 2026-11-25), and the look-alike preview
+            # for menu rows only works on the one-line text box
+            continue
         if len(inner) <= 1:
             inner_of[len(used)] = inner
             used.append(f)
@@ -327,6 +333,37 @@ def _with_fills(cands, fills):
     return out
 
 
+BAR_THIN, BAR_LONG, BAR_STEP = 2, 20, 6   # "☰" menu icons: short thin bars stacked this close
+
+
+def _join_bars(comps):
+    """Join three or more short thin horizontal bars of the same length stacked one above the
+    other into one box: the "☰" main-menu button of Calculator had no mark (each bar is a
+    1-2 px hairline, dropped as such; 2026-11-25)."""
+    bars = sorted((c for c in comps if c[3] - c[1] + 1 <= BAR_THIN and 4 <= c[2] - c[0] + 1 <= BAR_LONG),
+                  key=lambda c: (c[0], c[1]))
+    used, groups = set(), []
+    for i, b in enumerate(bars):
+        if id(b) in used:
+            continue
+        grp = [b]
+        for c in bars[i + 1:]:
+            last = grp[-1]
+            if (id(c) not in used and abs(c[0] - b[0]) <= 1 and abs(c[2] - b[2]) <= 1
+                    and 0 < c[1] - last[1] <= BAR_STEP):
+                grp.append(c)
+        if len(grp) >= 3:
+            used.update(id(c) for c in grp)
+            groups.append(grp)
+    if not groups:
+        return comps
+    out = [c for c in comps if id(c) not in used]
+    for g in groups:
+        out.append([min(c[0] for c in g) - 2, g[0][1] - 2, max(c[2] for c in g) + 2, g[-1][3] + 2]
+                   + ([0] if len(g[0]) > 4 else []))
+    return out
+
+
 def find_marks(png, aim=None, limit=MAX_MARKS):
     """[{"n", "x", "y", "w", "h", "cx", "cy"}] in image pixels, nearest to `aim` (default: centre)
     first. Text lines and icons come out as one box each; the whole background does not."""
@@ -347,7 +384,7 @@ def find_marks(png, aim=None, limit=MAX_MARKS):
     # swallow every button they touch into one box that is then dropped as too big (Calculator
     # keypad, 2026-11-22: no marks at all). Drop them, and anything already too big, first.
     comps = [b for b in _components(mask, w, h) if not _line_or_panel(b)]
-    boxes = _join_words(_merge(_drop_frames(_drop_dashes(_join_dots(comps)))))
+    boxes = _join_words(_merge(_drop_frames(_drop_dashes(_join_bars(_join_dots(comps))))))
     cands = []
     for x0, y0, x1, y1 in boxes:
         bw, bh = x1 - x0 + 1, y1 - y0 + 1
