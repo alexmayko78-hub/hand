@@ -514,3 +514,15 @@ targets, the first click with a top-bar menu open only closing it. Gate 7's scor
   the Calculator maximize button, landed at (1431, 456) on Chrome's "Chat" toggle, which was
   already selected: no change on the page, counted as a miss with the covered-target warning.
   Kiro stopped live clicks. Lesson: look before every click, also in Kiro's own scripts.
+
+## Regression set by Kiro, helper v24 (gate8-muse-20261125a, 2026-11-25 20:41-20:56)
+Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen set
+(docs/runs/31-Muse回归题-Kiro出题.md). One machine, one run, 6 tasks.
+- 6 of 6 claimed, no false success. Score 6; 4 if only screenshot evidence counts: in R3 and R4
+  the Tecla key popover was closed on the claim screenshots. Kiro reproduced it: the marker key
+  184 closes Tecla's popover (also in Gate 7 P3). The keys clicked (click log) are the ones Kiro
+  checked, and the names Muse reported match.
+- R1's open clock menu was not tested: it was already closed at Muse's first click.
+- 37 real clicks, 0 counted as misses, 12 previews, 2 re-aimed; no snaps, no shell_menu events.
+- Not part of the set: at 21:37-21:40 Muse powered the machine off by mouse (system menu, power
+  button, Power Off…) while mouse_only was still on; owner to confirm it was asked for.
