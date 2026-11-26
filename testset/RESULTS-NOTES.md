@@ -527,3 +527,17 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
 - Not part of the set: at 21:37-21:40 Muse powered the machine off by mouse (system menu, power
   button, Power Off…) while mouse_only was still on; the owner had asked for it (a power-off test). 4 clicks, first
   try; on 11-23 the third click missed by 300 px three times. One sample only.
+
+## Helper v25: claim with evidence (2026-11-26; checks by kiro, not Muse)
+- New input action "claim" (src/aimlayer/claim.py) replaces the 184/185 marker keys for task
+  reports: status done|failed|unverified, evidence = zoom or click-shot ids with the text read on
+  them, limitation. A done claim is refused unless at least one evidence image was taken after
+  the last real click; evidence images are saved under ~/.local/state/muse-gui/claims/. Motivation:
+  all three false successes were done reports made without looking after the last click. Idea
+  from a structured evidence-report policy (arXiv 2609.35732, synthetic tool-failure tasks, not GUI).
+- Live (kiro, fresh Calculator, 14:59): click "9" (shot s1); done with no evidence refused
+  (no_evidence); done with a zoom taken before the click refused (evidence_before_last_click);
+  done with a zoom after the click recorded, saved image shows "9"; done with s1 recorded;
+  unverified accepted with mouse_only on. The watcher takes the claim screenshot on claim_detail
+  rows, so no key closes popovers. 297 tests pass.
+- Not measured yet: whether Muse's false-success rate drops. Needs a Muse run that uses claim.

@@ -29,6 +29,7 @@ ZOOM_W, ZOOM_H = 320, 220
 MIN_SIDE, MAX_SIDE = 80, 800
 ZOOM_TTL_S = 300.0        # 120 s expired a zoom before a careful controller answered (2026-11-22)
 KEEP_ZOOMS = 4
+KEEP_SHOTS = 4
 SPOT_PX = 15
 SAME_PX = 3
 MAX_QUIET_CLICKS = 2
@@ -297,6 +298,9 @@ class ZoomRoute:
         self._order = []
         self._next = 1
         self._quiet = []          # [x, y, n]: spots where clicks caused no reaction
+        self._shots = {}          # id -> (taken at, png): screenshots attached to clicks (v25)
+        self._next_shot = 1
+        self.last_click_at = None  # clock time of the last real click (v25, for claim evidence)
 
     def _crop(self, full_png, region):
         im = _png_to_image(full_png)
@@ -515,6 +519,7 @@ class ZoomRoute:
                    "screen": screen_small(pre_full)}
             before = self._signature()
             self._click(px, py, button)
+            self.last_click_at = self._clock()
             waited = 0.0
             for wait in (SETTLE_S,) + SLOW_WAITS:
                 self._sleep(wait)
@@ -629,8 +634,22 @@ class ZoomRoute:
         w, h = max(1, int(round(pw * scale))), max(1, int(round(ph * scale)))
         if (w, h) != (pw, ph):
             im = im.resize((w, h), Image.LANCZOS)
-        return {"png_base64": base64.b64encode(_image_to_png(im)).decode("ascii"), "width": w, "height": h,
-                "physical_width": pw, "physical_height": ph}
+        png = _image_to_png(im)
+        sid = "s%d" % self._next_shot
+        self._next_shot += 1
+        self._shots[sid] = (self._clock(), png)
+        for old in sorted(self._shots, key=lambda k: self._shots[k][0])[:-KEEP_SHOTS]:
+            self._shots.pop(old)
+        return {"png_base64": base64.b64encode(png).decode("ascii"), "width": w, "height": h,
+                "physical_width": pw, "physical_height": ph, "shot_id": sid}
+
+    def evidence(self, ref):
+        """(taken at, png) of a kept zoom ("z..") or click shot ("s.."), or None."""
+        with self._lock:
+            if ref in self._shots:
+                return self._shots[ref]
+            z = self._zooms.get(ref)
+            return (z["at"], z["png"]) if z else None
 
     def _look(self, z, before, px, py):
         """Capture after a click and compare with the zoom: (full, crop, signature, seen, tree_diff,

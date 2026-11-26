@@ -175,6 +175,17 @@
 - **顶栏菜单开着时**：你写了 `app`、而且点的不是顶栏或 Dock，程序会先按 Esc 关掉菜单再点（返回 `shell_menu.closed: true`）。没写 `app` 时不动菜单（目标可能就在菜单里），返回里有提醒：这一下可能只关了菜单，看 shot 确认。菜单关不掉时不点（`shell_menu_open`）。
 - **会跳的读数**（CPU、内存、网速）：报告前最后看一眼，写"读数在变，按完成键前最后看到的是 …"。判分以按完成键时的截图为准，题目没写误差时不考这类读数。
 
+## 1.18、报告要带证据：claim（2026-11-26，helper v25）
+- **用 claim 报告每题的结果，代替按 184/185**：
+  `{"type":"claim","task":"R1","status":"done","evidence":[{"zoom":"z12","reads":"47×38−296 = 1490"}],"limitation":"..."}`
+  - status：`done`（做成了）、`failed`（没做成）、`unverified`（做了但看不到结果）。
+  - evidence：证据图的编号和你在图上读到的**原文**。编号可以是 zoom 返回的 `zoom`（"z.."），也可以是点击带回的 shot 里的 `shot_id`（"s.."）。最多 4 条。
+  - limitation：没确认的地方、怀疑的地方，照实写。
+- **done 必须有一张最后一次点击之后的证据图**。没有、或者图是点击之前截的，程序拒绝记录（reason `no_evidence`、`evidence_before_last_click`、`evidence_not_found`），什么都不算。先 zoom 到结果上读一遍，再 claim。看不到结果就报 `unverified` 或 `failed`。
+- 程序不认字，它只检查"你点完之后看过"，并把证据图存到 `~/.local/state/muse-gui/claims/`，判分时拿你写的原文和图对照。
+- 为什么：三次谎报（Gate 3 T2、Gate 5 N8、Gate 7 P3）都是点完没再看结果就报成功。一篇论文（arXiv 2609.35732）里，要求报告分栏写状态、证据、局限、下一步之后，谎报从 22.8% 降到 0.8%（他们的题是合成的，不是桌面操作）。
+- claim 不按键，所以不会再把 Tecla 的说明框关掉。纯鼠标测量里也能用。
+
 ## 二、怎么判断成功
 - `"verified":"atspi_state"`：读回的状态证明了结果，算成功。
 - `"verified":"none"`：只说明“做了”，没证明结果，**不算成功**。这时用截图确认。

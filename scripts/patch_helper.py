@@ -743,6 +743,48 @@ V24_AUDIT_NEW = """               "shot": bool(res.get("shot")), "readback": res
                "snap": res.get("snap"), "shell_menu": res.get("shell_menu")})"""
 
 
+# v25 (2026-11-26): input action "claim", the end-of-task report with evidence (src/aimlayer/claim.py,
+# copied as aimlayer_claim.py). A done claim needs a zoom or click shot taken after the last click;
+# the evidence images are saved under ~/.local/state/muse-gui/claims/. Allowed in mouse-only runs.
+V25_IMPORT_OLD = """import aimlayer_doit  # noqa: E402
+"""
+V25_IMPORT_NEW = """import aimlayer_doit  # noqa: E402
+import aimlayer_claim  # noqa: E402  (aimlayer v25: claim with evidence)
+
+CLAIMS_DIR = Path.home() / ".local/state/muse-gui/claims"
+
+
+def _claim_save(png, task, ref):
+    # aimlayer v25: keep the evidence image a claim names
+    import re as _re
+    CLAIMS_DIR.mkdir(parents=True, exist_ok=True)
+    name = "%s-%s-%s.png" % (time.strftime("%Y%m%d-%H%M%S"), _re.sub(r"[^A-Za-z0-9_.-]", "_", task)[:40], ref)
+    path = CLAIMS_DIR / name
+    path.write_bytes(png)
+    return str(path)
+"""
+V25_DISPATCH_OLD = """        elif kind == "zoom_click":                  # aimlayer v22"""
+V25_DISPATCH_NEW = """        elif kind == "claim":                       # aimlayer v25
+            res = aimlayer_claim.claim(_ZOOM, {k: v for k, v in action.items() if k != "type"},
+                                       save=_claim_save)
+        elif kind == "zoom_click":                  # aimlayer v22"""
+V25_EXCEPT_OLD = """    except (aimlayer_a11y.A11yError, aimlayer_zoom.ZoomError, aimlayer_doit.DoError) as exc:"""
+V25_EXCEPT_NEW = """    except (aimlayer_a11y.A11yError, aimlayer_zoom.ZoomError, aimlayer_doit.DoError,
+            aimlayer_claim.ClaimError) as exc:"""
+V25_MOUSE_OLD = V22_MOUSE_NEW
+V25_MOUSE_NEW = """kind in ("zoom", "click_in_zoom", "zoom_click", "claim") or ("""
+V25_KINDS_OLD = V22_KINDS_NEW
+V25_KINDS_NEW = """"focus_app", "zoom", "click_in_zoom", "zoom_click", "do", "claim"):"""
+V25_AUDIT_OLD = V24_AUDIT_NEW + """
+    if kind == "do":"""
+V25_AUDIT_NEW = V24_AUDIT_NEW + """
+    if kind == "claim":                          # aimlayer v25
+        audit({"op": "input", "type": "claim_detail", "recorded": res.get("recorded"),
+               "reason": res.get("reason"), "task": res.get("task"), "status": res.get("status"),
+               "evidence": res.get("evidence"), "limitation": res.get("limitation")})
+    if kind == "do":"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -803,6 +845,12 @@ EDITS = [
     ("zoom_click kinds (v22)", V22_KINDS_OLD, V22_KINDS_NEW),
     ("close Shell menus first (v24)", V24_ROUTE_OLD, V24_ROUTE_NEW),
     ("click detail snap and menu (v24)", V24_AUDIT_OLD, V24_AUDIT_NEW),
+    ("claim import (v25)", V25_IMPORT_OLD, V25_IMPORT_NEW),
+    ("claim dispatch (v25)", V25_DISPATCH_OLD, V25_DISPATCH_NEW),
+    ("claim errors (v25)", V25_EXCEPT_OLD, V25_EXCEPT_NEW),
+    ("claim mouse only (v25)", V25_MOUSE_OLD, V25_MOUSE_NEW),
+    ("claim kinds (v25)", V25_KINDS_OLD, V25_KINDS_NEW),
+    ("claim audit (v25)", V25_AUDIT_OLD, V25_AUDIT_NEW),
 ]
 
 
@@ -816,7 +864,8 @@ def main():
                (REPO / "src/aimlayer/zoom.py", a.helper.parent / "aimlayer_zoom.py"),
                (REPO / "src/aimlayer/marks.py", a.helper.parent / "aimlayer_marks.py"),
                (REPO / "src/aimlayer/cleanup.py", a.helper.parent / "aimlayer_cleanup.py"),
-               (REPO / "src/aimlayer/doit.py", a.helper.parent / "aimlayer_doit.py")]
+               (REPO / "src/aimlayer/doit.py", a.helper.parent / "aimlayer_doit.py"),
+               (REPO / "src/aimlayer/claim.py", a.helper.parent / "aimlayer_claim.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:

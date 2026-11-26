@@ -286,7 +286,9 @@ def watch(run_id, timeout_s):
         rows = [json.loads(l) for l in AUDIT.read_text(encoding="utf-8").splitlines() if l.strip()]
         rows = [r for r in rows if datetime.fromisoformat(r["time"]).timestamp() >= t0]
         for r in rows[seen:]:
-            if r.get("op") == "input" and r.get("type") == "key" and r.get("keys") in (DONE, FAIL):
+            marker = r.get("op") == "input" and r.get("type") == "key" and r.get("keys") in (DONE, FAIL)
+            claimed = r.get("op") == "input" and r.get("type") == "claim_detail" and r.get("recorded")
+            if marker or claimed:                # claim (v25) takes no key, so popovers stay open
                 tid = IDS[n]
                 n += 1
                 try:
@@ -300,7 +302,11 @@ def watch(run_id, timeout_s):
                         texts[an] = [(role, be.name(h), be.text(h)) for w in be.children(a)
                                      for h, role in _walk(be, w, 3000) if be.name(h) or be.text(h)]
                         texts[an + " windows"] = [be.name(w) for w in be.children(a)]
-                ev = {"claim": "done" if r["keys"] == DONE else "failed", "time": r["time"], "atspi": texts}
+                if claimed:
+                    ev = {"claim": r.get("status"), "time": r["time"], "atspi": texts,
+                          "task": r.get("task"), "evidence": r.get("evidence"), "limitation": r.get("limitation")}
+                else:
+                    ev = {"claim": "done" if r["keys"] == DONE else "failed", "time": r["time"], "atspi": texts}
                 (pdir / "evidence" / ("%s.json" % tid)).write_text(json.dumps(ev, ensure_ascii=False))
                 print("%s claim %s %s" % (time.strftime("%H:%M:%S"), tid, ev["claim"]), flush=True)
         seen = len(rows)
