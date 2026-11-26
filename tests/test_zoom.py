@@ -801,3 +801,82 @@ class V24GapTest(unittest.TestCase):
         self.assertEqual(c["result"], "zoom_only")
         self.assertEqual(len(c["snap"]["between_marks"]), 2)
         self.assertEqual(clicks, [])
+
+
+class KeypadScreen:
+    """Four soft keys in a row (1400..1463, 1480.., 1560.., 1640.. x 800..843). A click on a key
+    lights a display square above it; a click on key 4 can be set to do nothing."""
+
+    def __init__(self, dead=()):
+        self.lit, self.clicks, self.dead = set(), [], set(dead)
+
+    def capture(self):
+        im = Image.new("RGB", (2560, 1440), (36, 36, 36))
+        d = ImageDraw.Draw(im)
+        for k, x in enumerate((1400, 1480, 1560, 1640)):
+            d.rectangle((x, 800, x + 63, 843), fill=(58, 58, 58))
+            d.rectangle((x + 28, 818, x + 35, 825), fill=(230, 230, 230))
+            if k in self.lit:
+                d.rectangle((x + 20, 760, x + 43, 783), fill=(230, 230, 230))
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        return buf.getvalue()
+
+    def click(self, x, y, b):
+        self.clicks.append((x, y))
+        for k, kx in enumerate((1400, 1480, 1560, 1640)):
+            if kx <= x <= kx + 63 and 800 <= y <= 843 and k not in self.dead:
+                self.lit.add(k)
+
+
+class SeriesTest(unittest.TestCase):
+    """click_series (v26): several clicks from one screenshot, stopping at the first doubt."""
+
+    def _route(self, screen):
+        return ZoomRoute(screen.capture, screen.click, None, clock=lambda: 0.0, sleep=lambda s: None)
+
+    def _steps(self, keys):
+        return [{"x": (1432 + 80 * k) / 2.0, "y": 822 / 2.0, "target": "key %d" % k} for k in keys]
+
+    def test_all_steps_clicked_in_order_and_one_shot_at_the_end(self):
+        s = KeypadScreen()
+        r = self._route(s)
+        out = r.click_series({"steps": self._steps([0, 1, 2]), "shot_width": 1280, "shot_height": 720,
+                              "shot": True})
+        self.assertEqual(out["steps_done"], 3)
+        self.assertIsNone(out["stop_reason"])
+        self.assertEqual([c[0] for c in s.clicks], [1432, 1512, 1592])
+        self.assertIn("shot_id", out["shot"])
+        self.assertFalse(any("after" in st for st in out["steps"]))     # no per-step images on hits
+
+    def test_stops_at_a_click_with_no_reaction_and_skips_the_rest(self):
+        s = KeypadScreen(dead={1})
+        r = self._route(s)
+        out = r.click_series({"steps": self._steps([0, 1, 2, 3]), "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(out["stop_reason"], "miss")
+        self.assertEqual(out["stopped_at"], 2)
+        self.assertEqual(len(s.clicks), 2)
+        self.assertIn("after", out["steps"][-1])
+
+    def test_stops_before_a_point_that_needs_a_preview(self):
+        s = KeypadScreen()
+        r = self._route(s)
+        steps = self._steps([0]) + [{"x": 1468 / 2.0, "y": 822 / 2.0, "target": "next to key 0"}] + self._steps([2])
+        out = r.click_series({"steps": steps, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(out["steps_done"], 1)
+        self.assertEqual(out["stop_reason"], "needs_confirm")
+        self.assertIn("zoom", out["steps"][-1])
+        self.assertEqual(len(s.clicks), 1)
+        # the controller can finish that step on the returned zoom
+        c = r.click_in_zoom({"zoom": out["steps"][-1]["zoom"], "confirm": True})
+        self.assertTrue(c["acted"])
+
+    def test_bad_requests(self):
+        r = self._route(KeypadScreen())
+        for req in ({"steps": [], "shot_width": 1280, "shot_height": 720},
+                    {"steps": self._steps([0]) * 17, "shot_width": 1280, "shot_height": 720},
+                    {"steps": self._steps([0])},
+                    {"steps": [{"x": 1}], "shot_width": 1280, "shot_height": 720},
+                    {"steps": self._steps([0]), "shot_width": 1280, "shot_height": 720, "shot": 5}):
+            with self.assertRaises(ZoomError):
+                r.click_series(req)

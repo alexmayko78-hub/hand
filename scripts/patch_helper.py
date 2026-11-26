@@ -785,6 +785,37 @@ V25_AUDIT_NEW = V24_AUDIT_NEW + """
     if kind == "do":"""
 
 
+# v26 (2026-11-26): input actions "click_series" (several clicks from one screenshot, stopping at the
+# first doubt) and "guide" (a short how-to for a new controller, src/aimlayer/guide.py copied as
+# aimlayer_guide.py). An unknown action type now points to the guide.
+V26_IMPORT_OLD = V25_IMPORT_NEW.split("\n")[1] + "\n"
+V26_IMPORT_NEW = V26_IMPORT_OLD + "import aimlayer_guide  # noqa: E402  (aimlayer v26: how-to for controllers)\n"
+V26_DISPATCH_OLD = """        elif kind == "claim":                       # aimlayer v25"""
+V26_DISPATCH_NEW = """        elif kind == "click_series":                # aimlayer v26
+            check_screenshot_rate()
+            res = _ZOOM.click_series({k: v for k, v in action.items() if k != "type"})
+        elif kind == "guide":                       # aimlayer v26
+            res = aimlayer_guide.guide({k: v for k, v in action.items() if k != "type"})
+        elif kind == "claim":                       # aimlayer v25"""
+V26_MOUSE_OLD = V25_MOUSE_NEW
+V26_MOUSE_NEW = """kind in ("zoom", "click_in_zoom", "zoom_click", "claim", "click_series", "guide") or ("""
+V26_KINDS_OLD = V25_KINDS_NEW
+V26_KINDS_NEW = """"focus_app", "zoom", "click_in_zoom", "zoom_click", "do", "claim", "click_series", "guide"):"""
+V26_AUDIT_OLD = """    if kind == "claim":                          # aimlayer v25"""
+V26_AUDIT_NEW = """    if kind == "click_series":                   # aimlayer v26
+        audit({"op": "input", "type": "series_detail", "steps_total": res.get("steps_total"),
+               "steps_done": res.get("steps_done"), "stopped_at": res.get("stopped_at"),
+               "stop_reason": res.get("stop_reason"),
+               "steps": [{k: st.get(k) for k in ("step", "target", "result", "clicked", "mark",
+                                                  "target_box", "changed", "counted_as_miss",
+                                                  "stopped", "reason")}
+                         for st in res.get("steps") or []]})
+    if kind == "claim":                          # aimlayer v25"""
+V26_UNKNOWN_OLD = """            raise HelperError(400, f"unknown action type: {kind}")"""
+V26_UNKNOWN_NEW = """            raise HelperError(400, f"unknown action type: {kind}; send {{'type': 'guide'}} "
+                                   "for the actions HAND offers")"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -851,6 +882,12 @@ EDITS = [
     ("claim mouse only (v25)", V25_MOUSE_OLD, V25_MOUSE_NEW),
     ("claim kinds (v25)", V25_KINDS_OLD, V25_KINDS_NEW),
     ("claim audit (v25)", V25_AUDIT_OLD, V25_AUDIT_NEW),
+    ("guide import (v26)", V26_IMPORT_OLD, V26_IMPORT_NEW),
+    ("series and guide dispatch (v26)", V26_DISPATCH_OLD, V26_DISPATCH_NEW),
+    ("series and guide mouse only (v26)", V26_MOUSE_OLD, V26_MOUSE_NEW),
+    ("series and guide kinds (v26)", V26_KINDS_OLD, V26_KINDS_NEW),
+    ("series audit (v26)", V26_AUDIT_OLD, V26_AUDIT_NEW),
+    ("unknown action points to guide (v26)", V26_UNKNOWN_OLD, V26_UNKNOWN_NEW),
 ]
 
 
@@ -865,7 +902,8 @@ def main():
                (REPO / "src/aimlayer/marks.py", a.helper.parent / "aimlayer_marks.py"),
                (REPO / "src/aimlayer/cleanup.py", a.helper.parent / "aimlayer_cleanup.py"),
                (REPO / "src/aimlayer/doit.py", a.helper.parent / "aimlayer_doit.py"),
-               (REPO / "src/aimlayer/claim.py", a.helper.parent / "aimlayer_claim.py")]
+               (REPO / "src/aimlayer/claim.py", a.helper.parent / "aimlayer_claim.py"),
+               (REPO / "src/aimlayer/guide.py", a.helper.parent / "aimlayer_guide.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:

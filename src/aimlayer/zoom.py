@@ -30,6 +30,7 @@ MIN_SIDE, MAX_SIDE = 80, 800
 ZOOM_TTL_S = 300.0        # 120 s expired a zoom before a careful controller answered (2026-11-22)
 KEEP_ZOOMS = 4
 KEEP_SHOTS = 4
+MAX_SERIES = 16           # most clicks one click_series may do
 SPOT_PX = 15
 SAME_PX = 3
 MAX_QUIET_CLICKS = 2
@@ -402,6 +403,80 @@ class ZoomRoute:
             c["marks"] = z["marks"]
             c["note"] = ("nothing was clicked yet (%s). " % c["reason"]) + c["note"]
         return c
+
+    def click_series(self, req):
+        """Several clicks measured on one screenshot, done in order in one call (v26). Each step is
+        a full zoom_click with all its rules. The series stops at the first step that does not end
+        in a plain hit: nothing clicked (the point needs a preview or is in no box), a click counted
+        as a miss, a warning, or another window coming to the front. The rest is not clicked, and
+        the answer says where it stopped and hands back that step's zoom or preview, so the
+        controller can go on with click_in_zoom. Use it when all targets are visible on the same
+        screenshot and the screen stays put between them (keypads, rows of checkboxes); not when the
+        next target only shows up after a click (a menu that opens)."""
+        steps = req.get("steps")
+        if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_SERIES:
+            raise ZoomError("steps must be a list of 1..%d points" % MAX_SERIES)
+        for k in ("shot_width", "shot_height"):
+            if type(req.get(k)) not in (int, float):
+                raise ZoomError("click_series needs shot_width and shot_height (the size of the image "
+                                "all points were measured on)")
+        self._check_shot(req.get("shot"))
+        common = {k: req[k] for k in ("shot_width", "shot_height", "app", "w", "h") if k in req}
+        done, first_window = [], None
+        stop = None
+        for i, st in enumerate(steps):
+            if not isinstance(st, dict) or type(st.get("x")) not in (int, float) or type(st.get("y")) not in (int, float):
+                raise ZoomError("step %d needs x and y on the screenshot" % (i + 1))
+            one = dict(common, x=st["x"], y=st["y"])
+            for k in ("button", "target"):
+                if k in st:
+                    one[k] = st[k]
+            c = self.zoom_click(one)
+            row = {"step": i + 1, "target": st.get("target"), "result": c.get("result") or "clicked",
+                   "clicked": c.get("clicked"), "mark": c.get("mark"), "target_box": c.get("target_box"),
+                   "changed": c.get("changed"), "counted_as_miss": c.get("counted_as_miss")}
+            wa = c.get("window_after")
+            if first_window is None and c.get("window_before"):
+                first_window = c["window_before"]
+            if not c.get("acted"):
+                stop = ("needs_confirm" if c.get("result") == "needs_confirm" else
+                        c.get("reason") or c.get("result") or "not_clicked")
+            elif c.get("counted_as_miss"):
+                stop = "miss"
+            elif c.get("warning"):
+                stop = "warning"
+            elif c.get("new_window") or (first_window and wa and wa != first_window):
+                stop = "window_changed"
+            if stop:
+                row["stopped"] = stop
+                for k in ("zoom", "reason", "warning", "snap", "png_base64", "preview_png_base64",
+                          "closeup_png_base64", "marks", "your_point", "region", "after", "would_click",
+                          "note", "detail", "shell_menu"):
+                    if k in c:
+                        row[k] = c[k]
+            elif c.get("shell_menu"):
+                row["shell_menu"] = c["shell_menu"]
+            done.append(row)
+            if stop:
+                break
+        clicked = sum(1 for r in done if r.get("clicked") and r["result"] == "clicked")
+        out = {"op": "click_series", "route": "screenshot", "acted": clicked > 0, "steps_done": clicked,
+               "steps_total": len(steps), "stopped_at": done[-1]["step"] if stop else None,
+               "stop_reason": stop, "steps": done, "verified": "none",
+               "note": ("all %d steps clicked; check the result before you report" % len(steps)) if not stop else
+                       ("stopped at step %d (%s); steps after it were not clicked. Continue that step with "
+                        "click_in_zoom on its zoom, then send the rest again from a fresh screenshot"
+                        % (done[-1]["step"], stop))}
+        shot = req.get("shot")
+        if shot:
+            out["shot"] = self._shot(0.5 if shot is True else shot)
+        return out
+
+    @staticmethod
+    def _check_shot(shot):
+        if shot not in (None, False, True) and (type(shot) not in (int, float)
+                                                or not SHOT_SCALES[0] <= shot <= SHOT_SCALES[1]):
+            raise ZoomError("shot must be true or a scale %.2f..%.2f" % SHOT_SCALES)
 
     def click_in_zoom(self, req, confirmed=False, keep_after=False):
         """confirmed: set by an internal caller that already checked the point (do: the

@@ -541,3 +541,18 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
   unverified accepted with mouse_only on. The watcher takes the claim screenshot on claim_detail
   rows, so no key closes popovers. 297 tests pass.
 - Not measured yet: whether Muse's false-success rate drops. Needs a Muse run that uses claim.
+
+## Helper v26: click_series and guide (2026-11-26 evening; checks by kiro, not Muse)
+- click_series (zoom.py): up to 16 points measured on one screenshot, each done as a full
+  zoom_click; stops at the first step that needs a preview, misses, warns or changes the front
+  window, and returns that step's zoom or preview. One shot at the end on request.
+- guide (guide.py): one core page (2309 characters, about 600 tokens; a test caps it at 3200)
+  plus six topic pages under 1600 characters each, read on request. Unknown action types now
+  point to it. Idea: progressive disclosure as in Agent Skills.
+- Live (kiro, fresh Calculator, 23:05-23:08): 1 2 + 3 4 = as one click_series call: 6 of 6
+  clicked, key-sized boxes, 20.9 s, display "12+34 = 46" (crop). Series 7, a point in the gap
+  between the 7/8 and 4/5 rows, 8: stopped at step 2 (point_not_in_a_mark, between marks 1 and 2,
+  zoom returned), display "7" (crop): 8 was not clicked.
+- Time per click is still about 3.5 s (zoom capture, click, waiting for a reaction); the saving
+  is in controller round trips (6 calls to 1 here), not in the click itself. Not measured with Muse.
+- 306 tests pass. Rollback: ~/.local/lib/muse-gui/backup-20261126-230025.
