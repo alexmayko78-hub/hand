@@ -816,6 +816,68 @@ V26_UNKNOWN_NEW = """            raise HelperError(400, f"unknown action type: {
                                    "for the actions HAND offers")"""
 
 
+# v27 (2026-11-26, after the first code review): claim refused in a batch with actions; every acting
+# path notes itself to the zoom route (claim freshness, pointer no longer parked); per-click
+# click_detail lines for click_series; Escape to a Shell menu never in mouse-only runs, only when the
+# state was read, and audited as a key.
+V27_CLOSE_OLD = """def _zoom_close_shell_menu():
+    # aimlayer v24: Escape goes to the Shell while its menu holds the grab; then check it closed
+    if not _zoom_shell_menu():
+        return True
+    ydotool(["key", "1:1", "1:0"])"""
+V27_CLOSE_NEW = """def _zoom_close_shell_menu():
+    # aimlayer v24/v27: Escape goes to the Shell while its menu holds the grab; then check it closed.
+    # None: not done (mouse-only run, or the menu state could not be read just before the key)
+    if MOUSE_ONLY.is_file():
+        return None
+    state = _zoom_shell_menu()
+    if state is None:
+        return None
+    if not state:
+        return True
+    ydotool(["key", "1:1", "1:0"])
+    audit({"op": "input", "type": "key", "keys": "1:1 1:0", "by": "helper", "why": "close Shell menu"})"""
+V27_LOOP_OLD = """    results = []
+    for action in actions:
+        if not isinstance(action, dict):
+            raise HelperError(400, "invalid action")
+        kind = action.get("type")
+"""
+V27_LOOP_NEW = """    results = []
+    acted_in_batch = False                       # aimlayer v27
+    for action in actions:
+        if not isinstance(action, dict):
+            raise HelperError(400, "invalid action")
+        kind = action.get("type")
+        if kind == "claim" and acted_in_batch:   # aimlayer v27: evidence must be seen before a claim
+            audit({"op": "input", "type": "claim_detail", "recorded": False,
+                   "reason": "claim_with_actions", "task": action.get("task")})
+            results.append({"op": "claim", "route": "refused", "recorded": False,
+                            "reason": "claim_with_actions",
+                            "detail": "send claim in its own request, after you have looked at the "
+                                      "evidence the actions returned"})
+            break
+        marker = kind == "key" and str(action.get("keys", "")).strip() in MARKER_KEYS
+        if kind not in ("claim", "guide", "zoom", "a11y_observe", "screenshot") and not marker:
+            acted_in_batch = True
+            if kind not in ("zoom_click", "click_in_zoom", "click_series"):
+                _ZOOM.note_act()                 # keys, typing, raw pointer, do: newer than any evidence
+"""
+V27_AUDIT_OLD = V26_AUDIT_NEW.split("\n")[0] + "\n"
+V27_AUDIT_NEW = """    if kind == "click_series":                   # aimlayer v27: one click_detail per step
+        for c in res.pop("_details", None) or []:
+            if c.get("result") == "zoom_only":
+                continue
+            audit({"op": "input", "type": "click_detail", "series": True, "result": c.get("result"),
+                   "reason": c.get("reason"), "target_box": c.get("target_box"),
+                   "mark": c.get("mark"), "confirmed": c.get("confirmed"),
+                   "counted_as_miss": c.get("counted_as_miss"), "clicked": c.get("clicked"),
+                   "would_click": c.get("would_click"), "zoom": c.get("zoom"),
+                   "shot": False, "readback": c.get("readback"),
+                   "snap": c.get("snap"), "shell_menu": c.get("shell_menu")})
+""" + V27_AUDIT_OLD
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -888,6 +950,9 @@ EDITS = [
     ("series and guide kinds (v26)", V26_KINDS_OLD, V26_KINDS_NEW),
     ("series audit (v26)", V26_AUDIT_OLD, V26_AUDIT_NEW),
     ("unknown action points to guide (v26)", V26_UNKNOWN_OLD, V26_UNKNOWN_NEW),
+    ("Shell menu Escape guarded (v27)", V27_CLOSE_OLD, V27_CLOSE_NEW),
+    ("claim batch rule and note_act (v27)", V27_LOOP_OLD, V27_LOOP_NEW),
+    ("series click detail (v27)", V27_AUDIT_OLD, V27_AUDIT_NEW),
 ]
 
 

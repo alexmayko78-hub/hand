@@ -224,3 +224,17 @@ class TestBars(unittest.TestCase):
         self.assertEqual(len(m), 1)
         self.assertTrue(m[0]["x"] <= 150 and m[0]["x"] + m[0]["w"] >= 160)
         self.assertTrue(m[0]["y"] <= 100 and m[0]["y"] + m[0]["h"] >= 109)
+
+
+class TestFillKeepsSmallControls(unittest.TestCase):
+    def test_close_x_at_the_end_of_a_chip_keeps_its_own_mark(self):
+        """Review 2026-11-26: a fill replaced the only mark inside it, so a click aimed at a chip's
+        small "x" went to the chip centre, 40 px away, with no preview."""
+        im = Image.new("RGB", (320, 220), (36, 36, 36))
+        d = ImageDraw.Draw(im)
+        d.rectangle((100, 90, 209, 129), fill=(46, 46, 46))
+        d.line((193, 104, 202, 114), fill=(230, 230, 230), width=2)
+        d.line((193, 114, 202, 104), fill=(230, 230, 230), width=2)
+        m = find_marks(_png(im), aim=(197, 109))
+        self.assertLess(m[0]["w"], 20)
+        self.assertTrue(abs(m[0]["cx"] - 197) <= 2 and abs(m[0]["cy"] - 109) <= 2)

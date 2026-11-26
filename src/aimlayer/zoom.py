@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import base64
 import io
+import secrets
 import threading
 import time
 
@@ -335,7 +336,7 @@ class ZoomRoute:
             region = clamp_region(cx, cy, w, h, pw, ph)
             x, y, rw, rh = region
             png = _image_to_png(im.crop((x, y, x + rw, y + rh)))
-            zid = "z%d" % self._next
+            zid = "z%d-%s" % (self._next, secrets.token_hex(2))   # not guessable (review 2026-11-26)
             self._next += 1
             want_marks = req.get("marks", True) is not False
             found = _marks.find_marks(png, aim=(cx - x, cy - y)) if want_marks else []
@@ -380,7 +381,7 @@ class ZoomRoute:
             # just outside one box (a gap between keys): show where the click would go instead
             creq = {k: req[k] for k in ("button", "app", "target", "shot") if k in req}
             creq.update(zoom=z["zoom"], x=ax, y=ay)
-            c = self.click_in_zoom(creq)
+            c = self.click_in_zoom(creq, snap=True)
             c["op"] = "zoom_click"
             c["zoom_region"] = z["region"]
             c["marks"] = z["marks"]
@@ -422,17 +423,34 @@ class ZoomRoute:
                                 "all points were measured on)")
         self._check_shot(req.get("shot"))
         common = {k: req[k] for k in ("shot_width", "shot_height", "app", "w", "h") if k in req}
-        done, first_window = [], None
-        stop = None
+        # every step is checked before the first click: an error after some clicks would drop
+        # their record (review 2026-11-26)
         for i, st in enumerate(steps):
             if not isinstance(st, dict) or type(st.get("x")) not in (int, float) or type(st.get("y")) not in (int, float):
                 raise ZoomError("step %d needs x and y on the screenshot" % (i + 1))
+            if st.get("button", "left") not in BUTTONS:
+                raise ZoomError("step %d: button must be left|right|double" % (i + 1))
+            if st.get("target") is not None and not isinstance(st.get("target"), str):
+                raise ZoomError("step %d: target must be a string" % (i + 1))
+        done, details, first_window = [], [], None
+        stop = None
+        for i, st in enumerate(steps):
             one = dict(common, x=st["x"], y=st["y"])
             for k in ("button", "target"):
                 if k in st:
                     one[k] = st[k]
-            c = self.zoom_click(one)
-            row = {"step": i + 1, "target": st.get("target"), "result": c.get("result") or "clicked",
+            try:
+                c = self.zoom_click(one)
+            except Exception as exc:                 # keep the record of the clicks already made
+                done.append({"step": i + 1, "target": st.get("target"), "result": "error",
+                             "stopped": "error", "detail": str(exc)})
+                stop = "error"
+                break
+            details.append(c)
+            label = ("refused" if c.get("route") == "refused" else
+                     "missed" if c.get("acted") and c.get("counted_as_miss") else
+                     "clicked" if c.get("acted") else c.get("result") or "not_clicked")
+            row = {"step": i + 1, "target": st.get("target"), "result": label,
                    "clicked": c.get("clicked"), "mark": c.get("mark"), "target_box": c.get("target_box"),
                    "changed": c.get("changed"), "counted_as_miss": c.get("counted_as_miss")}
             wa = c.get("window_after")
@@ -459,8 +477,11 @@ class ZoomRoute:
             done.append(row)
             if stop:
                 break
-        clicked = sum(1 for r in done if r.get("clicked") and r["result"] == "clicked")
-        out = {"op": "click_series", "route": "screenshot", "acted": clicked > 0, "steps_done": clicked,
+        clicked = sum(1 for r in done if r["result"] == "clicked")
+        pressed = sum(1 for r in done if r["result"] in ("clicked", "missed"))
+        out = {"op": "click_series", "route": "screenshot", "acted": pressed > 0, "steps_done": clicked,
+               "clicks_made": pressed, "result": "stopped" if stop else "done",
+               "_details": details,                  # for the helper's per-click audit; popped there
                "steps_total": len(steps), "stopped_at": done[-1]["step"] if stop else None,
                "stop_reason": stop, "steps": done, "verified": "none",
                "note": ("all %d steps clicked; check the result before you report" % len(steps)) if not stop else
@@ -478,9 +499,12 @@ class ZoomRoute:
                                                 or not SHOT_SCALES[0] <= shot <= SHOT_SCALES[1]):
             raise ZoomError("shot must be true or a scale %.2f..%.2f" % SHOT_SCALES)
 
-    def click_in_zoom(self, req, confirmed=False, keep_after=False):
+    def click_in_zoom(self, req, confirmed=False, keep_after=False, snap=False):
         """confirmed: set by an internal caller that already checked the point (do: the
         controller's own near point lies inside mark 1). Never taken from the request.
+        snap: set by zoom_click only. A point the controller measured in the zoom image itself is
+        clicked as measured (after a preview), never moved: moving it made a small control next to
+        a box unreachable (review 2026-11-26).
         keep_after: keep the after crop even when a shot comes along (zoom_click: the caller
         never saw the zoom)."""
         zid = req.get("zoom")
@@ -526,6 +550,8 @@ class ZoomRoute:
             snapped = None
             if mark is None and not confirmed and self._box_at(z, req, None) is None:
                 m, near = _snap(z["marks"].values(), req["x"], req["y"])
+                if not snap:
+                    m = None
                 if m is not None:
                     snapped = {"from": [int(round(req["x"])), int(round(req["y"]))], "mark": m["n"]}
                     req = dict(req, x=m["cx"], y=m["cy"], _mark=m["n"])
@@ -576,15 +602,14 @@ class ZoomRoute:
                 if close:
                     out["closeup_png_base64"] = base64.b64encode(_closeup(z["png"], lx, ly)).decode("ascii")
                 return out
+            shell = self._close_menu_first(req.get("app"), px, py)
+            if shell and shell.get("refused"):
+                return self._refuse("shell_menu_open", shell["refused"], clicked=None, at=[px, py])
             z.pop("pending", None)
             z["used"] = True
             # The "before" picture is taken just before the click, with the pointer already on the
             # point when possible, so hover highlights and anything that changed since the zoom do
             # not count as the click's reaction.
-            shell = self._close_menu_first(req.get("app"), px, py)
-            if shell and shell.get("refused"):
-                z["used"] = False
-                return self._refuse("shell_menu_open", shell["refused"], clicked=None, at=[px, py])
             self._parked = False
             if self._move is not None:
                 self._move(px, py)
@@ -692,9 +717,12 @@ class ZoomRoute:
                     "why": "no app window named (app), so the target may be in the menu",
                     "warning": "a top-bar menu was open: if your target is not in that menu, this "
                                "click may only have closed it; check the shot"}
-        if self._close_shell_menu is None:
-            return {"was_open": True, "closed": False, "why": "cannot close it here"}
-        if self._close_shell_menu():
+        closed = None if self._close_shell_menu is None else self._close_shell_menu()
+        if closed is None:
+            # not allowed here (mouse-only runs press no keys) or the state could not be read
+            return {"was_open": True, "closed": False, "why": "not closed by the helper",
+                    "warning": "a top-bar menu was open: this click may only have closed it; check the shot"}
+        if closed:
             return {"was_open": True, "closed": True,
                     "note": "a top-bar menu was open; it was closed (Escape) before the click on %s" % app}
         return {"was_open": True, "closed": False,
@@ -710,13 +738,21 @@ class ZoomRoute:
         if (w, h) != (pw, ph):
             im = im.resize((w, h), Image.LANCZOS)
         png = _image_to_png(im)
-        sid = "s%d" % self._next_shot
+        sid = "s%d-%s" % (self._next_shot, secrets.token_hex(2))   # not guessable (review 2026-11-26)
         self._next_shot += 1
         self._shots[sid] = (self._clock(), png)
         for old in sorted(self._shots, key=lambda k: self._shots[k][0])[:-KEEP_SHOTS]:
             self._shots.pop(old)
         return {"png_base64": base64.b64encode(png).decode("ascii"), "width": w, "height": h,
                 "physical_width": pw, "physical_height": ph, "shot_id": sid}
+
+    def note_act(self):
+        """Called by the helper for every action that changes the screen outside this route (keys,
+        typing, raw pointer moves and clicks, do, focus): evidence must be newer than it, and the
+        pointer is no longer known to be parked (review 2026-11-26)."""
+        with self._lock:
+            self.last_click_at = self._clock()
+            self._parked = False
 
     def evidence(self, ref):
         """(taken at, png) of a kept zoom ("z..") or click shot ("s.."), or None."""

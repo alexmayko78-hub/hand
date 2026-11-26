@@ -289,8 +289,13 @@ def watch(run_id, timeout_s):
             marker = r.get("op") == "input" and r.get("type") == "key" and r.get("keys") in (DONE, FAIL)
             claimed = r.get("op") == "input" and r.get("type") == "claim_detail" and r.get("recorded")
             if marker or claimed:                # claim (v25) takes no key, so popovers stay open
-                tid = IDS[n]
-                n += 1
+                # a claim names its task; a marker key goes to the next task in order (review 2026-11-26)
+                named = r.get("task") if claimed else None
+                tid = named if named in IDS else IDS[n]
+                if (pdir / "evidence" / ("%s.json" % tid)).exists():
+                    tid = "%s-again-%s" % (tid, time.strftime("%H%M%S"))   # a later claim for the same task
+                else:
+                    n += 1
                 try:
                     (pdir / "evidence" / ("%s-claim.png" % tid)).write_bytes(desk.screenshot(scale=1.0).png)
                 except Exception as e:

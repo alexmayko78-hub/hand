@@ -579,3 +579,12 @@ class ShellMenuTest(unittest.TestCase):
         self.assertTrue(shell_menu_open(self._be(["active", "showing"])))
         self.assertFalse(shell_menu_open(self._be(["focused", "showing"])))
         self.assertIsNone(shell_menu_open(FakeBackend([])))
+
+    def test_only_the_main_stage_counts(self):
+        from aimlayer.a11y import shell_menu_open
+        other = N("window", "Overlay", states=["active"])
+        stage = N("window", "Main stage", states=["focused"])
+        be = FakeBackend([("gnome-shell", N("application", "gnome-shell", children=[other, stage]))])
+        self.assertFalse(shell_menu_open(be))
+        be = FakeBackend([("gnome-shell", N("application", "gnome-shell", children=[other]))])
+        self.assertIsNone(shell_menu_open(be))

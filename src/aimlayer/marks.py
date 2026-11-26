@@ -290,6 +290,16 @@ def _contrast(im, x0, y0, x1, y1):
     return differ / float(total) if total else 0.0
 
 
+CENTRE_SHARE = 0.2        # a label is the button's own when its centre is this close to the
+                          # fill's centre (share of the fill's width and height)
+
+
+def _centred(c, f):
+    fw, fh = f[2] - f[0] + 1, f[3] - f[1] + 1
+    return (abs(c[0] + c[2] / 2.0 - (f[0] + fw / 2.0)) <= CENTRE_SHARE * fw and
+            abs(c[1] + c[3] / 2.0 - (f[1] + fh / 2.0)) <= CENTRE_SHARE * fh)
+
+
 def _with_fills(cands, fills):
     """Use button fills as marks (x, y, w, h). A fill replaces the one label mark inside it, so
     the click goes to the button centre; a fill with no label inside is added; a fill with two or
@@ -308,6 +318,10 @@ def _with_fills(cands, fills):
             # a word ("About Calculator") keeps its own mark: a menu row's fill can reach past
             # the row (143x54 seen in Calculator's menu, 2026-11-25), and the look-alike preview
             # for menu rows only works on the one-line text box
+            continue
+        if len(inner) == 1 and not _centred(cands[inner[0]], f):
+            # a small control at the edge of a bigger flat area (the "x" of a chip or row) is its
+            # own target: the fill centre would be a different control (review 2026-11-26)
             continue
         if len(inner) <= 1:
             inner_of[len(used)] = inner

@@ -556,3 +556,13 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
 - Time per click is still about 3.5 s (zoom capture, click, waiting for a reaction); the saving
   is in controller round trips (6 calls to 1 here), not in the click itself. Not measured with Muse.
 - 306 tests pass. Rollback: ~/.local/lib/muse-gui/backup-20261126-230025.
+
+## Helper v27: fixes from the first code review (2026-11-26 23:40; checks by kiro)
+- 14 findings and what was done: review/2026-11-26-v24-v26-review.md. Two v24 fixes had not
+  worked as reported: parking before zoom almost never ran, and snapping also moved points the
+  controller had measured itself. One v24 change caused a new wrong-target case (fill over a small
+  control), now fixed.
+- Live (fresh Calculator): a series 7 + gap point followed by a zoom_click on 9 in the same batch:
+  the series stopped at the gap and the 9 was not run; a zoom_click on 8 plus a claim in one batch:
+  claim refused (claim_with_actions); display "78" (crop). 315 tests pass.
+- Rollback: ~/.local/lib/muse-gui/backup-20261126-234051.

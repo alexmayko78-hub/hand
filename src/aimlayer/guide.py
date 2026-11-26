@@ -34,13 +34,13 @@ Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task
 4. Report each task with claim, not in words only:
    {"type": "claim", "task": "<id>", "status": "done|failed|unverified",
     "evidence": [{"zoom": "z..", "reads": "<text exactly as shown>"}], "limitation": "..."}
-   "done" is refused unless an evidence image (zoom id or shot_id) was taken after your last
-   click. Copy what the screen shows; never write what you expect. Cannot see it: unverified.
+   "done" is refused unless an evidence image (zoom id or shot_id) you have already seen was
+   taken after your last action; send claim alone, not in the same batch as actions. Copy what the screen shows; never write what you expect. Cannot see it: unverified.
    Topic "claim".
 
 Rules the helper enforces:
-- At most two clicks per target. After a miss, measure again on a fresh zoom; the same point
-  is refused, and a third click at a spot that missed twice is refused.
+- At most two clicks per target. After a miss, zoom again and measure again; a second try is
+  always previewed first, and a third click at a spot that missed twice is refused.
 - Each zoom allows one click. Zooms expire after 5 minutes; only the last 4 are kept.
 - A refusal is not an error to work around: read its "reason" and "detail", they say what to
   do next. Never click blind into a window you have not seen.
@@ -82,6 +82,7 @@ outside a box and the cross was moved to its centre), asked ("preview": true).
 - It stops at the first step that needs a preview, misses, warns, or brings another window to
   the front. "stopped_at", "stop_reason" and that step's zoom or preview come back; later steps
   are not clicked. Finish that step with click_in_zoom, then send the rest from a new shot.
+  Later actions in the same batch are not run after a stop.
 - Use it only when every target is visible now and the screen stays put between clicks. Not
   for menus or dialogs whose next target appears only after a click.""",
     "claim": """claim: the end-of-task report, checked and kept.
@@ -90,7 +91,8 @@ outside a box and the cross was moved to its centre), asked ("preview": true).
 - status: done, failed, unverified. evidence: up to 4 items, each a zoom id or a click
   "shot_id" plus the text you read on that image, copied as shown.
 - done is refused (no_evidence, evidence_before_last_click, evidence_not_found) unless one
-  image was taken after your last click. Zoom on the result, read it, claim again.
+  image was taken after your last action (click, key, typing, do). Zoom on the result, read
+  it, claim again. A claim in the same batch as an action is refused (claim_with_actions).
 - The helper does not read the text; it saves the images so a judge compares them with your
   words. A reading that changes by itself (CPU, clock): say so in limitation.""",
     "keys": """keys: keyboard input that goes only where intended.

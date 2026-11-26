@@ -71,6 +71,18 @@ class ClaimTest(unittest.TestCase):
             with self.assertRaises(ClaimError):
                 claim(self.r, req)
 
+    def test_a_key_after_the_evidence_makes_it_stale(self):
+        self._click()
+        z = self._zoom()
+        self.t[0] += 1
+        self.r.note_act()                    # the helper calls this for keys, typing, do
+        c = claim(self.r, {"task": "R1", "status": "done", "evidence": [{"zoom": z, "reads": "9"}]})
+        self.assertEqual(c["reason"], "evidence_before_last_click")
+
+    def test_ids_are_not_guessable(self):
+        z = self._zoom()
+        self.assertRegex(z, r"^z\d+-[0-9a-f]{4}$")
+
 
 if __name__ == "__main__":
     unittest.main()

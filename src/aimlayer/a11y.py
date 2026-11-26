@@ -862,6 +862,8 @@ def shell_menu_open(be):
         if be.name(a) != "gnome-shell":
             continue
         for w in be.children(a):
+            if be.name(w) != "Main stage":       # the stage window, not any other Shell child
+                continue
             be.refresh(w)
             st = be.states(w)
             return "active" in st and "focused" not in st

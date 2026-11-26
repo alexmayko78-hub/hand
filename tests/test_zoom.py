@@ -709,19 +709,26 @@ class V24Test(unittest.TestCase):
     def _zoom(self, r):
         return r.zoom({"x": 716, "y": 423, "shot_width": 1280, "shot_height": 720})   # 1432, 846
 
-    def test_point_just_off_one_key_is_moved_to_its_centre_in_the_preview(self):
+    def test_point_measured_in_the_zoom_is_not_moved(self):
+        """A controller's own x, y in click_in_zoom is clicked as measured, after a preview: moving
+        it made a small control next to a box unreachable (review 2026-11-26)."""
         clicks = []
         r = self._route(clicks)
         z = self._zoom(r)
         x0, y0 = z["region"]["x"], z["region"]["y"]
         c = r.click_in_zoom({"zoom": z["zoom"], "x": 1468 - x0, "y": 820 - y0})   # 4 px right of key 1
-        self.assertEqual(c["result"], "needs_confirm")
+        self.assertEqual(c["reason"], "point_not_in_a_mark")
+        self.assertEqual(c["would_click"], [1468, 820])
+        r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertEqual(clicks, [(1468, 820)])
+
+    def test_zoom_click_point_just_off_one_key_is_moved_and_confirmed(self):
+        clicks = []
+        r = self._route(clicks)
+        c = r.zoom_click({"x": 734, "y": 410, "shot_width": 1280, "shot_height": 720})   # 1468, 820
         self.assertEqual(c["reason"], "snapped_to_mark")
-        self.assertEqual(c["would_click"], [1432, 822])
-        self.assertEqual(clicks, [])
-        c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        r.click_in_zoom({"zoom": c["zoom"], "confirm": True})
         self.assertEqual(clicks, [(1432, 822)])
-        self.assertIsNotNone(c["mark"])
 
     def test_point_in_the_gap_between_two_keys_is_not_moved(self):
         clicks = []
@@ -880,3 +887,49 @@ class SeriesTest(unittest.TestCase):
                     {"steps": self._steps([0]), "shot_width": 1280, "shot_height": 720, "shot": 5}):
             with self.assertRaises(ZoomError):
                 r.click_series(req)
+
+
+class SeriesReviewFixesTest(unittest.TestCase):
+    """Review 2026-11-26: validation before any click, stop result, labels, Escape not claimed."""
+
+    def _route(self, screen, **kw):
+        return ZoomRoute(screen.capture, screen.click, kw.pop("signature", None), clock=lambda: 0.0,
+                         sleep=lambda s: None, **kw)
+
+    def test_a_bad_later_step_is_refused_before_any_click(self):
+        s = KeypadScreen()
+        r = self._route(s)
+        steps = [{"x": 716, "y": 411}, {"x": 756, "y": 411, "button": "middle"}]
+        with self.assertRaises(ZoomError):
+            r.click_series({"steps": steps, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(s.clicks, [])
+
+    def test_stop_sets_result_so_the_rest_of_the_batch_is_not_run(self):
+        s = KeypadScreen(dead={1})
+        out = self._route(s).click_series({"steps": [{"x": 716, "y": 411}, {"x": 756, "y": 411}, {"x": 796, "y": 411}],
+                                           "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(out["result"], "stopped")
+        self.assertEqual(out["steps"][-1]["result"], "missed")
+        self.assertEqual((out["steps_done"], out["clicks_made"]), (1, 2))
+        self.assertEqual(len(out["_details"]), 2)
+
+    def test_menu_not_closed_by_the_helper_is_a_warning_not_a_claim(self):
+        s = KeypadScreen()
+        sig = lambda: frozenset(["app gnome-calculator", "window C", "toplevel gnome-calculator|C"])
+        r = self._route(s, signature=sig, shell_menu=lambda: True, close_shell_menu=lambda: None)
+        z = r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
+        c = r.click_in_zoom({"zoom": z["zoom"], "mark": z["marks"][0]["n"], "app": "calculator"})
+        if c.get("result") == "needs_confirm":
+            c = r.click_in_zoom({"zoom": z["zoom"], "confirm": True})
+        self.assertFalse(c["shell_menu"]["closed"])
+        self.assertIn("menu was open", c["warning"])
+
+    def test_note_act_unparks_the_pointer(self):
+        parks = []
+        r = self._route(KeypadScreen(), park=lambda: parks.append(1))
+        r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
+        r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(len(parks), 1)
+        r.note_act()                          # e.g. a raw click elsewhere moved the pointer
+        r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
+        self.assertEqual(len(parks), 2)
