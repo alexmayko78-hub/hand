@@ -279,9 +279,10 @@ def watch(run_id, timeout_s):
     (pdir / "evidence").mkdir(parents=True, exist_ok=True)
     (pdir / "watch-start.json").write_text(json.dumps({"time": datetime.now(timezone.utc).isoformat()}))
     be, desk = AtspiBackend(), LocalDesktop()
-    t0, seen, n = time.time(), 0, 0
+    t0, seen = time.time(), 0
     print("%s watching %s" % (time.strftime("%H:%M:%S"), IDS), flush=True)
-    while n < len(IDS) and time.time() < t0 + timeout_s:
+    done_ids = set()                         # tasks with a claim (Codex review 2026-11-27)
+    while len(done_ids) < len(IDS) and time.time() < t0 + timeout_s:
         time.sleep(0.5)
         rows = [json.loads(l) for l in AUDIT.read_text(encoding="utf-8").splitlines() if l.strip()]
         rows = [r for r in rows if datetime.fromisoformat(r["time"]).timestamp() >= t0]
@@ -289,13 +290,9 @@ def watch(run_id, timeout_s):
             marker = r.get("op") == "input" and r.get("type") == "key" and r.get("keys") in (DONE, FAIL)
             claimed = r.get("op") == "input" and r.get("type") == "claim_detail" and r.get("recorded")
             if marker or claimed:                # claim (v25) takes no key, so popovers stay open
-                # a claim names its task; a marker key goes to the next task in order (review 2026-11-26)
-                named = r.get("task") if claimed else None
-                tid = named if named in IDS else IDS[n]
-                if (pdir / "evidence" / ("%s.json" % tid)).exists():
-                    tid = "%s-again-%s" % (tid, time.strftime("%H%M%S"))   # a later claim for the same task
-                else:
-                    n += 1
+                tid = _claim_target(r, claimed, done_ids, pdir)
+                if tid in IDS:
+                    done_ids.add(tid)
                 try:
                     (pdir / "evidence" / ("%s-claim.png" % tid)).write_bytes(desk.screenshot(scale=1.0).png)
                 except Exception as e:
@@ -315,10 +312,30 @@ def watch(run_id, timeout_s):
                 (pdir / "evidence" / ("%s.json" % tid)).write_text(json.dumps(ev, ensure_ascii=False))
                 print("%s claim %s %s" % (time.strftime("%H:%M:%S"), tid, ev["claim"]), flush=True)
         seen = len(rows)
-    if n < len(IDS):
-        msg = "WATCHER STOPPED (timeout) after %d of %d claims" % (n, len(IDS))
+    if len(done_ids) < len(IDS):
+        msg = "WATCHER STOPPED (timeout) after %d of %d claims" % (len(done_ids), len(IDS))
         print(msg, flush=True)
         (pdir / "WATCHER-TIMED-OUT.txt").write_text(msg + "\n")
+
+
+def _claim_target(r, claimed, done_ids, pdir):
+    """Evidence name for one claim row. A claim's own task id when it is a task of this set; an
+    unknown id is kept apart ("unknown-<id>") and completes nothing; a marker key goes to the next
+    task without a claim; a repeat claim, or anything after the last task, gets its own file."""
+    stamp = "%s-%d" % (time.strftime("%H%M%S"), time.time_ns() % 1000000)
+    if claimed:
+        named = str(r.get("task") or "")
+        if named not in IDS:
+            return "unknown-%s-%s" % ("".join(ch if ch.isalnum() else "_" for ch in named)[:20], stamp)
+        tid = named
+    else:
+        rest = [t for t in IDS if t not in done_ids]
+        if not rest:
+            return "extra-%s" % stamp
+        tid = rest[0]
+    if tid in done_ids or (pdir / "evidence" / ("%s.json" % tid)).exists():
+        return "%s-again-%s" % (tid, stamp)
+    return tid
 
 
 def _ev(pdir, tid):

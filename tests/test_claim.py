@@ -81,7 +81,8 @@ class ClaimTest(unittest.TestCase):
 
     def test_ids_are_not_guessable(self):
         z = self._zoom()
-        self.assertRegex(z, r"^z\d+-[0-9a-f]{4}$")
+        self.assertRegex(z, r"^z\d+-[0-9a-f]{16}$")
+        self.assertNotEqual(z.split("-")[1], self._zoom().split("-")[1])
 
 
 if __name__ == "__main__":

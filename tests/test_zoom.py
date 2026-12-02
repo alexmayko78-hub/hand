@@ -933,3 +933,81 @@ class SeriesReviewFixesTest(unittest.TestCase):
         r.note_act()                          # e.g. a raw click elsewhere moved the pointer
         r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
         self.assertEqual(len(parks), 2)
+
+
+class TargetMissCapTest(unittest.TestCase):
+    """v28: two misses on one named target stop a third click, even 15+ px away (owner 2026-11-27)."""
+
+    def _route(self, screen):
+        return ZoomRoute(screen.capture, screen.click, None, clock=lambda: 0.0, sleep=lambda s: None)
+
+    def _try(self, r, x, target):
+        z = r.zoom({"x": x / 2.0, "y": 411, "shot_width": 1280, "shot_height": 720})
+        return cz(r, {"zoom": z["zoom"], "x": 160, "y": 110, "app": "calculator", "target": target})
+
+    def test_third_click_on_the_same_target_is_refused_at_a_new_spot(self):
+        s = KeypadScreen(dead={0, 1, 2, 3})
+        r = self._route(s)
+        self.assertTrue(self._try(r, 1432, "equals")["counted_as_miss"])
+        self.assertTrue(self._try(r, 1512, "equals")["counted_as_miss"])
+        c = self._try(r, 1592, "equals")                    # 80 px away: a new spot
+        self.assertEqual(c["reason"], "two_misses_on_target")
+        self.assertEqual(len(s.clicks), 2)
+
+    def test_other_targets_and_unnamed_clicks_are_not_blocked(self):
+        s = KeypadScreen(dead={0, 1, 2, 3})
+        r = self._route(s)
+        self._try(r, 1432, "equals")
+        self._try(r, 1512, "Equals ")                       # same target, other spelling
+        self.assertTrue(self._try(r, 1592, "plus")["acted"])
+        self.assertTrue(self._try(r, 1672, None)["acted"])
+
+    def test_a_hit_clears_the_count(self):
+        s = KeypadScreen(dead={0})
+        r = self._route(s)
+        self._try(r, 1432, "seven")
+        self.assertFalse(self._try(r, 1512, "seven")["counted_as_miss"])
+        s.dead = {0, 1, 2, 3}
+        self._try(r, 1592, "seven")
+        self.assertTrue(self._try(r, 1672, "seven")["acted"])
+
+
+class CodexReviewFixesTest(unittest.TestCase):
+    """Codex review 2026-11-27."""
+
+    def test_a_click_whose_check_fails_is_still_reported_as_made(self):
+        s = KeypadScreen()
+        calls = {"n": 0}
+        def capture():
+            calls["n"] += 1
+            if s.clicks:                       # every capture after the click fails
+                raise RuntimeError("portal gone")
+            return s.capture()
+        r = ZoomRoute(capture, s.click, None, clock=lambda: 0.0, sleep=lambda x: None)
+        z = r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})
+        c = cz(r, {"zoom": z["zoom"], "mark": z["marks"][0]["n"], "target": "k0"})
+        self.assertTrue(c["acted"])
+        self.assertTrue(c["counted_as_miss"])
+        self.assertIn("check_failed", c)
+        self.assertEqual(len(s.clicks), 1)
+
+    def test_retry_on_a_zoom_taken_before_the_miss_is_refused(self):
+        t = [0.0]
+        s = KeypadScreen(dead={0})
+        r = ZoomRoute(s.capture, s.click, None, clock=lambda: t[0], sleep=lambda x: None)
+        old = r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})["zoom"]
+        first = r.zoom({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720})["zoom"]
+        t[0] = 1.0
+        self.assertTrue(cz(r, {"zoom": first, "x": 160, "y": 111, "target": "k0"})["counted_as_miss"])
+        t[0] = 2.0
+        c = cz(r, {"zoom": old, "x": 164, "y": 111, "target": "k0"})
+        self.assertEqual(c["reason"], "zoom_before_miss")
+        self.assertEqual(len(s.clicks), 1)
+
+    def test_zoom_click_honours_preview_true(self):
+        s = KeypadScreen()
+        r = ZoomRoute(s.capture, s.click, None, clock=lambda: 0.0, sleep=lambda x: None)
+        c = r.zoom_click({"x": 716, "y": 411, "shot_width": 1280, "shot_height": 720, "preview": True})
+        self.assertEqual(c["result"], "needs_confirm")
+        self.assertEqual(c["reason"], "asked")
+        self.assertEqual(s.clicks, [])

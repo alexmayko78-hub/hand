@@ -166,6 +166,12 @@ def _lookalikes(box, marks):
     return out
 
 
+def _target_key(app, target):
+    """(app, target) normalised, or None when the controller did not name the target."""
+    t = _norm(target) if isinstance(target, str) else ""
+    return ((app or "").lower(), t) if t else None
+
+
 def _edge_dist(m, x, y):
     """Distance in px from x, y to the nearest edge of box m (0 inside)."""
     dx = max(m["x"] - x, 0, x - (m["x"] + m["w"] - 1))
@@ -301,6 +307,7 @@ class ZoomRoute:
         self._next = 1
         self._quiet = []          # [x, y, n]: spots where clicks caused no reaction
         self._shots = {}          # id -> (taken at, png): screenshots attached to clicks (v25)
+        self._tmiss = {}          # (app, target) -> (misses, last miss time): per named target (v28)
         self._next_shot = 1
         self.last_click_at = None  # clock time of the last real click (v25, for claim evidence)
 
@@ -336,7 +343,7 @@ class ZoomRoute:
             region = clamp_region(cx, cy, w, h, pw, ph)
             x, y, rw, rh = region
             png = _image_to_png(im.crop((x, y, x + rw, y + rh)))
-            zid = "z%d-%s" % (self._next, secrets.token_hex(2))   # not guessable (review 2026-11-26)
+            zid = "z%d-%s" % (self._next, secrets.token_hex(8))   # not guessable (review 2026-11-26)
             self._next += 1
             want_marks = req.get("marks", True) is not False
             found = _marks.find_marks(png, aim=(cx - x, cy - y)) if want_marks else []
@@ -395,7 +402,7 @@ class ZoomRoute:
                         note="nothing was clicked: your point is in no numbered box. Pick a mark or "
                              "measure x, y in this image and call click_in_zoom with this zoom")
         m = min(inside, key=lambda b: b["w"] * b["h"])
-        creq = {k: req[k] for k in ("button", "app", "target", "shot") if k in req}
+        creq = {k: req[k] for k in ("button", "app", "target", "shot", "preview", "closeup") if k in req}
         creq.update(zoom=z["zoom"], mark=m["n"])
         c = self.click_in_zoom(creq, keep_after=True)
         c["op"] = "zoom_click"
@@ -562,6 +569,23 @@ class ZoomRoute:
                 return self._refuse("outside_zoom", "the point is outside the %dx%d zoom image" % (w, h))
             px, py = int(round(x0 + req["x"])), int(round(y0 + req["y"]))
             spot = self._spot(px, py)
+            tkey = _target_key(req.get("app"), req.get("target"))
+            if tkey is not None and self._target_misses(tkey) >= MAX_QUIET_CLICKS:
+                # two misses on this named target, wherever they landed: a third click at a new
+                # spot 15+ px away was still allowed before (owner rule: stop after two, 2026-11-27)
+                return self._refuse("two_misses_on_target",
+                                    "two clicks on %r missed; stop and report it as failed, or try "
+                                    "another way (do, a key)" % req.get("target"), clicked=None, at=[px, py])
+            miss_times = []
+            if spot is not None and len(spot) > 4:
+                miss_times.append(spot[4])
+            if tkey in self._tmiss:
+                miss_times.append(self._tmiss[tkey][1])
+            if miss_times and z["at"] < max(miss_times):
+                return self._refuse("zoom_before_miss",
+                                    "this zoom was taken before the last miss here; zoom again so the "
+                                    "second try is measured on a picture of the screen as it is now",
+                                    clicked=None, at=[px, py])
             if spot is not None and spot[2] >= MAX_QUIET_CLICKS:
                 return self._refuse("two_quiet_clicks_here",
                                     "two clicks here missed (no reaction, or focus went to another "
@@ -621,12 +645,23 @@ class ZoomRoute:
             self._click(px, py, button)
             self.last_click_at = self._clock()
             waited = 0.0
-            for wait in (SETTLE_S,) + SLOW_WAITS:
-                self._sleep(wait)
-                waited += wait
-                after_full, after_png, after, seen, tree_diff, share, near = self._look(pre, before, px, py)
-                if seen:
-                    break
+            try:
+                for wait in (SETTLE_S,) + SLOW_WAITS:
+                    self._sleep(wait)
+                    waited += wait
+                    after_full, after_png, after, seen, tree_diff, share, near = self._look(pre, before, px, py)
+                    if seen:
+                        break
+            except Exception as exc:
+                # the click happened; checking it failed. Record it as a miss that is unverified,
+                # never drop it (Codex review 2026-11-27: one click, no audit row)
+                self._record(px, py, False)
+                self._record_target(tkey, False)
+                return {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
+                        "button": button, "clicked": [px, py], "mark": mark if mark is not None else req.get("_mark"),
+                        "confirmed": bool(confirmed), "changed": None, "counted_as_miss": True,
+                        "verified": "none", "check_failed": "%s: %s" % (type(exc).__name__, str(exc)[:200]),
+                        "note": "the click was made but the after-picture failed; look before acting again"}
             changed = bool(seen)
             w_before, w_after = _window_of(before), _window_of(after)
             moved = bool(w_before and w_after and w_before.get("app") != w_after.get("app"))
@@ -646,6 +681,7 @@ class ZoomRoute:
                            and want.lower() not in (w_after.get("app") or "").lower())
             hit_target = changed and not raised_other and not covered
             n_quiet = self._record(px, py, hit_target)
+            self._record_target(tkey, hit_target)
             tbox = self._box_at(z, req, mark if mark is not None else req.get("_mark"))
             out = {"op": "click_in_zoom", "route": "screenshot", "acted": True, "zoom": zid,
                    "button": button, "clicked": [px, py], "mark": mark if mark is not None else req.get("_mark"),
@@ -681,13 +717,18 @@ class ZoomRoute:
                 out["shell_menu"] = {k: v for k, v in shell.items() if k != "warning"}
                 if shell.get("warning"):
                     out["warning"] = (out["warning"] + "; " if out.get("warning") else "") + shell["warning"]
-            if self._park is not None:
-                self._park()
-                self._parked = True
-                out["pointer_parked"] = True
+            try:
+                if self._park is not None:
+                    self._park()
+                    self._parked = True
+                    out["pointer_parked"] = True
+                if shot:
+                    # the next look comes with this answer, saving the controller one call (v19)
+                    out["shot"] = self._shot_locked(shot)
+            except Exception as exc:
+                out["shot_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+                shot = None
             if shot:
-                # the next look comes with this answer, saving the controller one call (v19)
-                out["shot"] = self._shot(shot)
                 if hit_target and not keep_after:   # the whole screen shows it; keep only the cross
                     out["after"].pop("png_base64")
                     out["note"] = ("changed means the window reacted, not that the right thing "
@@ -730,17 +771,22 @@ class ZoomRoute:
                            "or click inside it"}
 
     def _shot(self, scale):
+        with self._lock:
+            return self._shot_locked(scale)
+
+    def _shot_locked(self, scale):
         from PIL import Image
         self._sleep(HOVER_S)                     # let a tooltip that was showing fade out
+        taken = self._clock()                    # before the capture: never newer than the picture
         im = _png_to_image(self._capture())
         pw, ph = im.size
         w, h = max(1, int(round(pw * scale))), max(1, int(round(ph * scale)))
         if (w, h) != (pw, ph):
             im = im.resize((w, h), Image.LANCZOS)
         png = _image_to_png(im)
-        sid = "s%d-%s" % (self._next_shot, secrets.token_hex(2))   # not guessable (review 2026-11-26)
+        sid = "s%d-%s" % (self._next_shot, secrets.token_hex(8))   # not guessable (review 2026-11-26)
         self._next_shot += 1
-        self._shots[sid] = (self._clock(), png)
+        self._shots[sid] = (taken, png)
         for old in sorted(self._shots, key=lambda k: self._shots[k][0])[:-KEEP_SHOTS]:
             self._shots.pop(old)
         return {"png_base64": base64.b64encode(png).decode("ascii"), "width": w, "height": h,
@@ -834,6 +880,19 @@ class ZoomRoute:
             if abs(s[0] - px) <= SPOT_PX and abs(s[1] - py) <= SPOT_PX:
                 return s
         return None
+
+    def _target_misses(self, key):
+        now = self._clock()
+        self._tmiss = {k: v for k, v in self._tmiss.items() if now - v[1] <= QUIET_TTL_S}
+        return self._tmiss.get(key, (0, 0))[0]
+
+    def _record_target(self, key, hit):
+        if key is None:
+            return
+        if hit:
+            self._tmiss.pop(key, None)
+        else:
+            self._tmiss[key] = (self._target_misses(key) + 1, self._clock())
 
     def _record(self, px, py, hit):
         """Spots are [x, y, misses, [missed points]]. A hit clears the spot."""

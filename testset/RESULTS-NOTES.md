@@ -566,3 +566,10 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
   the series stopped at the gap and the 9 was not run; a zoom_click on 8 plus a claim in one batch:
   claim refused (claim_with_actions); display "78" (crop). 315 tests pass.
 - Rollback: ~/.local/lib/muse-gui/backup-20261126-234051.
+
+## Helper v28: per-target cap and Codex review fixes (2026-12-02; checks by kiro)
+- Per-target miss cap: two misses on the same app + target name refuse a third click anywhere
+  (before, 15+ px away was a new spot). Codex review fixes: review/2026-11-27-codex-review-fixes.md.
+- Live (fresh Calculator, 12:02): click_series 1 + 2 = under the desktop lock, 4 of 4, 14.0 s,
+  display "1+2 = 3" (crop); a guide request sent 1 s later waited 13.2 s for it.
+- 323 tests pass. Rollback: ~/.local/lib/muse-gui/backup-20261202-115929.

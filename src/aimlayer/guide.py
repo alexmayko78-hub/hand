@@ -34,13 +34,15 @@ Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task
 4. Report each task with claim, not in words only:
    {"type": "claim", "task": "<id>", "status": "done|failed|unverified",
     "evidence": [{"zoom": "z..", "reads": "<text exactly as shown>"}], "limitation": "..."}
-   "done" is refused unless an evidence image (zoom id or shot_id) you have already seen was
-   taken after your last action; send claim alone, not in the same batch as actions. Copy what the screen shows; never write what you expect. Cannot see it: unverified.
+   "done" is refused unless an evidence image (zoom id or shot_id) was taken after your last
+   action. Send claim on its own, after you have looked at that image. Copy what the screen shows; never write what you expect. Cannot see it: unverified.
    Topic "claim".
 
 Rules the helper enforces:
-- At most two clicks per target. After a miss, zoom again and measure again; a second try is
-  always previewed first, and a third click at a spot that missed twice is refused.
+- At most two clicks per target. After a miss, zoom again (an older zoom is refused) and
+  measure again; the second try is previewed first. After two misses on the same "target" (or
+  the same spot) a third click is refused: stop and report it as failed. Always name the target.
+  A double click counts as one try.
 - Each zoom allows one click. Zooms expire after 5 minutes; only the last 4 are kept.
 - A refusal is not an error to work around: read its "reason" and "detail", they say what to
   do next. Never click blind into a window you have not seen.
@@ -57,7 +59,9 @@ TOPICS = {
   nothing: look at a screenshot.
 - "route": "fallback" with a "reason" (not_found, ambiguous, no_press_action ...): use the
   screenshot route for that control. If several match, the answer lists refs to pick from.
-- A wrong window or menu opened by a do mistake is closed by the helper and reported.""",
+- When do opens a wrong window or menu, the helper tries to close it and reports whether it
+  could ("cleanup"); check the shot. With a screenshot fallback it may return a preview
+  ("needs_confirm") like click_in_zoom.""",
     "zoom": """zoom: a full-resolution crop around your point with numbered candidate boxes.
 {"type": "zoom", "x": .., "y": .., "shot_width": 1280, "shot_height": 720}
 - Answer: "zoom" id, the image, "marks" [{n, cx, cy, w, h}] in image pixels, "your_point".

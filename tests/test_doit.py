@@ -80,7 +80,8 @@ class TestDo(unittest.TestCase):
         rig = Rig(a, z)
         r = rig.r.do(dict(PRESS, near=NEAR))
         self.assertEqual((r["result"], r["route"], r["verified"]), ("done", "screenshot", "atspi_state"))
-        self.assertEqual(z.clicks, [{"zoom": "z1", "mark": 1, "button": "left"}])
+        self.assertEqual(z.clicks, [{"zoom": "z1", "mark": 1, "button": "left", "app": "calc", "target": "7"}])
+        self.assertFalse(z.confirmed)              # previews are not skipped (Codex review 2026-11-27)
         self.assertEqual([t["route"] for t in r["routes_tried"]], ["atspi", "screenshot"])
 
     def test_point_outside_mark1_returns_choice(self):
@@ -226,3 +227,19 @@ class TestDo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoPreviewTest(unittest.TestCase):
+    """Codex review 2026-11-27: the do screenshot route skipped required previews."""
+
+    def test_needs_confirm_from_the_zoom_route_is_handed_back(self):
+        a = FakeA11y([{"acted": False, "reason": "no_press_action"}])
+        z = FakeZoom([MARK1])
+        z.click = {"op": "click_in_zoom", "acted": False, "result": "needs_confirm",
+                   "reason": "small_target", "preview_png_base64": "x", "would_click": [1, 2]}
+        rig = Rig(a, z)
+        r = rig.r.do(dict(PRESS, near=dict(NEAR)))
+        self.assertEqual(r["result"], "needs_confirm")
+        self.assertEqual(r["reason"], "small_target")
+        self.assertFalse(z.confirmed)
+        self.assertEqual(r["attempts_used"], 0)

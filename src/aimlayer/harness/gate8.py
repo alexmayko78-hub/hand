@@ -32,7 +32,7 @@ def setup(run_id):
         raise SystemExit("~/aimlayer-test is not the test folder")
     if subprocess.run(["pgrep", "-x", "gnome-calculato"], capture_output=True).returncode == 0:
         raise SystemExit("a Calculator is already running; close it first (it may be the owner's)")
-    base = {"time": time.time()}
+    base = {"time": time.time(), "mouse_only": (Path.home() / ".config/muse-gui/mouse_only").is_file()}
     for k, v in CALC_KEYS.items():
         base[k] = subprocess.run(["gsettings", "get", "org.gnome.calculator", k],
                                  capture_output=True, text=True).stdout.strip()
@@ -63,13 +63,19 @@ def check(run_id):
 
 
 def restore(run_id):
-    (Path.home() / ".config/muse-gui/mouse_only").unlink(missing_ok=True)
+    """Back to the state saved by setup (Codex review 2026-11-27: it wrote the test defaults)."""
+    base = json.loads((PRIVATE_ROOT / run_id / "base.json").read_text())
+    flag = Path.home() / ".config/muse-gui/mouse_only"
+    if base.get("mouse_only"):
+        flag.touch()
+    else:
+        flag.unlink(missing_ok=True)
     for name in ("tecla", "gnome-calculato"):
         subprocess.run(["pkill", "-x", name])
     time.sleep(1)
-    for k, v in CALC_KEYS.items():
-        subprocess.run(["gsettings", "set", "org.gnome.calculator", k, v])
-    print("restored: Tecla and Calculator closed, Calculator basic and not maximized, mouse_only off")
+    failed = [k for k in CALC_KEYS if k in base and subprocess.run(
+        ["gsettings", "set", "org.gnome.calculator", k, base[k]]).returncode]
+    print("restored to the saved state %s; failed: %s" % ({k: base.get(k) for k in CALC_KEYS}, failed or "none"))
 
 
 def main(argv=None) -> int:

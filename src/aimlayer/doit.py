@@ -194,10 +194,21 @@ class DoRoute:
             return self._end(out, key, "needs_choice",
                              detail="your point is not inside mark 1; pick a mark with click_in_zoom "
                                     "(it counts toward the two attempts of this target)")
-        # the controller's own near point lies inside mark 1, so no separate preview is asked for
-        c = self.zoom.click_in_zoom({"zoom": z["zoom"], "mark": 1,
-                                     "button": "right" if action == "menu" else "left"}, confirmed=True)
+        # the controller's point lies inside mark 1. The usual preview rules still apply (small
+        # target, look-alike rows, second attempt): being inside a mark is not a seen preview
+        # (Codex review 2026-11-27)
+        c = self.zoom.click_in_zoom({"zoom": z["zoom"], "mark": 1, "app": req["app"],
+                                     "target": req.get("name") or req.get("name_contains"),
+                                     "button": "right" if action == "menu" else "left"})
         out["route"] = "screenshot"
+        if c.get("result") == "needs_confirm":
+            out["routes_tried"].append({"route": "screenshot", "outcome": "needs_confirm", "reason": c.get("reason")})
+            out.update(zoom=z["zoom"], preview_png_base64=c.get("preview_png_base64"),
+                       closeup_png_base64=c.get("closeup_png_base64"), would_click=c.get("would_click"))
+            return self._end(out, key, "needs_confirm", reason=c.get("reason"),
+                             detail="look at the preview; if the cross is on the target send "
+                                    "click_in_zoom {\"zoom\": \"%s\", \"confirm\": true} "
+                                    "(it counts toward this target's two attempts)" % z["zoom"])
         if not c.get("acted"):
             out["routes_tried"].append({"route": "screenshot", "outcome": "refused", "reason": c.get("reason")})
             return self._end(out, key, "refused", reason=c.get("reason"), detail=c.get("detail"))

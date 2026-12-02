@@ -878,6 +878,45 @@ V27_AUDIT_NEW = """    if kind == "click_series":                   # aimlayer v
 """ + V27_AUDIT_OLD
 
 
+# v28 (2026-11-27, after the Codex review): one lock around every request that touches the desktop,
+# so two requests cannot interleave (a move between another request's hover and click, a preview
+# replaced before its confirm, evidence taken during an action); direct window/launch requests count
+# as actions for claim freshness; click_detail records the button.
+V28_LOCK_OLD = """_SHOT_LOCK = threading.Lock()
+"""
+V28_LOCK_NEW = """_SHOT_LOCK = threading.Lock()
+_DESK_LOCK = threading.RLock()   # aimlayer v28: one desktop request at a time
+"""
+V28_HANDLER_OLD = """            op = request.get("op")
+            if MOUSE_ONLY.is_file() and op in ("a11y", "windows", "windows_activate", "launch",
+                                               "find", "click_element"):"""
+V28_HANDLER_NEW = """            op = request.get("op")
+            if op != "status":                   # aimlayer v28: serialise desktop requests
+                _DESK_LOCK.acquire()
+                self._desk_locked = True
+            if op in ("windows_activate", "launch", "click_element", "act_and_screenshot"):
+                _ZOOM.note_act()                 # aimlayer v28: these act outside do_input
+            if MOUSE_ONLY.is_file() and op in ("a11y", "windows", "windows_activate", "launch",
+                                               "find", "click_element"):"""
+V28_RELEASE_OLD = """        except Exception as exc:
+            if not sent:
+                self._send({"status": 500, "error": type(exc).__name__ + ": " + str(exc)[:200]})
+"""
+V28_RELEASE_NEW = """        except Exception as exc:
+            if not sent:
+                self._send({"status": 500, "error": type(exc).__name__ + ": " + str(exc)[:200]})
+        finally:
+            if getattr(self, "_desk_locked", False):   # aimlayer v28
+                self._desk_locked = False
+                _DESK_LOCK.release()
+"""
+V28_DETAIL_OLD = """               "would_click": res.get("would_click"), "zoom": res.get("zoom"),
+               "shot": bool(res.get("shot")), "readback": res.get("readback"),"""
+V28_DETAIL_NEW = """               "would_click": res.get("would_click"), "zoom": res.get("zoom"),
+               "button": res.get("button"), "check_failed": res.get("check_failed"),
+               "shot": bool(res.get("shot")), "readback": res.get("readback"),"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -953,6 +992,10 @@ EDITS = [
     ("Shell menu Escape guarded (v27)", V27_CLOSE_OLD, V27_CLOSE_NEW),
     ("claim batch rule and note_act (v27)", V27_LOOP_OLD, V27_LOOP_NEW),
     ("series click detail (v27)", V27_AUDIT_OLD, V27_AUDIT_NEW),
+    ("desktop lock (v28)", V28_LOCK_OLD, V28_LOCK_NEW),
+    ("serialise requests, note direct actions (v28)", V28_HANDLER_OLD, V28_HANDLER_NEW),
+    ("release desktop lock (v28)", V28_RELEASE_OLD, V28_RELEASE_NEW),
+    ("click detail button (v28)", V28_DETAIL_OLD, V28_DETAIL_NEW),
 ]
 
 
@@ -984,6 +1027,10 @@ def main():
         if name == "import" and MARK in out:
             continue
         n = out.count(old)
+        if n == 0 and any(n2 in out for _, _, n2 in EDITS[i + 1:]):
+            # a later edit is already in the helper and rewrote this spot (v27 inserted lines
+            # inside the v13 input check): this one is applied and superseded
+            continue
         if n != 1:
             sys.exit("anchor %r found %d times; helper differs from the expected version, "
                      "nothing written" % (name, n))
