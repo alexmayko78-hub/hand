@@ -2,6 +2,9 @@
 
 **Give AI a hand** — a reliable hand for AI agents on GNOME Wayland desktops.
 
+> **AI agents:** read [AGENTS.md](AGENTS.md) first (which way to act, the hard rules, what was tested).
+> Measured results: [docs/EVIDENCE.md](docs/EVIDENCE.md).
+
 ## What it does
 
 AI writes code well. But some computer jobs still need a mouse: click a button, change a setting.

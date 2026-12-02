@@ -15,6 +15,8 @@ TOPIC_MAX_CHARS = 1600
 CORE = """HAND: mouse and keyboard for desktop apps (GNOME Wayland), with checks on every click.
 Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task.
 
+0. If the task can be done from a command line, that is usually faster (advice only; measured
+   runs forbid the command line). HAND is for what needs the mouse and keyboard.
 1. Look: POST /v1/gui/screenshot {"scale": 0.5} gives a 1280x720 image. Measure points on it.
 2. Pick the way to act, best first:
    a. {"type": "do", "app": "<app>", "name": "<button name>", "expect": {...}}:
