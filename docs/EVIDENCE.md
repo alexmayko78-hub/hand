@@ -45,6 +45,26 @@ Total 15 min 3 s, 33 real clicks, 0 counted as misses, 12 previews (2 re-aimed).
 only screenshot evidence counts (*the marker key itself closed Tecla's popover; claim replaces
 marker keys since v25). Times run from the previous claim to this one and include Muse's thinking.
 
+## Cold start: a second Muse account that had never used HAND (2026-12-02, controller muse)
+It got one sentence about HAND plus AGENTS.md and the guide, then did three Calculator tasks in
+normal mode (not mouse only, command line forbidden). Tasks by Kiro (125×8−37, 2^10 with xʸ in
+Advanced mode, the version in About Calculator). Times run from the first guide read to the last
+claim and include Muse's thinking.
+
+| Run | Helper | Result | Time | Requests | Window-list requests | False success |
+|---|---|---|---|---|---|---|
+| cold-muse2-20261202a, first time | v28 | 3 of 3, all claims recorded | 8 min 33 s | 140 | about 60 | 0 |
+| cold-muse2-20261202b, second time | v29 | 3 of 3, all claims recorded | 5 min 11 s | 84 | 16 | 0 |
+
+- First run: about 2 minutes went into finding how to open an app (the guide did not say). Muse
+  also launched Chrome and the terminal while both were open, which gave Chrome a second window.
+  Its reported gaps were added to the guide, and launch now brings a running app to the front (v29).
+- Second run: Muse had seen the tasks, so part of the speed-up is memory, not the guide. It read
+  AGENTS.md through the command line, which the prompt forbade (the prompt asked it to read a
+  file without saying how). Its new gaps were fixed in v30.
+- Evidence: claim screenshots and saved evidence images in the private run folders; per-request
+  timeline from the helper audit log (docs/runs/32-冷启动-第二个Muse.md).
+
 ## Speed of one click (kiro, helper v22-v28)
 - zoom_click on a 42 px button: one call, 3.7 s (v22); a Calculator key: 3.4 s (v24), mostly
   capture, click and waiting up to 3 s for a reaction.
