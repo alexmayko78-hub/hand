@@ -13,7 +13,9 @@ CORE_MAX_CHARS = 3200     # about 800 tokens
 TOPIC_MAX_CHARS = 1600
 
 CORE = """HAND: mouse and keyboard for desktop apps (GNOME Wayland), with checks on every click.
-Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task.
+Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task; it is all you
+need (no file to read). A batch stops at the first action that is not plainly done; "not_run"
+and "stop_reason" say so. Look, then send the rest.
 
 0. If the task can be done from a command line, that is usually faster (advice only; measured
    runs forbid the command line). HAND is for what needs the mouse and keyboard.
@@ -59,6 +61,8 @@ TOPICS = {
 - name (or name_contains, or a ref from an earlier answer) is the control's name as the app
   exposes it. expect describes what must show afterwards: role, name_contains, text, state,
   or {"window_title_contains": ".."}. search lets the helper bring the app to the front.
+  Result keys: expect the new display text, e.g. "=" in Calculator after 125×8−37:
+  {"role": "text", "text": "963"}. Without expect you get not_verified and a diff to read.
 - "verified": "atspi_state" means the read-back shows the result. "verified": "none" proves
   nothing: look at a screenshot.
 - "route": "fallback" with a "reason" (not_found, ambiguous, no_press_action ...): use the
@@ -76,6 +80,8 @@ TOPICS = {
 - Click with {"type": "click_in_zoom", "zoom": "z..", "mark": n, "app": "..", "target": ".."}
   or with "x", "y" measured in the zoom image when no box fits.
 - Near the screen edge the crop shifts ("shifted": true): measure in the image, not by offset.
+- Boxes can cover text you need to read: add "clean": true to the zoom for the same image
+  without boxes. A zoom is 320x220 px; ask "w", "h" (up to 800) for a wider line.
 - Boxes are candidates, not answers: check the number is on your target. Boxes nearest your
   point come first.
 - A miss is a click after which nothing on screen changed, or focus went to another app.

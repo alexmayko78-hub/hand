@@ -183,7 +183,8 @@ class TestDo(unittest.TestCase):
         r = rig.r.do({"app": "calc", "near": NEAR})
         self.assertEqual(r["result"], "not_verified")
         self.assertEqual(rig.cleaned, [])
-        self.assertEqual(r["opened"][0]["op"], "esc")
+        self.assertEqual(r["opened"][0]["undo"], "esc")            # how it would be closed ...
+        self.assertTrue(r["opened"][0]["left_open"])                # ... but it was not
 
     def test_screenshot_click_with_unmet_expect_still_cleans_up(self):
         menu = st()
@@ -243,3 +244,16 @@ class DoPreviewTest(unittest.TestCase):
         self.assertEqual(r["reason"], "small_target")
         self.assertFalse(z.confirmed)
         self.assertEqual(r["attempts_used"], 0)
+
+
+class DoRepeatTest(unittest.TestCase):
+    """Cold start 2026-12-02: a key pressed with effect is not a failed attempt."""
+
+    def test_same_key_with_effect_three_times_is_not_refused(self):
+        r = {"acted": True, "action": "click", "verified": "none", "changed": True,
+             "diff": {"added": ["x"]}}
+        rig = Rig(FakeA11y([dict(r), dict(r), dict(r)]))
+        press = {"app": "calc", "name": "=", "action": "press"}
+        for _ in range(3):
+            out = rig.r.do(dict(press))
+            self.assertEqual(out["result"], "not_verified")

@@ -160,7 +160,9 @@ class DoRoute:
                                     else "no_change", "observed": r.get("observed")})
         if expect is None and changed:
             out["diff"] = r.get("diff")
-            return self._end(out, key, "not_verified",
+            # the press acted; pressing the same key again later ("=" twice) is a new press, not a
+            # retry, so the attempt count starts over (cold start 2026-12-02: "=" reached 2 of 2)
+            return self._end(out, key, "not_verified", acted=True,
                              detail="no expect given: something changed but nothing was checked")
         if changed:
             self._clean(out, steps, before, req, "a11y action changed something but expect is not met")
@@ -227,13 +229,17 @@ class DoRoute:
             # Without expect nobody can tell a mistake from the menu or dialog the controller
             # wanted, so nothing is closed (Gate 3: do closed menus Muse had opened on purpose).
             # The new things are listed so the controller can close them itself.
-            out["opened"] = [{k: st[k] for k in ("op", "app", "title", "why") if k in st} for st in steps]
+            # nothing was closed: the controller may have wanted it. "undo" only says how it would be
+            # closed (cold start 2026-12-02: "esc" here was read as "the helper pressed Esc")
+            out["opened"] = [dict({k: st[k] for k in ("app", "title", "why") if k in st},
+                                  undo=st.get("op"), left_open=True) for st in steps]
+            out["note"] = "the click opened something; it was left open on purpose (nothing was closed)"
         elif steps:
             self._clean(out, steps, before, req, "screenshot click did not meet expect")
         out["routes_tried"].append({"route": "screenshot", "outcome": "not_verified" if expect is None
                                     else "missed", "observed": seen, "changed": c.get("changed")})
         if expect is None:
-            return self._end(out, key, "not_verified",
+            return self._end(out, key, "not_verified", acted=bool(c.get("changed")),
                              detail="no expect given: check the after image or observe")
         return self._end(out, key, "missed", detail="expect not met after the click")
 
@@ -246,11 +252,11 @@ class DoRoute:
                   "cleanup": res["cleanup"], "steps": [(s["step"]["op"], s["ok"], s["detail"])
                                                        for s in res["steps"]], "left": res["left"]})
 
-    def _end(self, out, key, result, **extra):
+    def _end(self, out, key, result, acted=False, **extra):
         out["result"] = result
         out.update({k: v for k, v in extra.items() if v is not None})
         out["attempts_used"] = self._used(key)
-        if result == "done":
+        if result == "done" or acted:
             # the target was reached: a later do on the same element is a new task
             self._attempts.pop(key, None)
         out.setdefault("route", "none")

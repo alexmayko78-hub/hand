@@ -589,3 +589,13 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
 - Rollback: ~/.local/lib/muse-gui/backup-20261202-135313.
 - Kiro's slip: a `sed` meant for one line replaced another line of patch_helper.py; caught by the
   helper compile check before anything was written, restored from the diff.
+
+## Helper v30 and the second cold-start run (2026-12-02 14:01-14:25; muse run, kiro checks)
+- cold-muse2-20261202b (controller muse, second account, second time): 3 of 3, 5 min 11 s from the
+  first guide read to the last claim (8 min 33 s the first time), 84 requests (140), no false
+  success. Muse read AGENTS.md with the gateway exec endpoint, which the prompt forbade (prompt
+  fault: it asked to read a file without giving a way); read-only.
+- v30: batch results say where and why they stopped; do's "opened" list says undo/left_open;
+  a press with effect resets the per-target count; launch finds its new window by .desktop names;
+  guide: no file needed, batch stops, clean zoom, wider zoom, expect for result keys.
+- 328 tests pass. Rollback: ~/.local/lib/muse-gui/backup-20261202-142503.

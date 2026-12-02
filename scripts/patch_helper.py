@@ -965,6 +965,33 @@ V29_HANDLER_NEW = """                result = do_launch(
                 )"""
 
 
+# v30 (2026-12-02, second cold-start run): a batch that stops early says so; launch also recognises
+# the new window by the names in the .desktop file (it reported appeared: false for Calculator).
+V30_RETURN_OLD = """    if results:
+        return {"applied": applied, "results": results, "summary": aimlayer_a11y.summarize(results)}
+    return {"applied": applied}"""
+V30_RETURN_NEW = """    out = {"applied": applied}
+    if results:
+        out.update(results=results, summary=aimlayer_a11y.summarize(results))
+    if applied < len(actions):                   # aimlayer v30: say why the rest did not run
+        last = results[-1] if results else {}
+        out.update(not_run=len(actions) - applied, stopped_after=applied,
+                   stop_reason=last.get("result") or last.get("reason") or last.get("route"),
+                   note="the batch stopped after action %d (%s); the later actions were not run. "
+                        "A batch stops at the first action that is not plainly done (a fallback, a "
+                        "refusal, not_verified, a preview). Look, then send the rest again"
+                        % (applied, last.get("result") or last.get("reason") or last.get("route")))
+    return out"""
+V30_APPEARED_OLD = """    needle = base.lower().replace(".desktop", "")"""
+V30_APPEARED_NEW = """    needle = base.lower().replace(".desktop", "")
+    _dp = next((p for p in (Path.home() / ".local/share/applications" / desk,
+                            Path("/usr/share/applications") / desk) if p.is_file()), None)
+    _names = aimlayer_apps.desktop_names(_dp.read_text(encoding="utf-8", errors="replace") if _dp else "", desk)"""
+V30_MATCH_OLD = """                if needle in (w.get("app") or "").lower() or needle in (w.get("title") or "").lower():"""
+V30_MATCH_NEW = """                if needle in (w.get("app") or "").lower() or needle in (w.get("title") or "").lower() \
+                        or aimlayer_apps.running_windows([w], _names):   # aimlayer v30"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -1047,6 +1074,9 @@ EDITS = [
     ("apps import (v29)", V29_IMPORT_OLD, V29_IMPORT_NEW),
     ("launch finds running apps (v29)", V29_LAUNCH_OLD, V29_LAUNCH_NEW),
     ("launch new_window flag (v29)", V29_HANDLER_OLD, V29_HANDLER_NEW),
+    ("batch says where it stopped (v30)", V30_RETURN_OLD, V30_RETURN_NEW),
+    ("launch names for the new window (v30)", V30_APPEARED_OLD, V30_APPEARED_NEW),
+    ("launch window match (v30)", V30_MATCH_OLD, V30_MATCH_NEW),
 ]
 
 
