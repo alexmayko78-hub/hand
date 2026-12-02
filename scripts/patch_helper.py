@@ -917,6 +917,54 @@ V28_DETAIL_NEW = """               "would_click": res.get("would_click"), "zoom"
                "shot": bool(res.get("shot")), "readback": res.get("readback"),"""
 
 
+# v29 (2026-12-02, cold start with a second Muse): launch on an app that is already running brings
+# its window to the front (Activities search, verified by AT-SPI) instead of starting a second copy;
+# "new_window": true starts another one on purpose. src/aimlayer/apps.py copied as aimlayer_apps.py.
+V29_IMPORT_OLD = V26_IMPORT_NEW.split("\n")[1] + "\n"
+V29_IMPORT_NEW = V29_IMPORT_OLD + "import aimlayer_apps  # noqa: E402  (aimlayer v29: launch finds running apps)\n"
+V29_LAUNCH_OLD = """def do_launch(desktop: str | None = None, app: str | None = None, wait_sec: float = 8.0) -> dict:
+    require_enabled()
+    desk = resolve_desktop(desktop, app)
+"""
+V29_LAUNCH_NEW = """def do_launch(desktop: str | None = None, app: str | None = None, wait_sec: float = 8.0,
+              new_window: bool = False) -> dict:
+    require_enabled()
+    desk = resolve_desktop(desktop, app)
+    if not new_window:                           # aimlayer v29: running app -> its window, not a copy
+        dpath = next((p for p in (Path.home() / ".local/share/applications" / desk,
+                                  Path("/usr/share/applications") / desk) if p.is_file()), None)
+        dtext = dpath.read_text(encoding="utf-8", errors="replace") if dpath else ""
+        open_w = aimlayer_apps.running_windows(do_windows()["windows"], aimlayer_apps.desktop_names(dtext, desk))
+        if open_w:
+            w = open_w[0]
+            search = aimlayer_apps.desktop_title(dtext) or w["app"]
+            try:
+                fr = aimlayer_a11y.focus_app(_A11Y, w["app"], search, type_via_keys_ime_safe,
+                                             lambda: ydotool(["key", "28:1", "28:0"]))
+            except Exception as exc:
+                fr = {"route": "fallback", "reason": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+            front = fr.get("verified") == "atspi_state"
+            audit({"op": "launch", "desktop": desk, "already_running": True, "front": front,
+                   "reason": fr.get("reason")})
+            return {"launched": False, "already_running": True, "desktop": desk,
+                    "window": {k: w.get(k) for k in ("id", "app", "title")}, "brought_to_front": front,
+                    "reason": fr.get("reason"),
+                    "note": ("the app was already running; its window is now in front" if front else
+                             "the app is already running, but its window could not be brought to the "
+                             "front: click its Dock icon. Nothing new was started. Send "
+                             "'new_window': true only if you really want a second window")}
+"""
+V29_HANDLER_OLD = """                result = do_launch(
+                    desktop=request.get("desktop"), app=request.get("app"),
+                    wait_sec=float(request.get("wait_sec", 8.0)),
+                )"""
+V29_HANDLER_NEW = """                result = do_launch(
+                    desktop=request.get("desktop"), app=request.get("app"),
+                    wait_sec=float(request.get("wait_sec", 8.0)),
+                    new_window=request.get("new_window") is True,   # aimlayer v29
+                )"""
+
+
 EDITS = [
     ("import", IMPORT_OLD, IMPORT_NEW),
     ("route with keyboard (v2)", ROUTE_V1, ROUTE_V2),
@@ -996,6 +1044,9 @@ EDITS = [
     ("serialise requests, note direct actions (v28)", V28_HANDLER_OLD, V28_HANDLER_NEW),
     ("release desktop lock (v28)", V28_RELEASE_OLD, V28_RELEASE_NEW),
     ("click detail button (v28)", V28_DETAIL_OLD, V28_DETAIL_NEW),
+    ("apps import (v29)", V29_IMPORT_OLD, V29_IMPORT_NEW),
+    ("launch finds running apps (v29)", V29_LAUNCH_OLD, V29_LAUNCH_NEW),
+    ("launch new_window flag (v29)", V29_HANDLER_OLD, V29_HANDLER_NEW),
 ]
 
 
@@ -1011,7 +1062,8 @@ def main():
                (REPO / "src/aimlayer/cleanup.py", a.helper.parent / "aimlayer_cleanup.py"),
                (REPO / "src/aimlayer/doit.py", a.helper.parent / "aimlayer_doit.py"),
                (REPO / "src/aimlayer/claim.py", a.helper.parent / "aimlayer_claim.py"),
-               (REPO / "src/aimlayer/guide.py", a.helper.parent / "aimlayer_guide.py")]
+               (REPO / "src/aimlayer/guide.py", a.helper.parent / "aimlayer_guide.py"),
+               (REPO / "src/aimlayer/apps.py", a.helper.parent / "aimlayer_apps.py")]
     out = src
     for i, (name, old, new) in enumerate(EDITS):
         if new in out:

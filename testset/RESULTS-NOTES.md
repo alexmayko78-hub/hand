@@ -573,3 +573,19 @@ Controller: muse; tasks written by Kiro to test the v24 fixes, so not an unseen 
 - Live (fresh Calculator, 12:02): click_series 1 + 2 = under the desktop lock, 4 of 4, 14.0 s,
   display "1+2 = 3" (crop); a guide request sent 1 s later waited 13.2 s for it.
 - 323 tests pass. Rollback: ~/.local/lib/muse-gui/backup-20261202-115929.
+
+## Helper v29: launch finds running apps (2026-12-02 13:53; checks by kiro)
+- Cause: the second Muse launched Chrome and the terminal while both were open; each got a second
+  window. Now launch reads the .desktop file (Exec program, StartupWMClass, Name, id), looks for a
+  window of that app (exact name match: "code" must not match "Codex"), and if there is one brings
+  it to the front through the Activities search, verified by AT-SPI. "new_window": true starts a
+  second copy on purpose. If the window cannot be brought forward, nothing is started and the
+  answer says to click the Dock icon.
+- Live (Calculator and Logs, opened for the test and closed after): launch Calculator -> started,
+  1 window; launch Logs -> Logs in front; launch Calculator -> already_running, brought to front,
+  still 1 window; again -> same; with new_window -> 2 windows. Overview closed afterwards, no text
+  left in the search. Not tried on the owner's Chrome or terminal (they would be raised); the name
+  matching for them is unit-tested with the names AT-SPI reports here. 327 tests pass.
+- Rollback: ~/.local/lib/muse-gui/backup-20261202-135313.
+- Kiro's slip: a `sed` meant for one line replaced another line of patch_helper.py; caught by the
+  helper compile check before anything was written, restored from the diff.

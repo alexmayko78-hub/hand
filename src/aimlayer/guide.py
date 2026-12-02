@@ -18,8 +18,8 @@ Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task
 0. If the task can be done from a command line, that is usually faster (advice only; measured
    runs forbid the command line). HAND is for what needs the mouse and keyboard.
 1. Look: POST /v1/gui/screenshot {"scale": 0.5} gives a 1280x720 image. Measure points on it.
-   Open an app: GET /v1/gui/windows first (launching a running app opens a second window), then
-   click its Dock icon or POST /v1/gui/launch {"desktop": "org.gnome.Calculator.desktop"}.
+   Open an app: click its Dock icon or POST /v1/gui/launch {"desktop": "org.gnome.Calculator.desktop"};
+   if it is already running, launch brings its window to the front instead of a second copy.
 2. Pick the way to act, best first:
    a. {"type": "do", "app": "<app>", "name": "<button name>", "expect": {...}}:
       presses a control by name and reads its state back. Topic "do".
