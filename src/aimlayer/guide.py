@@ -18,6 +18,8 @@ Send actions as POST /v1/gui/input {"actions": [ ... ]}. Read this once per task
 0. If the task can be done from a command line, that is usually faster (advice only; measured
    runs forbid the command line). HAND is for what needs the mouse and keyboard.
 1. Look: POST /v1/gui/screenshot {"scale": 0.5} gives a 1280x720 image. Measure points on it.
+   Open an app: GET /v1/gui/windows first (launching a running app opens a second window), then
+   click its Dock icon or POST /v1/gui/launch {"desktop": "org.gnome.Calculator.desktop"}.
 2. Pick the way to act, best first:
    a. {"type": "do", "app": "<app>", "name": "<button name>", "expect": {...}}:
       presses a control by name and reads its state back. Topic "do".
@@ -60,7 +62,11 @@ TOPICS = {
 - "verified": "atspi_state" means the read-back shows the result. "verified": "none" proves
   nothing: look at a screenshot.
 - "route": "fallback" with a "reason" (not_found, ambiguous, no_press_action ...): use the
-  screenshot route for that control. If several match, the answer lists refs to pick from.
+  screenshot route for that control, or call do again with "near": {"x": .., "y": ..,
+  "shot_width": 1280, "shot_height": 720} (a point on your screenshot). "ambiguous" lists refs
+  ("e12"); when you cannot tell which is which, use a screenshot click instead.
+- Many apps leave menu items and symbol keys unnamed (Calculator: menu rows, xʸ): use
+  zoom_click on the screenshot for those.
 - When do opens a wrong window or menu, the helper tries to close it and reports whether it
   could ("cleanup"); check the shot. With a screenshot fallback it may return a preview
   ("needs_confirm") like click_in_zoom.""",
@@ -72,7 +78,9 @@ TOPICS = {
 - Near the screen edge the crop shifts ("shifted": true): measure in the image, not by offset.
 - Boxes are candidates, not answers: check the number is on your target. Boxes nearest your
   point come first.
-- "counted_as_miss": true comes with an "after" image; the red cross is where it landed.""",
+- A miss is a click after which nothing on screen changed, or focus went to another app.
+  "counted_as_miss": false only means something changed (a menu closing counts): check that
+  the right thing happened before the next step. A miss comes with an "after" image.""",
     "preview": """preview: the helper shows where it would click before clicking.
 Answer "result": "needs_confirm", a "reason" and "preview_png_base64" (red cross = the point).
 Reasons: small_target, point_not_in_a_mark, mark_away_from_your_point, lookalike_neighbours
@@ -94,8 +102,8 @@ outside a box and the cross was moved to its centre), asked ("preview": true).
     "claim": """claim: the end-of-task report, checked and kept.
 {"type": "claim", "task": "R1", "status": "done",
  "evidence": [{"zoom": "z12", "reads": "47×38−296 = 1490"}], "limitation": "..."}
-- status: done, failed, unverified. evidence: up to 4 items, each a zoom id or a click
-  "shot_id" plus the text you read on that image, copied as shown.
+- status: done, failed, unverified. evidence: up to 4 items, each {"zoom": "<zoom id>"} or
+  {"shot": "<shot_id from a click>"} plus "reads", the text on that image copied as shown.
 - done is refused (no_evidence, evidence_before_last_click, evidence_not_found) unless one
   image was taken after your last action (click, key, typing, do). Zoom on the result, read
   it, claim again. A claim in the same batch as an action is refused (claim_with_actions).
